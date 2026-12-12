@@ -31,11 +31,10 @@ editProd = function (pid, luegoCompra) {
 };
 function pintarProd(existe, luego) {
   hoja(`<h3>${existe ? 'Editar productor' : 'Nuevo productor'}</h3>
-  ${inp('nombre', 'Nombre completo', { t: 'txt' })}${inp('rut', 'RUT', { t: 'txt', ph: '12.345.678-9' })}
-  <div class="row"><div>${inp('sag', 'Código SAG', { t: 'txt' })}</div><div>${inp('sagVence', 'Vence', { t: 'date' })}</div></div>
+  ${inp('nombre', 'Nombre completo', { t: 'txt' })}
   ${inp('tel', 'WhatsApp', { t: 'txt', ph: '+56 9 ...' })}${inp('correo', 'Correo', { t: 'txt', ph: 'Si tiene' })}
   ${inp('sector', 'Sector', { t: 'txt', ph: 'Dónde está el huerto' })}
-  <div class="row"><div>${inp('km', 'Km ida y vuelta')}</div><div>${inp('precio', 'Precio por kilo')}</div></div>
+  ${inp('precio', 'Precio por kilo')}${inp('km', 'Km ida y vuelta')}
   <label>Cómo le pagas</label><div class="seg">${['Efectivo', 'Transferencia'].map(o => `<button type="button" class="${F.pago === o ? 'on' : ''}" onclick="F.pago='${o}';pintarProd(${existe},${!!luego})">${o}</button>`).join('')}</div>
   ${F.pago === 'Transferencia' ? `${inp('banco', 'Banco', { t: 'txt' })}<div class="row"><div>${inp('tipoCta', 'Tipo de cuenta', { t: 'txt', ph: 'RUT, vista, corriente' })}</div><div>${inp('nCta', 'N° de cuenta', { t: 'txt' })}</div></div>` : ''}
   ${inp('nota', 'Notas', { t: 'txt' })}
@@ -77,7 +76,7 @@ function prodNuevoRapido() {
   const p = { id: id(), nombre: n, rut: '', sag: '', comuna: 'Coihueco', precio: S.cfg.precioKg, pago: 'Efectivo' };
   upsert(S.productores, p);
   const s = $('#sheetIn select'); if (s) s.insertAdjacentHTML('beforeend', `<option value="${p.id}">${esc(n)}</option>`);
-  tomarProd(p.id); toast(n + ' agregado. Completa su RUT y SAG después.');
+  tomarProd(p.id); toast(n + ' agregado como productor nuevo.');
 }
 
 // ---------- Recibir: anotar primero, foto del vale al final ----------

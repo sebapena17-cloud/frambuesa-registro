@@ -158,8 +158,7 @@ V.inicio = () => {
 function alertas() {
   const a = [];
   S.productores.forEach(p => {
-    if (!p.sag) a.push(['bad', `<b>${esc(p.nombre)}</b> no tiene código SAG anotado. Sin código la empresa no te recibe esa fruta.`]);
-    else if (p.sagVence && p.sagVence < HOY()) a.push(['bad', `El código SAG de <b>${esc(p.nombre)}</b> venció el ${fec(p.sagVence)}.`]);
+    if (p.sag && p.sagVence && p.sagVence < HOY()) a.push(['bad', `El código SAG de <b>${esc(p.nombre)}</b> venció el ${fec(p.sagVence)}.`]);
   });
   S.compras.filter(c => debeCompra(c) > 1 && c.fecha < HOY()).slice(0, 5).forEach(c => a.push(['', `Le debes <b>${clp(debeCompra(c))}</b> a ${esc(prod(c.prodId).nombre)} (compra del ${fec(c.fecha)}).`]));
   S.ventas.filter(v => debeVenta(v) > 1).slice(0, 5).forEach(v => a.push(['', `${esc(comp(v.compId).nombre)} te debe <b>${clp(debeVenta(v))}</b> (venta del ${fec(v.fecha)}).`]));
@@ -181,7 +180,7 @@ function listaCompras() {
 function listaProductores() {
   return `<button class="btn p" onclick="editProd()">Agregar productor</button>` + (S.productores.length ? S.productores.map(p => {
     const C = S.compras.filter(c => c.prodId === p.id), debe = suma(C, debeCompra);
-    return `<div class="item" onclick="fichaProd('${p.id}')"><div><div class="t">${esc(p.nombre)}</div><div class="d">${esc(p.sector || '')} · ${p.sag ? 'SAG ' + esc(p.sag) : '<span style="color:var(--bad)">sin código SAG</span>'} · ${kg(suma(C, kgNeto))}</div></div><div class="m">${debe > 1 ? '<span class="tag bad">Debo ' + clp(debe) + '</span>' : clp(num(p.precio) || S.cfg.precioKg) + '/kg'}</div></div>`;
+    return `<div class="item" onclick="fichaProd('${p.id}')"><div><div class="t">${esc(p.nombre)}</div><div class="d">${p.sector ? esc(p.sector) + ' · ' : ''}${kg(suma(C, kgNeto))}</div></div><div class="m">${debe > 1 ? '<span class="tag bad">Debo ' + clp(debe) + '</span>' : clp(num(p.precio) || S.cfg.precioKg) + '/kg'}</div></div>`;
   }).join('') : '<p class="empty">Agrega a los productores a los que les compras frambuesa.</p>');
 }
 function listaLotes() {
