@@ -165,7 +165,7 @@ new MutationObserver(() => {
 // ---------- Venta: la foto de la guía es obligatoria ----------
 const _gv11 = guardarVenta;
 guardarVenta = function () {
-  if (F && !S.ventas.some(x => x.id === F.id) && !(F.fotos || []).some(f => /^Guía/.test(f.tipo))) {
+  if (F && !F.guiaPend && !S.ventas.some(x => x.id === F.id) && !(F.fotos || []).some(f => /^Guía/.test(f.tipo))) {
     toast('Falta la foto de la guía. Toca "Guía de despacho" y sácale foto.');
     $('#fotosBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
   }
