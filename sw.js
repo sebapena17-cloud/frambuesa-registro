@@ -1,4 +1,4 @@
-const VERSION='frambuesa-v23';const BASE=['./','index.html','app.js','v2.js','v3.js','v4.js','v5.js','v6.js','v7.js','v8.js','v9.js','v10.js','v11.js','v12.js','v13.js','v14.js','v15.js','v16.js','v17.js','v18.js','v19.js','v20.js','v21.js','v22.js','v23.js','manifest.json','icon.svg'];
+const VERSION='frambuesa-v24';const BASE=['./','index.html','app.js','v2.js','v3.js','v4.js','v5.js','v6.js','v7.js','v8.js','v9.js','v10.js','v11.js','v12.js','v13.js','v14.js','v15.js','v16.js','v17.js','v18.js','v19.js','v20.js','v21.js','v22.js','v23.js','v24.js','manifest.json','icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(BASE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{const c=r.clone();caches.open(VERSION).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
