@@ -48,9 +48,9 @@ kmAuto = async function () {
 const _ec29 = editComp;
 editComp = function (cid, luego, pre) {
   _ec29(cid, luego, pre);
-  const e = cid && S.compradores.find(x => x.id === cid), i = $('#f_precio'); if (!e || !i) return;
+  const e = F && F.id ? F : null, i = $('#f_precio'); if (!e || !i || $('#f_kmCasa')) return;
   const v = kmFijo('casa', 'e:' + e.id);
-  i.insertAdjacentHTML('afterend', `<label>Km de tu casa a la planta <small>solo ida</small></label><input inputmode="decimal" placeholder="Lo calcula el mapa" value="${v != null ? String(v).replace('.', ',') : ''}" onchange="const n=num(this.value.replace(',','.'));if(n>0)S.cfg.tramos[llaveT('casa','e:${e.id}')]=Math.round(n*10)/10;else delete S.cfg.tramos[llaveT('casa','e:${e.id}')];guardar();toast('Km guardados')">`);
+  i.insertAdjacentHTML('afterend', `<label>Km de tu casa a la planta <small>solo ida</small></label><input id="f_kmCasa" inputmode="decimal" placeholder="Lo calcula el mapa" value="${v != null ? String(v).replace('.', ',') : ''}" onchange="const n=num(this.value.replace(',','.'));if(n>0)S.cfg.tramos[llaveT('casa','e:${e.id}')]=Math.round(n*10)/10;else delete S.cfg.tramos[llaveT('casa','e:${e.id}')];guardar();toast('Km guardados')">`);
 };
 
 render();
