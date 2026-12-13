@@ -535,7 +535,7 @@ function liquidacion(pid, ini) {
   const antes = suma(S.compras.filter(c => c.prodId === pid && c.fecha < ini), c => Math.max(0, debeCompra(c)));
   const deb = suma(L, c => Math.max(0, debeCompra(c)));
   F = { medio: 'transferencia', inclAntes: false };
-  hoja(`<h3>Liquidación semanal</h3><p class="sub">${esc(p.nombre)} · ${fec(ini)} al ${fec(fin)}</p>
+  hoja(`<h3>Liquidación semanal</h3><p class="sub">${esc(p.nombre)}<br>Semana del lunes ${fec(ini).slice(0, 5)} al domingo ${fec(fin).slice(0, 5)}${L.length ? ' · compras desde el ' + fec(L[0].fecha).slice(0, 5) : ''}</p>
   <div class="card" style="padding:8px 12px"><table>
   ${L.map(c => `<tr><td>${fec(c.fecha).slice(0, 5)} · N° ${c.folio || '—'}<br><span class="sub">${num(c.bandejas)} cajas · bruto ${kg(num(c.bruto))} − cajas ${kg(num(c.bandejas) * num(c.tara))} = neto ${kg(kgNeto(c))}${num(c.desc) ? ' · −' + num(c.desc) + '%' : ''} · ${clp(num(c.precio))}/kg</span></td><td>${clp(totalCompra(c))}</td></tr>`).join('')}
   <tr><td>Cajas</td><td>${suma(L, c => num(c.bandejas))}</td></tr>
@@ -563,7 +563,7 @@ function pagarSemana(pid, ini) {
 }
 function textoLiquidacion(pid, ini) {
   const fin = masDias(ini, 6), p = prod(pid), e = S.cfg.empresa, L = S.compras.filter(c => c.prodId === pid && c.fecha >= ini && c.fecha <= fin).sort((a, b) => a.fecha.localeCompare(b.fecha));
-  return [`*${e.razon || e.fantasia || 'Liquidación semanal'}*${e.rut ? ' · RUT ' + e.rut : ''}`, `Liquidación de ${p.nombre}`, `Semana del ${fec(ini)} al ${fec(fin)}`, '',
+  return [`*${e.razon || e.fantasia || 'Liquidación semanal'}*${e.rut ? ' · RUT ' + e.rut : ''}`, `Liquidación de ${p.nombre}`, `Semana del lunes ${fec(ini).slice(0, 5)} al domingo ${fec(fin).slice(0, 5)}`, '',
     ...L.map(c => `${fec(c.fecha).slice(0, 5)}: ${num(c.bandejas)} cajas · bruto ${kg(num(c.bruto))} · neto ${kg(kgNeto(c))}${num(c.desc) ? ' (−' + num(c.desc) + '%)' : ''} × ${clp(num(c.precio))} = ${clp(totalCompra(c))}`), '',
     `Total cajas: ${suma(L, c => num(c.bandejas))}`, `Kilos brutos: ${kg(suma(L, c => num(c.bruto)))}`, `Kilos netos: ${kg(suma(L, kgNeto))} (se descuentan ${String(S.cfg.taraBandeja).replace(".", ",")} kg por caja)`,
     `*Total: ${clp(suma(L, totalCompra))}*`, `Pagado: ${clp(suma(L, pagadoCompra))}`, `Saldo: ${clp(suma(L, debeCompra))}`].join('\n');
