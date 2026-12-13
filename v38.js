@@ -115,18 +115,28 @@ const disenoNuevo = () => S.cfg.diseno !== 'clasico';
 let AC = null;
 const audio = () => { try { AC ||= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch { AC = null; } return AC; };
 document.addEventListener('pointerdown', audio, { once: true });
+let SAL = null;
+function salida() {   // compresor suave para que suene limpio y parejo
+  if (SAL) return SAL;
+  const c = AC.createDynamicsCompressor(); c.threshold.value = -18; c.ratio.value = 4; c.connect(AC.destination);
+  return SAL = c;
+}
 function nota(f, t0, dur, vol, tipo = 'sine') {
   const a = AC, o = a.createOscillator(), g = a.createGain();
   o.type = tipo; o.frequency.setValueAtTime(f, a.currentTime + t0);
   g.gain.setValueAtTime(0, a.currentTime + t0);
   g.gain.linearRampToValueAtTime(vol, a.currentTime + t0 + .012);
   g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + t0 + dur);
-  o.connect(g).connect(a.destination); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + .05);
+  o.connect(g).connect(salida()); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + .05);
+}
+function campana(f, t0, vol) {   // tono de campana: fundamental + parciales que se apagan rápido
+  nota(f, t0, .55, vol); nota(f * 2, t0, .25, vol * .28); nota(f * 2.76, t0, .12, vol * .12); nota(f * 4.07, t0, .06, vol * .05);
 }
 function sonar(tipo) {
   if (!S.cfg.sonidos || !audio()) return;
   if (tipo === 'ok') {            // sello Mi Frambuesa: dos notas que suben, suaves
-    nota(784, 0, .22, .16); nota(1175, .09, .34, .14); nota(2350, .09, .18, .025);
+    // campana corta y brillante, estilo pago aprobado: dos golpes rápidos que suben
+    campana(1319, 0, .16); campana(1976, .085, .22);
   } else if (tipo === 'error') {  // dos notas que bajan, cortas
     nota(392, 0, .16, .14, 'triangle'); nota(311, .12, .24, .14, 'triangle');
   } else if (tipo === 'tap') {
