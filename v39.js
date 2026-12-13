@@ -16,6 +16,13 @@ function stockCajas() {
     if (num(c.bDejadas)) movs.push({ f: c.fecha, n: -num(c.bDejadas), t: `Le dejaste ${num(c.bDejadas)} a ${p}`, ref: `editCompra('${c.id}')` });
     if (num(c.bDevueltas)) movs.push({ f: c.fecha, n: num(c.bDevueltas), t: `${p} te devolvió ${num(c.bDevueltas)}`, ref: `editCompra('${c.id}')` });
   });
+  // Cajas vacías que pasan de mano sin compra (la planta te entrega, le devuelves, etc.)
+  const antesM = new Set(con.antesMov || []);
+  S.cajas.filter(m => m.mov !== 'inicial' && m.tipo !== 'Pallet' && !antesM.has(m.id) && m.fecha >= con.fecha).forEach(m => {
+    const quien = m.quien?.startsWith('e:') ? (comp(m.quien.slice(2))?.nombre || 'la planta') : (prod(m.quien?.slice(2))?.nombre || 'productor');
+    const entra = m.mov === 'recibi';
+    movs.push({ f: m.fecha, n: (entra ? 1 : -1) * num(m.n), t: entra ? `${quien} te entregó ${num(m.n)}` : `Le pasaste ${num(m.n)} a ${quien}`, ref: `editCajaMov('${m.id}')` });
+  });
   movs.sort((a, b) => b.f.localeCompare(a.f));
   return { n: num(con.n) + suma(movs, m => m.n), con, movs };
 }
@@ -35,6 +42,7 @@ function hojaStock() {
     : `<div class="card" style="text-align:center"><div class="big" style="color:${poco ? 'var(--bad)' : 'inherit'}">${s.n}</div><span class="sub">cajas vacías · contadas el ${fec(s.con.fecha)}</span>
        ${poco ? `<p style="margin:10px 0 0;color:var(--bad);font-weight:600">Te quedan pocas. Ve a buscar más.</p>` : ''}</div>`}
    <button class="btn p" onclick="editStock(null,'conteo')">Contar cajas</button>
+   ${S.compradores.length ? `<button class="btn" onclick="cajasDePlanta()">La planta me entregó cajas</button>` : ''}
    <div class="row"><button class="btn" onclick="editStock(null,'entra')">Entraron cajas</button><button class="btn" onclick="editStock(null,'sale')">Salieron cajas</button></div>
    <label>Avisarme cuando queden</label><input inputmode="numeric" value="${num(S.cfg.cajasMin)}" onchange="S.cfg.cajasMin=num(this.value);guardar();hojaStock()">
    ${s.n !== null ? `<h2 style="margin-left:4px">Desde el conteo</h2>
@@ -43,6 +51,12 @@ function hojaStock() {
    <button class="btn" style="margin-top:14px" onclick="cerrar()">Listo</button>`);
 }
 
+// La planta te pasa cajas vacías: queda en la cuenta con la planta (por color) y suma a las de la casa
+function cajasDePlanta() {
+  const e = S.compradores[0];
+  editCajaMov(null, 'e:' + e.id, 'recibi');
+  const sub = $('#sheetIn .sub'); if (sub) sub.textContent = 'Cajas vacías que te entregó la planta y te quedas tú. Se suman a las cajas de la casa y quedan anotadas como cajas que le debes a la planta.';
+}
 function editStock(mid, mov) {
   const m = mid ? S.stockCajas.find(x => x.id === mid) : null;
   F = m ? structuredClone(m) : { id: id(), fecha: HOY(), ts: Date.now(), mov, n: '', nota: '', fotos: [] };
@@ -59,7 +73,7 @@ function guardarStock() {
   if (!F.n && F.n !== 0 && F.mov === 'conteo') return toast('Falta la cantidad');
   if (F.mov !== 'conteo' && !num(F.n)) return toast('Falta la cantidad');
   if (F.mov === 'conteo' && !(F.fotos || []).length) { toast('Falta la foto de las cajas'); $('#fotosBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-  if (F.mov === 'conteo' && !F.antes) F.antes = S.compras.filter(c => c.fecha <= F.fecha).map(c => c.id);
+  if (F.mov === 'conteo' && !F.antes) { F.antes = S.compras.filter(c => c.fecha <= F.fecha).map(c => c.id); F.antesMov = S.cajas.filter(m => m.fecha <= F.fecha).map(m => m.id); }
   upsert(S.stockCajas, F); guardar(); toast(F.mov === 'conteo' ? 'Cajas contadas' : 'Anotado'); hojaStock();
 }
 
