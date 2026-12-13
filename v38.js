@@ -51,8 +51,35 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .accion .c{width:54px;height:54px;border-radius:50%;background:#ffffff2b;display:grid;place-items:center;transition:transform .12s ease}
 .accion.prin .c{background:#fff;color:#A3124A}
 .accion svg{width:24px;height:24px}
-:root.nuevo #app>header:first-child{display:none}
 :root.nuevo main{padding:0 14px}
+
+
+/* Títulos grandes como en el iPhone */
+:root.nuevo #app>header h1{font-size:34px;font-weight:700;letter-spacing:-.03em}
+:root.nuevo #app>header .sub{font-size:15px}
+
+/* Caja como una cuenta de banco */
+.hero.caja{border-radius:28px;margin:6px 0 14px;padding:22px 20px}
+.hero.caja .lbl{margin-top:0}
+:root.nuevo .cta{gap:10px}
+:root.nuevo .cta .k{border-radius:20px;padding:14px 16px}
+:root.nuevo .cta .k b{font-size:22px;font-weight:700;letter-spacing:-.02em}
+:root.nuevo .acc3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 4px;background:none;border:0;margin:18px 0 6px}
+:root.nuevo .acc3 button{background:none!important;border:0!important;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--tx);min-height:0;padding:0;box-shadow:none}
+:root.nuevo .acc3 button svg{width:56px;height:56px;padding:16px;border-radius:50%;background:var(--card);color:var(--ac);transition:transform .12s ease}
+:root.nuevo .acc3 button:active svg{transform:scale(.94)}
+:root.nuevo .chips button{border:0;background:var(--card);font-weight:600;border-radius:999px}
+:root.nuevo .chips button.on{background:var(--tx);color:var(--bg)}
+
+/* Listas como el historial de una app de banco: círculo con iniciales */
+.av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:600 15px -apple-system,system-ui,sans-serif;color:#fff;letter-spacing:.02em}
+:root.nuevo .item:has(.av){justify-content:flex-start}
+:root.nuevo .item .av+div{flex:1;min-width:0}
+:root.nuevo .item .d{color:var(--tx2)}
+
+:root.nuevo .aviso,:root.nuevo .al{border:0;border-radius:20px;background:var(--card);box-shadow:inset 4px 0 0 var(--ac)}
+:root.nuevo .aviso.ok{box-shadow:inset 4px 0 0 var(--ok)}
+:root.nuevo .al.bad{box-shadow:inset 4px 0 0 var(--bad)}
 
 /* Barra de abajo translúcida */
 :root.nuevo nav{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
@@ -147,11 +174,37 @@ function armarInicio() {
   contar(hero.querySelector('.saldo'), s.banco + s.efectivo);
 }
 
+
+// Caja: el saldo como tarjeta de cuenta
+function armarCaja() {
+  const main = $('#app main'); if (!main || main.querySelector('.hero')) return;
+  const c = [...main.children].find(e => e.classList.contains('card') && /Tu plata/.test(e.textContent)); if (!c) return;
+  const s = saldos(), h = document.createElement('section'); h.className = 'hero caja';
+  h.innerHTML = `<div class="lbl">Tu plata</div><div class="saldo">${clp(s.banco + s.efectivo)}</div><div class="cuentas"><span>Banco ${clp(s.banco)}</span><span>Efectivo ${clp(s.efectivo)}</span></div>`;
+  c.replaceWith(h);
+}
+// Iniciales con un color fijo por nombre
+const TONOS = ['#A3124A', '#1E6B52', '#3A4F9C', '#8A5A12', '#6B3FA0', '#2E6E8E', '#9C3D2E', '#4F6B2A'];
+const tono = t => TONOS[[...t].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % TONOS.length];
+const iniciales = t => t.replace(/[^\p{L}\s]/gu, ' ').trim().split(/\s+/).filter(w => w.length > 1 || /^[A-ZÁÉÍÓÚÑ]$/.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '·';
+function ponerIniciales() {
+  $('#app main')?.querySelectorAll('.item').forEach(it => {
+    if (it.querySelector('.av, svg, img') || it.classList.contains('dia-mini')) return;
+    const t = it.querySelector('.t'); if (!t) return;
+    const nom = t.textContent.split(/[·\-–]/)[0].trim(); if (!nom) return;
+    it.insertAdjacentHTML('afterbegin', `<span class="av" style="background:${tono(nom)}">${esc(iniciales(nom))}</span>`);
+  });
+}
+
 const _render38 = render;
 render = function () {
   _render38.apply(this, arguments);
   document.documentElement.classList.toggle('nuevo', disenoNuevo());
-  if (disenoNuevo() && vista.split('/')[0] === 'inicio') armarInicio();
+  if (!disenoNuevo()) return;
+  const top = vista.split('/')[0], sub = vista.split('/')[1];
+  if (top === 'inicio') armarInicio();
+  if (top === 'caja' && !sub) armarCaja();
+  if (['comprar', 'vender', 'caja'].includes(top) || ['productores', 'compradores', 'finanzas', 'cargas'].includes(sub)) ponerIniciales();
 };
 
 // ---------- Apariencia: diseño y sonidos ----------
