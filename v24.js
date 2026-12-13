@@ -34,7 +34,7 @@ guardarCompra = function () {
   if (nuevo && navigator.geolocation && S.compras.some(c => c.id === cid)) {
     navigator.geolocation.getCurrentPosition(pos => {
       const c = S.compras.find(x => x.id === cid); if (!c) return;
-      const pt = [pos.coords.latitude, pos.coords.longitude]; c.ubic = pt;
+      const pt = [pos.coords.latitude, pos.coords.longitude]; if (cercaCasa(pt)) return; c.ubic = pt;
       const p = prod(c.prodId); if (p && p.id && !p.ubic) p.ubic = pt;
       guardar();
     }, () => { }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });

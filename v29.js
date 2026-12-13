@@ -8,7 +8,7 @@ puntosCarga = function (k, compId) {
   const P = [], N = [], K = [], falta = [];
   if (S.cfg.casa) { P.push(S.cfg.casa); N.push('Casa'); K.push('casa'); } else falta.push('tu casa');
   ordenCarga(k).forEach(pid => {
-    const p = prod(pid), c = comprasDe(k).find(x => x.prodId === pid && x.ubic), u = (c && c.ubic) || p.ubic;
+    const p = prod(pid), c = comprasDe(k).find(x => x.prodId === pid && x.ubic && !cercaCasa(x.ubic)), u = (p.ubic && !cercaCasa(p.ubic) ? p.ubic : null) || (c && c.ubic);
     if (!u) { falta.push(p.nombre); return; }
     P.push(u); N.push(nomCorto(p.nombre)); K.push('p:' + pid);
   });
