@@ -1,0 +1,127 @@
+{
+ "fecha": "2026-12-13",
+ "titular": "Europa se queda sin frambuesa congelada y Ñuble exporta más que nunca",
+ "bajada": "Serbia y Polonia tuvieron malas cosechas; Ñuble duplicó en plata sus envíos de congelada. El dólar bajó en la semana y el martes se reúne el Banco Central.",
+ "importante": [
+  "El dólar cerró el viernes en $1.029, después de tocar $1.040 el jueves: con dólar bajo, las plantas reciben menos pesos por kilo.",
+  "Europa sigue corta de frambuesa congelada: Polonia cerró con escasez y precios récord, y Ucrania le vendió 50% más.",
+  "El martes 15 se reúne el Banco Central por última vez en el año: puede mover el dólar."
+ ],
+ "recomendacion": {
+  "accion": "Mantener, sin subir fuerte todavía",
+  "texto": "Afuera falta fruta y los precios siguen altos, pero el dólar bajó y algunos analistas ven que el ciclo de precios altos podría terminar. Pregunta a Vitafoods y a otra planta cuánto pagan antes de amarrar precio con los productores."
+ },
+ "numeros": [
+  {
+   "nombre": "Dólar observado (11-12)",
+   "valor": "$1.029",
+   "fuente": "Portal Innova"
+  },
+  {
+   "nombre": "Frambuesa IQF Serbia",
+   "valor": "US$7,6/kg",
+   "fuente": "+51% en un año · FreshPlaza"
+  },
+  {
+   "nombre": "Exportación Ñuble 1.er sem.",
+   "valor": "US$27,4 mill.",
+   "fuente": "+120% · La Discusión"
+  },
+  {
+   "nombre": "Costo por hectárea Heritage",
+   "valor": "$11,2 mill.",
+   "fuente": "ODEPA Ñuble"
+  }
+ ],
+ "noticias": [
+  {
+   "seccion": "Dólar",
+   "titulo": "Dólar cae con el petróleo y acumula baja semanal de $9,2",
+   "resumen": "El peso chileno se fortaleció el viernes.",
+   "fuente": "Emol",
+   "fecha": "11-12-2026",
+   "url": "https://www.emol.com/noticias/Economia/2026/12/11/1219725/caida-petroleo-dolar.html"
+  },
+  {
+   "seccion": "Dólar",
+   "titulo": "Cierre semanal del dólar: petróleo, Irán y la Fed",
+   "resumen": "Dólar observado en $1.029,09; el Banco Central se reúne el 15 de diciembre.",
+   "fuente": "Portal Innova",
+   "fecha": "11-12-2026",
+   "url": "https://portalinnova.cl/cierre-semanal-dolar-chile-petroleo-iran-fed/"
+  },
+  {
+   "seccion": "Mundo",
+   "titulo": "Ucrania vende 50% más frambuesa congelada a Europa",
+   "resumen": "Polonia le compró el 57%, porque su propia cosecha cayó cerca de 24%.",
+   "fuente": "UBN",
+   "fecha": "07-12-2026",
+   "url": "https://ubn.news/ukraines-raspberry-export-revenue-from-eu-sales-rises-50-to-e131-5m/"
+  },
+  {
+   "seccion": "Mundo",
+   "titulo": "Polonia cierra 2026 con escasez y precios récord",
+   "resumen": "Menos fruta para proceso y pérdida de competitividad.",
+   "fuente": "Chilealimentos",
+   "fecha": "04-11-2026",
+   "url": "https://chilealimentos.com/frambuesas-polonia-finaliza-campana-2026-con-escasez-de-fruta-para-procesamiento-perdida-de-competitividad-y-precios-record/"
+  },
+  {
+   "seccion": "Mundo",
+   "titulo": "Serbia: cae la cosecha de frambuesa por heladas y calor",
+   "resumen": "La IQF serbia llegó a US$7,63 el kilo, 51% más que hace un año.",
+   "fuente": "FreshPlaza",
+   "fecha": "2026",
+   "url": "https://www.freshplaza.com/europe/article/9779680/serbia-s-raspberry-harvest-falls-after-frost-and-heatwaves/"
+  },
+  {
+   "seccion": "Mundo",
+   "titulo": "México sube sus envíos de frambuesa y mora",
+   "resumen": "El Niño golpeó la oferta de Perú y México llena el espacio.",
+   "fuente": "FreshFruitPortal",
+   "fecha": "15-10-2026",
+   "url": "https://www.freshfruitportal.com/news/2026/10/15/mx-berry/"
+  },
+  {
+   "seccion": "Chile y Ñuble",
+   "titulo": "Alza de exportaciones de frambuesa congelada abre expectativas en Ñuble",
+   "resumen": "5.078 toneladas por US$27,4 millones en el primer semestre: 66% más kilos y 120% más plata.",
+   "fuente": "La Discusión",
+   "fecha": "2026",
+   "url": "https://ladiscusion.cl/alza-de-exportaciones-de-frambuesas-congeladas-abre-expectativas-en-la-industria/"
+  },
+  {
+   "seccion": "Chile y Ñuble",
+   "titulo": "Frambuesa congelada lidera el crecimiento agroindustrial: +62%",
+   "resumen": "Unos US$84 millones en el primer semestre; Ñuble aporta casi dos tercios de la orgánica.",
+   "fuente": "Reporte Agrícola",
+   "fecha": "07-2026",
+   "url": "https://www.reporteagricola.cl/noticia/noticias/2026/07/frambuesas-congeladas-lideran-crecimiento-exportaciones-agroindustriales-chilenas-alza-62"
+  },
+  {
+   "seccion": "Campo",
+   "titulo": "El esfuerzo de varios países contra la Drosophila suzukii",
+   "resumen": "La mosca está en todo el centro-sur; el INIA advierte resistencia a insecticidas.",
+   "fuente": "FreshFruitPortal",
+   "fecha": "04-12-2026",
+   "url": "https://www.freshfruitportal.com/news/2026/12/04/drosophila-research/"
+  },
+  {
+   "seccion": "Campo",
+   "titulo": "Ficha de costo de la frambuesa en Ñuble",
+   "resumen": "Una hectárea de Heritage con tecnología media cuesta unos $11,2 millones.",
+   "fuente": "ODEPA",
+   "fecha": "28-05-2026",
+   "url": "https://www.odepa.gob.cl/contenidos-rubro/fichas-de-costo-contenidos-rubro/ficha-costo-frambuesa-region-nuble"
+  },
+  {
+   "seccion": "Mercado fresco",
+   "titulo": "Huelva lleva más de 10 millones de kilos de frutos rojos a Europa",
+   "resumen": "El clima adelantó la cosecha y la frambuesa lidera sus envíos de diciembre.",
+   "fuente": "Revista Mercados",
+   "fecha": "11-12-2026",
+   "url": "https://revistamercados.com/el-sol-de-huelva-ayuda-a-llevar-mas-de-10-millones-de-kilos-de-frutos-rojos-en-navidad/"
+  }
+ ],
+ "nota": "El precio de planta en Chile no está publicado: hay que preguntarlo directo a las plantas."
+}
