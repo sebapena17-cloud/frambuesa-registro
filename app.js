@@ -362,7 +362,7 @@ function guardarCompra() {
   if (!num(F.bruto)) return toast('Falta el peso');
   if (num(F.bandejas) * num(F.tara) >= num(F.bruto)) return toast('El peso de las cajas es mayor que el peso bruto');
   const nuevo = F._nuevo; delete F._nuevo;
-  if (nuevo) { F.n = S.compras.filter(c => c.fecha === F.fecha).length + 1; F.folio = sigFolio(S.compras); if (num(F.pagoHoy)) F.pagos = [{ fecha: F.fecha, monto: num(F.pagoHoy), medio: F.medio }]; }
+  if (nuevo) { F.n = S.compras.filter(c => c.fecha === F.fecha).length + 1; F.folio = Math.round(num(F.folio)) || sigFolio(S.compras); if (num(F.pagoHoy)) F.pagos = [{ fecha: F.fecha, monto: num(F.pagoHoy), medio: F.medio }]; }
   delete F.pagoHoy;
   F.fleteMonto = flete(F.km); // queda fijo con el precio del combustible de hoy
   const fo = F.folio; upsert(S.compras, F); cerrar(); toast('Compra N° ' + fo + ' guardada');
