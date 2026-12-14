@@ -97,3 +97,29 @@ V.inicio = function (...a) {
   const h = _ini45.apply(this, a), n = faltaFotoVale().length;
   return a[0] || !n ? h : h.replace('<main>', `<main><div class="aviso bad" onclick="hojaFaltaFoto()" style="cursor:pointer"><b>${n === 1 ? '1 vale' : n + ' vales'} sin foto</b> · toca para subir${n === 1 ? 'la' : 'las'} desde la galería</div>`);
 };
+
+// Precio por definir: la compra se guarda sin precio (esperando el análisis) y queda el aviso hasta ponerlo.
+const sinPrecio = () => S.compras.filter(c => !num(c.precio));
+const _ec45c = editCompra;
+editCompra = function (...a) {
+  _ec45c.apply(this, a); if (!F) return;
+  const p = $('#f_precio'); if (!p || $('#chkPrecio')) return;
+  p.insertAdjacentHTML('afterend', `<label class="chk" id="chkPrecio" style="margin-top:8px"><input type="checkbox" ${!num(F.precio) ? 'checked' : ''} onchange="if(this.checked){F.precio='';$('#f_precio').value=''}else{$('#f_precio').focus()};calcC&&calcC();pintarGuia()"><span>Precio por definir (espero el análisis)</span></label>`);
+  p.addEventListener('input', () => { const c = $('#chkPrecio input'); if (c) c.checked = !num(p.value); });
+};
+const _vg45 = valeGuiaHTML;
+valeGuiaHTML = function () {
+  const h = _vg45(); if (!F || num(F.precio)) return h;
+  return h.replace(/VALE POR [^<]*/, 'VALE POR $ ________').replace(/× \$0/, '× $ ____ (por definir)');
+};
+function hojaSinPrecio() {
+  const L = sinPrecio();
+  hoja(`<h3>Compras sin precio</h3><p class="sub">Cuando tengas el análisis, abre la compra y pon el precio por kilo.</p>
+  ${L.map(c => `<div class="item" onclick="cerrar();editCompra('${c.id}')"><div><div class="t">${esc(prod(c.prodId).nombre)}</div><div class="d">Vale N° ${c.folio || '—'} · ${fec(c.fecha)} · ${kg(kgNeto(c))}</div></div><div class="m">›</div></div>`).join('') || '<p class="empty">Todas las compras tienen precio.</p>'}
+  <button class="btn" onclick="cerrar()">Cerrar</button>`);
+}
+const _ini45b = V.inicio;
+V.inicio = function (...a) {
+  const h = _ini45b.apply(this, a), n = sinPrecio().length;
+  return a[0] || !n ? h : h.replace('<main>', `<main><div class="aviso" onclick="hojaSinPrecio()" style="cursor:pointer"><b>${n === 1 ? '1 compra' : n + ' compras'} sin precio</b> · toca para ponerlo cuando tengas el análisis</div>`);
+};

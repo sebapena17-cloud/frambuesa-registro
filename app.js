@@ -127,7 +127,7 @@ function render() {
 }
 let head = (t, s) => `<header><h1>${t}</h1><p class="sub">${s}</p></header>`;
 const tabs = (clave, ops) => { const cur = sub[clave] || ops[0][0]; return `<div class="tabs">${ops.map(([k, t]) => `<button class="${cur === k ? 'on' : ''}" onclick="sub['${clave}']='${k}';render()">${t}</button>`).join('')}</div>`; };
-const estado = (total, pag) => pag >= total - 1 ? '<span class="tag ok">Pagado</span>' : pag > 0 ? '<span class="tag warn">Abonado</span>' : '<span class="tag bad">Debe</span>';
+const estado = (total, pag) => total <= 0 ? '<span class="tag warn">Sin precio</span>' : pag >= total - 1 ? '<span class="tag ok">Pagado</span>' : pag > 0 ? '<span class="tag warn">Abonado</span>' : '<span class="tag bad">Debe</span>';
 
 const V = {};
 V.inicio = () => {
