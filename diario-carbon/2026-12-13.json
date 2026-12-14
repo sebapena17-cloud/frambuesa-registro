@@ -1,0 +1,103 @@
+{
+ "fecha": "2026-12-13",
+ "titular": "Navidad y Año Nuevo llegan con bencina más barata y calor en Ñuble",
+ "bajada": "Quedan 11 días para Navidad: es la quincena de más asados del año. El diésel sigue igual, la bencina bajó, y el calor trae alerta por incendios.",
+ "importante": [
+  "Navidad es el jueves 24 y Año Nuevo el jueves 31: la gente compra carbón el fin de semana antes y el mismo día. Ten bolsas listas desde el viernes 18.",
+  "En el supermercado el carbón de 2,5 kg anda en $3.490, unos $1.400 el kilo. Nuestra bolsa de 2 kg a $1.800 sale $900 el kilo: es un argumento de venta.",
+  "Ñuble tiene alerta preventiva por incendios y CONAF prohibió las quemas agrícolas y forestales. Con calor se vende más, pero ojo con el fuego cerca de la bodega."
+ ],
+ "recomendacion": {
+  "accion": "Subir stock para las fiestas",
+  "texto": "Envasa antes del 18 de diciembre y ofrece a los clientes de siempre por WhatsApp para Navidad y Año Nuevo. Con 43 bolsas vacías no alcanza para todo el carbón: compra más bolsas esta semana."
+ },
+ "numeros": [
+  {
+   "nombre": "Bencina 93, jueves 3-12",
+   "valor": "-$33,5 por litro",
+   "fuente": "ENAP · Pauta"
+  },
+  {
+   "nombre": "Diésel",
+   "valor": "Sin cambio",
+   "fuente": "ENAP, 3-12"
+  },
+  {
+   "nombre": "Carbón 2,5 kg en Líder",
+   "valor": "$3.490",
+   "fuente": "Líder"
+  },
+  {
+   "nombre": "Días para Navidad",
+   "valor": "11",
+   "fuente": "Jueves 24"
+  }
+ ],
+ "noticias": [
+  {
+   "seccion": "Fechas que venden",
+   "titulo": "Navidad dispara la demanda de cortes para la parrilla",
+   "resumen": "Recomiendan comprar con anticipación para evitar alzas de último minuto. Más carne a la parrilla es más carbón.",
+   "fuente": "24horas",
+   "fecha": "09-12-2026",
+   "url": "https://www.24horas.cl/actualidad/economia/carne-congelada-recomendaciones"
+  },
+  {
+   "seccion": "Combustibles",
+   "titulo": "Bencinas bajan $33,5 por litro desde el jueves 3",
+   "resumen": "La 93 y la 97 bajaron; el diésel no cambió y la parafina subió $90 por litro.",
+   "fuente": "Pauta",
+   "fecha": "03-12-2026",
+   "url": "https://www.pauta.cl/actualidad/2026/12/03/bencinas-bajan-335-por-litro-desde-este-jueves-revisa-las-nuevas-variaciones-de-los-combustibles.html"
+  },
+  {
+   "seccion": "Combustibles",
+   "titulo": "Proyectan nuevas bajas de la bencina antes de Navidad",
+   "resumen": "El diésel se mantendría parejo. Para los fletes, el costo por viaje no debería subir este mes.",
+   "fuente": "Meganoticias",
+   "fecha": "03-12-2026",
+   "url": "https://www.meganoticias.cl/nacional/537858-bencinas-nuevas-bajas-diciembre-proyeccion-precios-03-12-2026.html"
+  },
+  {
+   "seccion": "Clima y fuego",
+   "titulo": "Alerta preventiva por riesgo de incendios en Ñuble",
+   "resumen": "Temperaturas de hasta 33 °C. Días de calor son días de asado, pero con cuidado con el fuego.",
+   "fuente": "Radio Agricultura",
+   "fecha": "02-12-2026",
+   "url": "https://www.radioagricultura.cl/noticias/nacional/declaran-alerta-preventiva-por-riesgo-de-incendios-forestales-en-nuble-temperaturas-llegaran-a-33c_20261202/"
+  },
+  {
+   "seccion": "Clima y fuego",
+   "titulo": "CONAF suspende las quemas en Maule, Ñuble, Biobío y La Araucanía",
+   "resumen": "Por calor, baja humedad y viento puelche, desde el 25 de noviembre.",
+   "fuente": "Radio Agricultura",
+   "fecha": "25-11-2026",
+   "url": "https://www.radioagricultura.cl/noticias/nacional/conaf-suspende-quemas-controladas-en-cuatro-regiones-por-riesgo-de-incendios-forestales_20261125/"
+  },
+  {
+   "seccion": "Competencia",
+   "titulo": "Carbón tradicional 2,5 kg en Líder",
+   "resumen": "Alrededor de $3.490 la bolsa. Sirve para comparar nuestro precio por kilo.",
+   "fuente": "Líder",
+   "fecha": "",
+   "url": "https://super.lider.cl/browse/marcas-propias/ferreteria-y-jardineria/carbon/69507955_26243687_20938818"
+  },
+  {
+   "seccion": "Competencia",
+   "titulo": "Carbón de espino 2,5 kg en Sodimac",
+   "resumen": "Las grandes tiendas venden espino y quebracho en bolsas de 2,5 kg.",
+   "fuente": "Sodimac",
+   "fecha": "",
+   "url": "https://www.sodimac.cl/sodimac-cl/product/281824/carbon-espino-2,5-kg"
+  },
+  {
+   "seccion": "Leyes",
+   "titulo": "Ley de biocombustibles sólidos incluye al carbón vegetal",
+   "resumen": "La Ley 21.499 pide que los comerciantes se inscriban en un registro de la SEC cuando salga su reglamento. Conviene seguirla.",
+   "fuente": "Ministerio de Energía",
+   "fecha": "",
+   "url": "https://energia.gob.cl/noticias/nacional/participa-en-la-consulta-publica-del-reglamento-de-biocombustibles-solidos"
+  }
+ ],
+ "nota": "Precios de tiendas sin fecha confirmada. Revisa el informe de ENAP cada miércoles para el precio del diésel."
+}
