@@ -35,3 +35,31 @@ async function fotoValeReal(file) {
 }
 const _gc45 = guardarCompra;
 guardarCompra = function () { if (F && num(F.folio)) { F.folio = Math.round(num(F.folio)); F.nVale = String(F.folio); } return _gc45.apply(this, arguments); };
+
+// Guía del vale: muestra cómo llenar el vale de papel con los números de esta compra, y se actualiza mientras escribes.
+document.head.insertAdjacentHTML('beforeend', `<style>
+.vguia{background:#eef2fb;border:1.5px solid #3b5bab;border-radius:12px;padding:12px 14px;margin:14px 0 6px;color:#1d3270;font-family:-apple-system,system-ui,sans-serif}
+.vguia .h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #3b5bab;padding-bottom:6px;margin-bottom:6px}
+.vguia .h b{font-size:20px;letter-spacing:.02em}.vguia .h span{font-size:15px;font-weight:600}
+.vguia .l{border-bottom:1px solid #b7c4e6;padding:5px 2px;font-size:17px;font-weight:600;color:#111}
+.vguia .p{display:flex;justify-content:space-between;font-size:13px;margin-top:8px;color:#3b5bab}
+.vguia small{display:block;font-size:12px;color:#5a6b99;margin-bottom:6px}
+</style>`);
+function valeGuiaHTML() {
+  if (!F) return '';
+  const n = prod(F.prodId)?.nombre || '—', d = String(F.fecha || '').split('-'), des = num(F.desc);
+  return `<div class="vguia"><small>Así llenas el vale</small>
+  <div class="h"><b>VALE POR ${clp(totalCompra(F))}</b><span>N° ${String(Math.round(num(F.folio)) || '').padStart(2, '0')}</span></div>
+  <div class="l">${esc(n)}</div>
+  <div class="l">${num(F.bandejas) || 0} cj · B ${kg(num(F.bruto))}</div>
+  <div class="l">N ${kg(kgNeto(F))}${des ? ' −' + des + '%' : ''} × ${clp(num(F.precio))}</div>
+  <div class="p"><span>DÍA ${d[2] || ''} · MES ${d[1] || ''} · AÑO ${(d[0] || '').slice(2)}</span><span>FIRMA</span></div></div>`;
+}
+function pintarGuia() { const g = $('#valeGuia'); if (g) g.innerHTML = valeGuiaHTML(); }
+const _ec45b = editCompra;
+editCompra = function (...a) {
+  _ec45b.apply(this, a); if (!F) return;
+  const vb = $('#valeBox'); if (vb && !$('#valeGuia')) vb.insertAdjacentHTML('beforebegin', '<div id="valeGuia"></div>');
+  pintarGuia();
+  const s = $('#sheetIn'); if (s && !s._guia) { s._guia = 1; ['input', 'click', 'change'].forEach(e => s.addEventListener(e, () => setTimeout(pintarGuia, 0))); }
+};
