@@ -7,14 +7,35 @@ function dejarCajas(pid) {
   F = { id: id(), fecha: HOY(), nombreP: p ? p.nombre : '', mov: 'entregue', n: '', tipo: S.cfg.tiposCaja[0], guia: '', nota: '' };
   const s = stockCajas();
   hoja(`<h3>Dejar cajas</h3><p class="sub">Cajas vacías que le dejas a un productor para que te entregue fruta después.</p>
-   <label>Productor</label><input list="dcProd" value="${esc(F.nombreP)}" placeholder="Escribe el nombre" oninput="F.nombreP=this.value" autocomplete="off" enterkeyhint="done">
-   <datalist id="dcProd">${S.productores.map(x => `<option value="${esc(x.nombre)}">`).join('')}</datalist>
+   <label>Productor</label><input id="dcQ" value="${esc(F.nombreP)}" placeholder="Escribe y toca Listo" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="done"><div class="sug" id="dcSug"></div>
    ${inp('fecha', 'Fecha', { t: 'date' })}${inp('n', 'Cantidad de cajas')}
    ${s.n !== null ? `<div class="calc">En la casa tienes ${s.n} cajas vacías</div>` : ''}
    ${inp('nota', 'Detalle', { t: 'txt', ph: 'Ej: para la cosecha de mañana' })}
    <label>Foto <small>opcional</small></label><div id="fotosBox" data-t="stock"></div>
    ${pie('guardarDejar()')}`);
-  repintarFotos();
+  repintarFotos(); autoDejar();
+}
+function dcSug() {
+  const box = $('#dcSug'); if (!box) return;
+  const q = F.nombreP || '', L = buscarProd(q).filter(p => normP(p.nombre) !== normP(q));
+  box.innerHTML = L.map(p => `<button type="button" onclick="dcTomar('${p.id}')">${esc(p.nombre)}<small>${p.sector ? esc(p.sector) : ''}</small></button>`).join('');
+}
+function dcTomar(pid) { const p = S.productores.find(x => x.id === pid); if (!p) return; F.nombreP = p.nombre; const i = $('#dcQ'); if (i) { i.value = p.nombre; i.blur(); } dcSug(); }
+function autoDejar() {
+  const i = $('#dcQ'); if (!i) return;
+  i.oninput = e => {
+    const borrando = /delete/.test(e.inputType || ''), escrito = i.value.slice(0, i.selectionStart);
+    F.nombreP = i.value;
+    const p = buscarProd(escrito)[0];
+    if (!borrando && p && normP(p.nombre).startsWith(normP(escrito)) && escrito.length >= 2 && p.nombre.length > escrito.length) { i.value = p.nombre; i.setSelectionRange(escrito.length, i.value.length); F.nombreP = p.nombre; }
+    F._esc = escrito; dcSug();
+  };
+  i.onkeydown = e => {
+    if (e.key !== 'Enter') return; e.preventDefault();
+    const p = buscarProd(i.value)[0];
+    if (p) dcTomar(p.id); else { F.nombreP = titulo(i.value); i.value = F.nombreP; i.blur(); dcSug(); }
+  };
+  dcSug();
 }
 function guardarDejar() {
   const nom = String(F.nombreP || '').trim();
@@ -23,7 +44,7 @@ function guardarDejar() {
   const k = normP(nom);
   let p = S.productores.find(x => normP(x.nombre) === k);
   if (!p) {
-    p = { id: id(), nombre: nom.replace(/\b\p{L}/gu, c => c.toUpperCase()), rut: '', precio: S.cfg.precioKg };
+    p = { id: id(), nombre: titulo(nom), rut: '', sag: '', comuna: 'Coihueco', precio: S.cfg.precioKg, pago: 'Efectivo' };
     upsert(S.productores, p);
   }
   const s = stockCajas();
