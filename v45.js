@@ -16,7 +16,7 @@ pintarVale = function () {
   const n = $('#f_nVale'); if (n) { n.style.display = 'none'; if (n.previousElementSibling?.tagName === 'LABEL') n.previousElementSibling.style.display = 'none'; }
   if (num(F.nVale) && num(F.nVale) !== num(F.folio)) { F.folio = Math.round(num(F.nVale)); const f = $('#f_folio'); if (f) f.value = F.folio; }
   // Compra ya guardada sin foto del vale (o con la del cuaderno): botón claro para sacarle foto al vale.
-  if (S.compras.some(c => c.id === F.id) && (F.sinVale || !F.fotoVale) && !$('#btnValeReal'))
+  if (S.compras.some(c => c.id === F.id) && (F.sinVale || !F.fotoVale) && !$('#btnValeReal') && ![...b.querySelectorAll('label.btn')].some(l => /(Sacar|Agregar) foto del vale/.test(l.textContent)))
     b.insertAdjacentHTML('afterbegin', `<label class="btn p" id="btnValeReal">Sacar foto del vale<input type="file" accept="image/*" capture="environment" hidden onchange="fotoValeReal(this.files[0])"></label>`);
   // Siempre se puede elegir la foto del vale desde la galería
   if (!$('#btnValeGal')) {
@@ -62,4 +62,38 @@ editCompra = function (...a) {
   const vb = $('#valeBox'); if (vb && !$('#valeGuia')) vb.insertAdjacentHTML('beforebegin', '<div id="valeGuia"></div>');
   pintarGuia();
   const s = $('#sheetIn'); if (s && !s._guia) { s._guia = 1; ['input', 'click', 'change'].forEach(e => s.addEventListener(e, () => setTimeout(pintarGuia, 0))); }
+};
+
+// La foto del vale ya no es obligatoria al momento: se guarda la compra y queda "falta foto del vale" hasta que la subas.
+const FOTO_PEND = '__pend';
+const faltaFotoVale = () => S.compras.filter(c => c.faltaFoto && !c.fotoVale);
+const _gc45b = guardarCompra;
+guardarCompra = function () {
+  if (!F) return _gc45b.apply(this, arguments);
+  const nueva = !S.compras.some(c => c.id === F.id), sin = !F.fotoVale;
+  if (F.fotoVale && F.fotoVale !== FOTO_PEND) delete F.faltaFoto;
+  if (nueva && sin) F.fotoVale = FOTO_PEND;
+  const idc = F.id, r = _gc45b.apply(this, arguments);
+  const c = S.compras.find(x => x.id === idc);
+  if (c && c.fotoVale === FOTO_PEND) { c.fotoVale = null; c.faltaFoto = true; guardar(); toast('Guardada. Falta la foto del vale: súbela después'); }
+  else if (F && F.id === idc && F.fotoVale === FOTO_PEND) F.fotoVale = null;
+  return r;
+};
+const _pv45b = pintarVale;
+pintarVale = function () {
+  _pv45b.apply(this, arguments);
+  const p = [...document.querySelectorAll('#sheetIn .paso')].find(x => /sácale foto/.test(x.textContent));
+  if (p) p.textContent = 'Al final: escribe el vale y sácale foto (o súbela después desde la galería)';
+  if (F && F.faltaFoto && !F.fotoVale && !$('#avFalta')) $('#valeBox')?.insertAdjacentHTML('afterbegin', '<div class="aviso bad" id="avFalta">Falta la foto del vale de esta compra.</div>');
+};
+function hojaFaltaFoto() {
+  const L = faltaFotoVale();
+  hoja(`<h3>Vales sin foto</h3><p class="sub">Toca una compra y sube la foto del vale desde la galería.</p>
+  ${L.map(c => `<div class="item" onclick="cerrar();editCompra('${c.id}')"><div><div class="t">${esc(prod(c.prodId).nombre)}</div><div class="d">Vale N° ${c.folio || '—'} · ${fec(c.fecha)}</div></div><div class="m">${clp(totalCompra(c))}</div></div>`).join('') || '<p class="empty">Todos los vales tienen foto.</p>'}
+  <button class="btn" onclick="cerrar()">Cerrar</button>`);
+}
+const _ini45 = V.inicio;
+V.inicio = function (...a) {
+  const h = _ini45.apply(this, a), n = faltaFotoVale().length;
+  return a[0] || !n ? h : h.replace('<main>', `<main><div class="aviso bad" onclick="hojaFaltaFoto()" style="cursor:pointer"><b>${n === 1 ? '1 vale' : n + ' vales'} sin foto</b> · toca para subir${n === 1 ? 'la' : 'las'} desde la galería</div>`);
 };
