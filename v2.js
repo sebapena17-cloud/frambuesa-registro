@@ -52,8 +52,18 @@ Reglas:
 - El año actual es ${HOY().slice(0, 4)}. Fecha de hoy: ${HOY()}.
 - Productores conocidos (si el nombre se parece a uno, escríbelo igual que aquí): ${S.productores.map(p => p.nombre).join('; ') || 'ninguno'}.`;
 
+// Sin clave propia: la IA del negocio en Supabase (misma clave que BRASCO, guardada allá, nunca en la app)
+const IA_NUBE = 'https://ylogzutmlopekoeidyzx.supabase.co/functions/v1/frambuesa-ia', IA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlsb2d6dXRtbG9wZWtvZWlkeXp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxODk2OTksImV4cCI6MjEwOTc2NTY5OX0.m_LrQWXqgPJmEZxBahtfO5NbbUlh-0812DpAY7bhYLE';
+async function llamarIAnube(partes, json = true) {
+  let r;
+  try { r = await fetch(IA_NUBE, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: IA_ANON, Authorization: 'Bearer ' + IA_ANON }, body: JSON.stringify({ partes, json }) }); }
+  catch (e) { throw new Error('sin_senal'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error === 'limite' ? 'limite' : 'ocupada');
+  return j.texto || '';
+}
 async function llamarGemini(partes, json = true) {
-  const k = iaKey(); if (!k) throw new Error('sin_clave');
+  const k = iaKey(); if (!k) return llamarIAnube(partes, json);
   let ultimo = 'ocupada';
   for (const m of MODELOS) {
     let r;
@@ -93,7 +103,6 @@ function nuevaRecepcion() {
   <label class="btn p">Sacar foto del vale<input type="file" accept="image/*" capture="environment" hidden onchange="fotoNueva(this.files[0])"></label>
   <label class="btn">Elegir foto de la galería<input type="file" accept="image/*" hidden onchange="fotoNueva(this.files[0])"></label>
   <button class="btn" onclick="editCompra()">Anotar sin foto</button>
-  ${iaKey() ? '' : '<div class="aviso">Para que la app lea el vale sola, agrega tu clave gratis de Gemini en <b>Más Configuración</b>. Sin clave, la foto igual queda guardada en la compra.</div>'}
   <button class="btn" onclick="cerrar()">Cancelar</button>`);
 }
 async function fotoNueva(file) {

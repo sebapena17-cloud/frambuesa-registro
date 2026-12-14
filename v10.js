@@ -152,7 +152,6 @@ nuevaRecepcion = function () {
   <label class="btn">Elegir foto de la galería<input type="file" accept="image/*" hidden onchange="fotoNueva(this.files[0])"></label>
   <div class="oblig">Sin foto no se puede guardar. Si el productor no tiene vale, saca foto a la pesa o a las cajas.</div>
   <button class="btn" onclick="editCompra()">Anotar primero y sacar la foto después</button>
-  ${iaKey() ? '' : '<div class="aviso">Para que la app lea el vale sola, pega tu clave de Gemini en <b>Más Configuración</b>.</div>'}
   <button class="btn" onclick="cerrar()">Cancelar</button>`);
 };
 
