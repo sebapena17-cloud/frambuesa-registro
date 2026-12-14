@@ -18,7 +18,14 @@ pintarVale = function () {
   // Compra ya guardada sin foto del vale (o con la del cuaderno): botón claro para sacarle foto al vale.
   if (S.compras.some(c => c.id === F.id) && (F.sinVale || !F.fotoVale) && !$('#btnValeReal'))
     b.insertAdjacentHTML('afterbegin', `<label class="btn p" id="btnValeReal">Sacar foto del vale<input type="file" accept="image/*" capture="environment" hidden onchange="fotoValeReal(this.files[0])"></label>`);
+  // Siempre se puede elegir la foto del vale desde la galería
+  if (!$('#btnValeGal')) {
+    const ref = $('#btnValeReal') || [...b.querySelectorAll('label.btn')].find(l => /foto/i.test(l.textContent));
+    const h = `<label class="btn" id="btnValeGal">Elegir foto del vale de la galería<input type="file" accept="image/*" hidden onchange="fotoValeGal(this.files[0])"></label>`;
+    ref ? ref.insertAdjacentHTML('afterend', h) : b.insertAdjacentHTML('afterbegin', h);
+  }
 };
+function fotoValeGal(file) { if (S.compras.some(c => c.id === F.id) && (F.sinVale || !F.fotoVale)) return fotoValeReal(file); return fotoEnCompra(file); }
 async function fotoValeReal(file) {
   if (!file || !F) return;
   if (F.fotoVale) (F.fotos ||= []).push({ id: F.fotoVale, tipo: F.sinVale ? 'Cuaderno' : 'Otra', ts: new Date().toISOString() });
