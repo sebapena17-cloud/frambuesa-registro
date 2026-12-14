@@ -55,20 +55,22 @@ function prestamoBrasco() {
   ${pie(`if(!num(F.monto))return toast('Falta el monto');F.nota='Préstamo de BRASCO'+(F.nota?': '+F.nota:'');S.movs.push(F);guardar();avisarBrasco({tipo:'prestamo',monto:Math.round(num(F.monto)),fecha:F.fecha,medio:F.medio,nota:F.nota.slice(0,190),ref:F.id});cerrar();render()`)}`);
 }
 function devolverBrasco() {
-  const d = deudaBrasco();
+  const d = deudaBrasco(); if (!d) return toast('No le debes nada a BRASCO');
   F = { id: id(), fecha: HOY(), tipo: 'retiro', medio: 'efectivo', monto: d || '', nota: '', devBrasco: true };
   hoja(`<h3>Le devolví plata a BRASCO</h3><p class="sub">${d ? 'Le debes ' + clp(d) + '. Puedes devolver todo o solo un abono.' : 'No hay deuda anotada con BRASCO.'}</p>
   ${inp('fecha', 'Fecha', { t: 'date' })}${inp('monto', 'Monto que le devolví')}${seg('medio', 'Sale de', ['efectivo', 'transferencia'])}${inp('nota', 'Detalle', { t: 'txt', ph: 'Opcional' })}
-  ${pie(`const m=num(F.monto);if(!m)return toast('Falta el monto');const r=deudaBrasco()-m;F.nota=(r>0?'Abono a BRASCO':'Devolución del préstamo a BRASCO')+(F.nota?': '+F.nota:'');S.movs.push(F);guardar();avisarBrasco({tipo:'devolucion',monto:Math.round(m),fecha:F.fecha,medio:F.medio,nota:F.nota.slice(0,190),ref:F.id});cerrar();render();toast(r>0?'Abono anotado. Quedas debiendo '+clp(r):'Deuda con BRASCO pagada')`)}`);
+  ${pie(`const m=num(F.monto);if(!m)return toast('Falta el monto');if(m>deudaBrasco())return toast('Solo le debes '+clp(deudaBrasco()));const r=deudaBrasco()-m;F.nota=(r>0?'Abono a BRASCO':'Devolución del préstamo a BRASCO')+(F.nota?': '+F.nota:'');S.movs.push(F);guardar();avisarBrasco({tipo:'devolucion',monto:Math.round(m),fecha:F.fecha,medio:F.medio,nota:F.nota.slice(0,190),ref:F.id});cerrar();render();toast(r>0?'Abono anotado. Quedas debiendo '+clp(r):'Deuda con BRASCO pagada')`)}`);
 }
-const avisoDeuda = () => {
+function hojaBrasco() {
   const d = deudaBrasco();
-  const hist = [...S.gastos.filter(esBr).map(g => ({ f: g.fecha, t: g.cat + ' pagado por BRASCO', m: num(g.monto) })),
-    ...S.movs.filter(m => m.prestBrasco).map(m => ({ f: m.fecha, t: m.nota || 'Préstamo de BRASCO', m: num(m.monto) })),
-    ...S.movs.filter(m => m.devBrasco).map(m => ({ f: m.fecha, t: m.nota || 'Devolución', m: -num(m.monto) }))].sort((a, b) => b.f.localeCompare(a.f)).slice(0, 4);
-  return `<div class="aviso"><b>${d ? 'Le debes ' + clp(d) + ' a BRASCO' : 'Cuenta con BRASCO al día'}</b>
-  ${hist.map(h => `<div class="d" style="display:flex;justify-content:space-between;gap:8px;margin-top:4px"><span>${fec(h.f)} · ${esc(h.t)}</span><span>${h.m > 0 ? '+' : '−'}${clp(Math.abs(h.m))}</span></div>`).join('')}
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn" onclick="prestamoBrasco()">Me prestó plata</button><button class="btn p" onclick="devolverBrasco()">Le devolví / abono</button></div></div>`;
-};
+  const hist = [...S.gastos.filter(esBr).map(g => ({ f: g.fecha, t: g.cat + ' pagado por BRASCO', m: num(g.monto), ed: `cerrar();editGasto('${g.id}')` })),
+    ...S.movs.filter(m => m.prestBrasco).map(m => ({ f: m.fecha, t: m.nota || 'Préstamo de BRASCO', m: num(m.monto), ed: `cerrar();editMov('${m.id}')` })),
+    ...S.movs.filter(m => m.devBrasco).map(m => ({ f: m.fecha, t: m.nota || 'Devolución', m: -num(m.monto), ed: `cerrar();editMov('${m.id}')` }))].sort((a, b) => b.f.localeCompare(a.f));
+  hoja(`<h3>Cuenta con BRASCO</h3><p class="sub">${d ? 'Le debes <b>' + clp(d) + '</b> a BRASCO.' : 'No le debes nada a BRASCO.'}</p>
+  ${hist.map(h => `<div class="item" onclick="${h.ed}"><div><div class="t">${esc(h.t)}</div><div class="d">${fec(h.f)}</div></div><div class="m">${h.m > 0 ? '+' : '−'}${clp(Math.abs(h.m))}</div></div>`).join('') || '<p class="empty">Sin préstamos anotados.</p>'}
+  ${d ? `<button class="btn p" style="margin-top:16px" onclick="devolverBrasco()">Le devolví / abono</button>` : ''}
+  <button class="btn" style="margin-top:8px" onclick="prestamoBrasco()">BRASCO me prestó plata</button><button class="btn" onclick="cerrar()">Cerrar</button>`);
+}
 const _caja43 = V.caja;
-V.caja = (...a) => { const h = _caja43(...a); return h.replace('<main>', '<main>' + avisoDeuda()); };
+V.caja = (...a) => { const d = deudaBrasco(); return _caja43(...a).replace(`<button class="btn" onclick="hojaCapital()">`, m => `<button class="btn" onclick="hojaBrasco()">Cuenta con BRASCO: ${d ? 'debes ' + clp(d) : 'al día'}</button>` + m); };
+document.head.insertAdjacentHTML('beforeend', '<style>html,body{overscroll-behavior:none}html{background:var(--bg)}</style>');
