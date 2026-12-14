@@ -7,3 +7,24 @@ editCompra = function (...a) {
   const f = document.getElementById('f_fecha');
   if (f && !document.getElementById('f_folio')) f.insertAdjacentHTML('afterend', inp('folio', 'N° del vale', { ex: 'el número impreso en el talonario' }));
 };
+
+// Un solo N° de vale: el de arriba. El campo antiguo se esconde; si la IA lee el número del vale, se copia arriba.
+const _pv45 = pintarVale;
+pintarVale = function () {
+  _pv45.apply(this, arguments);
+  const b = $('#valeBox'); if (!b || !F) return;
+  const n = $('#f_nVale'); if (n) { n.style.display = 'none'; if (n.previousElementSibling?.tagName === 'LABEL') n.previousElementSibling.style.display = 'none'; }
+  if (num(F.nVale) && num(F.nVale) !== num(F.folio)) { F.folio = Math.round(num(F.nVale)); const f = $('#f_folio'); if (f) f.value = F.folio; }
+  // Compra ya guardada sin foto del vale (o con la del cuaderno): botón claro para sacarle foto al vale.
+  if (S.compras.some(c => c.id === F.id) && (F.sinVale || !F.fotoVale) && !$('#btnValeReal'))
+    b.insertAdjacentHTML('afterbegin', `<label class="btn p" id="btnValeReal">Sacar foto del vale<input type="file" accept="image/*" capture="environment" hidden onchange="fotoValeReal(this.files[0])"></label>`);
+};
+async function fotoValeReal(file) {
+  if (!file || !F) return;
+  if (F.fotoVale) (F.fotos ||= []).push({ id: F.fotoVale, tipo: F.sinVale ? 'Cuaderno' : 'Otra', ts: new Date().toISOString() });
+  F.fotoVale = null; F.sinVale = false;
+  await fotoEnCompra(file);
+  if (typeof repintarFotos === 'function') repintarFotos();
+}
+const _gc45 = guardarCompra;
+guardarCompra = function () { if (F && num(F.folio)) { F.folio = Math.round(num(F.folio)); F.nVale = String(F.folio); } return _gc45.apply(this, arguments); };
