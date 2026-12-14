@@ -21,19 +21,29 @@ function avisarBrasco(o) {
 function reenviarBrasco() { const p = S.cfg.trasPend || []; if (!p.length || !navigator.onLine) return; S.cfg.trasPend = []; guardar(); p.forEach(avisarBrasco); }
 window.addEventListener('online', reenviarBrasco); setTimeout(reenviarBrasco, 3000);
 
-// En Gasto: tercera opción de pago
+// En Gasto: tercera opción de pago. Si es plata de BRASCO, se elige si salió del efectivo o del banco de BRASCO.
+function brCaja() {
+  const b = document.getElementById('brBox'); if (!b || !F) return;
+  if (!esBr(F)) { b.innerHTML = ''; return; }
+  F.medioBr ||= 'efectivo';
+  const op = (k, t) => `<button type="button" class="${F.medioBr === k ? 'on' : ''}" onclick="F.medioBr='${k}';brCaja()">${t}</button>`;
+  b.innerHTML = `<label>¿De qué plata de BRASCO?</label><div class="seg">${op('efectivo', 'Efectivo de BRASCO')}${op('transferencia', 'Banco de BRASCO')}</div>
+  <small>Queda como préstamo: no sale de tu caja y BRASCO lo anota solo.</small>`;
+}
 const _eg43 = editGasto;
 editGasto = function (...a) {
   _eg43.apply(this, a); if (!F) return;
   const seg = [...document.querySelectorAll('#sheetIn label')].find(l => l.textContent === 'Pagado con')?.nextElementSibling;
   if (seg && !seg.querySelector('[data-br]')) {
-    seg.insertAdjacentHTML('beforeend', `<button type="button" data-br class="${esBr(F) ? 'on' : ''}" onclick="F.medio='${MEDIO_BR}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">Plata de BRASCO</button>`);
-    seg.insertAdjacentHTML('afterend', `<small>Plata de BRASCO: queda como préstamo, no sale de tu caja y BRASCO lo anota solo.</small>`);
+    seg.insertAdjacentHTML('beforeend', `<button type="button" data-br class="${esBr(F) ? 'on' : ''}" onclick="F.medio='${MEDIO_BR}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on');brCaja()">Plata de BRASCO</button>`);
+    seg.querySelectorAll('button:not([data-br])').forEach(x => x.addEventListener('click', brCaja));
+    seg.insertAdjacentHTML('afterend', `<div id="brBox"></div>`);
+    brCaja();
   }
 };
 const _up43 = upsert;
 upsert = function (lista, obj) {
-  if (lista === S.gastos && esBr(obj) && !obj.avisoBr) { obj.avisoBr = true; avisarBrasco({ tipo: 'prestamo', monto: Math.round(num(obj.monto)), fecha: obj.fecha, medio: 'efectivo', nota: (obj.cat + (obj.nota ? ': ' + obj.nota : '')).slice(0, 190), ref: obj.id }); }
+  if (lista === S.gastos && esBr(obj) && !obj.avisoBr) { obj.avisoBr = true; avisarBrasco({ tipo: 'prestamo', monto: Math.round(num(obj.monto)), fecha: obj.fecha, medio: obj.medioBr || 'efectivo', nota: (obj.cat + (obj.nota ? ': ' + obj.nota : '')).slice(0, 190), ref: obj.id }); }
   return _up43.apply(this, arguments);
 };
 
