@@ -54,12 +54,14 @@ function verRegistro(tipo, rid) {
   const hojas = tipo === 'venta' ? (x.hojas || []) : [], conHoja = new Set(hojas.map(h => h._foto));
   const fotos = (x.fotos || []).filter(f => !conHoja.has(f.id));
   const pags = [tipo === 'venta' ? boletaVenta(x) : boletaCompra(x), ...hojas.map((h, i) => typeof hojaHTML === 'function' ? hojaHTML(h, i, hojas.length) : ''), ...fotos.map(paginaFoto)];
-  F = null;
-  hoja(`<div class="bol-top"><h3>${tipo === 'venta' ? 'Venta' : 'Compra'}</h3><span class="sub">${pags.length > 1 ? 'Desliza para pasar la hoja' : ''}</span></div>
+  // primero el formulario de siempre, y arriba de todo el comprobante
+  EDITAR51 = true; try { (tipo === 'venta' ? _ev51 : _ec51)(rid); } finally { EDITAR51 = false; }
+  $('#sheetIn').insertAdjacentHTML('afterbegin', `<div class="bol-top"><h3>${tipo === 'venta' ? 'Venta' : 'Compra'}</h3><span class="sub">${pags.length > 1 ? 'Desliza para pasar la hoja' : ''}</span></div>
     <div class="pags" id="bolPags">${pags.join('')}</div>
-    ${pags.length > 1 ? `<div class="pag-dots">${pags.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}
-    <div class="dos" style="margin-top:14px"><button class="btn" onclick="cerrar()">Cerrar</button><button class="btn p" onclick="EDITAR51=true;${tipo === 'venta' ? 'editVenta' : 'editCompra'}('${rid}')">Editar</button></div>`);
-  const P = $('#bolPags'), ps = [...P.children], dots = [...document.querySelectorAll('#sheetIn .pag-dots i')];
+    ${pags.length > 1 ? `<div class="pag-dots" id="bolDots">${pags.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}
+    <div class="bol-sep">Editar</div>`);
+  $('#hojasBox')?.remove(); // las hojas ya están arriba, en el comprobante
+  const P = $('#bolPags'), ps = [...P.children], dots = [...document.querySelectorAll('#bolDots i')];
   const efecto = () => { const w = P.clientWidth || 1; ps.forEach(p => { const a = Math.max(-1, Math.min(1, (p.offsetLeft - P.scrollLeft) / w)); p.style.transformOrigin = a < 0 ? 'right center' : 'left center'; p.style.transform = `perspective(1100px) rotateY(${a * -38}deg) scale(${1 - Math.abs(a) * .06})`; p.style.opacity = String(1 - Math.abs(a) * .35); }); const k = Math.round(P.scrollLeft / w); dots.forEach((d, i) => d.classList.toggle('on', i === k)); };
   P.addEventListener('scroll', () => requestAnimationFrame(efecto), { passive: true }); efecto();
   document.querySelectorAll('#sheetIn [data-foto]').forEach(async el => { try { const d = await fotoLeer(el.dataset.foto); el.innerHTML = d ? `<img src="${d}" alt="" onclick="verFoto('${el.dataset.foto}')">` : '<span class="sub">Foto no disponible en este teléfono</span>'; } catch { el.innerHTML = '<span class="sub">Foto no disponible</span>'; } });
@@ -78,6 +80,7 @@ editVenta = function (vid) {
 };
 
 if (!document.getElementById('css51')) document.head.insertAdjacentHTML('beforeend', `<style id="css51">
+.bol-sep{margin:26px 0 4px;padding-top:14px;border-top:1px solid color-mix(in srgb,currentColor 15%,transparent);font:700 13px -apple-system,system-ui,sans-serif;opacity:.55;letter-spacing:.03em}
 .bol-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.bol-top h3{margin:0}
 .bol{font-family:-apple-system,system-ui,sans-serif}
 .bol-quien{font:800 20px/1.2 -apple-system,system-ui,sans-serif;color:#1d1b16}
