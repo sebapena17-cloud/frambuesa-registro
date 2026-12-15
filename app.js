@@ -45,7 +45,7 @@ const debeCompra = c => totalCompra(c) - pagadoCompra(c) - descPlantaC(c);
 const kgRecibidos = v => num(v.kgRec) || num(v.kgEnv);
 const kgCobrar = v => kgRecibidos(v) * (1 - num(v.desc) / 100);
 const kgJugoV = v => Math.min(num(v.kgJugo), kgCobrar(v));
-const totalVenta = v => num(v.netoFact) ? Math.round(num(v.netoFact)) : Math.round((kgCobrar(v) - kgJugoV(v)) * num(v.precio) + kgJugoV(v) * num(v.precioJugo));
+const totalVenta = v => num(v.netoFact) ? Math.round(num(v.netoFact)) : Math.round(((num(v.kgFact) || kgCobrar(v)) - kgJugoV(v)) * num(v.precio) + kgJugoV(v) * num(v.precioJugo));
 const cobradoVenta = v => suma(v.cobros || [], p => num(p.monto));
 const IVA = 0.19;
 const ivaVenta = v => v.iva ? (num(v.netoFact) && num(v.ivaFact) ? Math.round(num(v.ivaFact)) : Math.round(totalVenta(v) * IVA)) : 0;
