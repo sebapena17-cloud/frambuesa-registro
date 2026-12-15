@@ -45,10 +45,10 @@ const debeCompra = c => totalCompra(c) - pagadoCompra(c) - descPlantaC(c);
 const kgRecibidos = v => num(v.kgRec) || num(v.kgEnv);
 const kgCobrar = v => kgRecibidos(v) * (1 - num(v.desc) / 100);
 const kgJugoV = v => Math.min(num(v.kgJugo), kgCobrar(v));
-const totalVenta = v => Math.round((kgCobrar(v) - kgJugoV(v)) * num(v.precio) + kgJugoV(v) * num(v.precioJugo));
+const totalVenta = v => num(v.netoFact) ? Math.round(num(v.netoFact)) : Math.round((kgCobrar(v) - kgJugoV(v)) * num(v.precio) + kgJugoV(v) * num(v.precioJugo));
 const cobradoVenta = v => suma(v.cobros || [], p => num(p.monto));
 const IVA = 0.19;
-const ivaVenta = v => v.iva ? Math.round(totalVenta(v) * IVA) : 0;
+const ivaVenta = v => v.iva ? (num(v.netoFact) && num(v.ivaFact) ? Math.round(num(v.ivaFact)) : Math.round(totalVenta(v) * IVA)) : 0;
 const brutoVenta = v => totalVenta(v) + ivaVenta(v);
 const debeVenta = v => brutoVenta(v) - cobradoVenta(v);
 const fleteDe = x => x.fleteMonto != null ? num(x.fleteMonto) : flete(x.km);
@@ -414,7 +414,7 @@ function calcV() {
   const r = kgRecibidos(F), t = totalVenta(F), fl = flete(F.km), env = num(F.kgEnv);
   const costo = suma(Object.entries(F.lotes || {}), ([cid, k]) => { const c = S.compras.find(x => x.id === cid); return c && kgNeto(c) ? (totalCompra(c) + fleteDe(c)) / kgNeto(c) * num(k) : 0; });
   const q = 'e:' + F.compId, orig = S.ventas.find(v => v.id === F.id), cajas = saldoCajas(q) - num(orig && orig.cajas) + num(F.cajas);
-  $('#calcV').innerHTML = `Total a cobrar: <b>${clp(t)}</b>${env && num(F.kgRec) ? `<br>Diferencia de peso: <b>${kg(env - r)}</b> (${(env ? (env - r) / env * 100 : 0).toFixed(1)}%)` : ''}<br>Flete: <b>${clp(fl)}</b>${costo ? `<br>Lo que te costó esa fruta: <b>${clp(costo)}</b><br>Ganancia de esta venta: <b style="color:${t - costo - fl >= 0 ? 'var(--ok)' : 'var(--bad)'}">${clp(t - costo - fl)}</b>` : ''}<br>Cajas después de esta venta: ${txtSaldoCajas(q, cajas)}`;
+  $('#calcV').innerHTML = `Total a cobrar: <b>${clp(t)}</b>${num(F.netoFact) ? `<br><small>Según tu guía de despacho: ${coma(num(F.kgFact) || env)} kg × ${clp(num(F.precio))}</small>` : ''}${env && num(F.kgRec) ? `<br>La planta pesó <b>${kg(Math.abs(r - env))} ${r >= env ? 'más' : 'menos'}</b> que tu guía (${(Math.abs(r - env) / env * 100).toFixed(1)}%)` : ''}<br>Flete: <b>${clp(fl)}</b>${costo ? `<br>Lo que te costó esa fruta: <b>${clp(costo)}</b><br>Ganancia de esta venta: <b style="color:${t - costo - fl >= 0 ? 'var(--ok)' : 'var(--bad)'}">${clp(t - costo - fl)}</b>` : ''}<br>Cajas después de esta venta: ${txtSaldoCajas(q, cajas)}`;
 }
 function guardarVenta() {
   if (!num(F.kgEnv) && !num(F.kgRec)) return toast('Faltan los kilos');

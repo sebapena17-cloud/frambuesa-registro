@@ -43,6 +43,8 @@ function ponerGuia(r) {
   set('desc', r.descuento_pct); set('analisis', r.analisis_pct); set('kgJugo', r.kilos_block); set('precioJugo', r.precio_block); set('pallets', r.pallets);
   if (r.fecha) { F.fecha = r.fecha; const f = $('#f_fecha'); if (f) f.value = r.fecha; }
   if (num(r.iva)) F.iva = true;
+  // lo que se cobra sale de tu guía de despacho (la factura), no del peso de la planta
+  if (num(r.neto)) { F.netoFact = num(r.neto); F.ivaFact = num(r.iva) || ''; F.kgFact = num(r.kilos_guia) || ''; const i = $('#f_netoFact'); if (i) i.value = F.netoFact; }
   if (r.variedad) F.variedad = r.variedad;
   if (num(r.bandejas) && !num(F.cajas)) {
     const t2 = S.cfg.tiposCaja.find(x => x.toLowerCase() === String(r.color_bandeja || '').toLowerCase()) || S.cfg.tiposCaja[0];
@@ -96,6 +98,11 @@ editVenta = function () {
     i.multiple = true; i.setAttribute('onchange', 'leerGuia(this.files[0],[...this.files].slice(1))');
     const l = i.closest('label'); if (l && l.firstChild && l.firstChild.nodeType === 3) l.firstChild.textContent = 'Leer guía con IA (puedes elegir las 3 hojas)';
   });
+  // Neto de la guía de despacho: si está, es lo que se cobra
+  if (F && $('#calcV') && !$('#f_netoFact')) {
+    const ref = $('#f_guia'), html = `<label>Neto de tu guía de despacho <small>lo que cobras, sin IVA</small></label><input id="f_netoFact" inputmode="numeric" placeholder="Se llena con la foto de la guía" value="${esc(F.netoFact ?? '')}" oninput="F.netoFact=this.value.replace(/\\D/g,'');F.ivaFact='';calcV()">`;
+    if (ref) ref.insertAdjacentHTML('afterend', html); else $('#calcV').insertAdjacentHTML('beforebegin', html);
+  }
   if (F && F.leidoGuia) pintarResumenGuia();
   return r;
 };
