@@ -77,12 +77,12 @@ function paginaRespaldo(fotos) {
 }
 
 // Venta guardada con fotos de guías sin escanear: se escanean solas y quedan guardadas
-const esGuia = f => /gu[ií]a|pesaje|anexo|an[aá]lisis|despacho/i.test(f.tipo || '');
+const esGuia = f => /gu[ií]a|pesaje|anexo|despacho/i.test(f.tipo || '') && !/an[aá]lisis/i.test(f.tipo || '');
 async function escanearGuardadas(vid) {
   const v = S.ventas.find(x => x.id === vid); if (!v) return;
   const hechas = new Set((v.hojas || []).map(h => h._foto));
   const fs = (v.fotos || []).filter(f => esGuia(f) && !hechas.has(f.id)); if (!fs.length) return;
-  toast(`Escaneando ${fs.length} hoja${fs.length > 1 ? 's' : ''}...`);
+  
   const rs = [];
   for (const f of fs) { try { const d = await fotoLeer(f.id); if (!d) continue; const r = await leerUnaHoja(d); r._foto = f.id; rs.push(r); } catch (e) { if (e.message === 'sin_clave') return; } }
   if (!rs.length) return toast('No se pudieron escanear las hojas. Revisa tu señal.');
@@ -115,7 +115,6 @@ verRegistro = function (tipo, rid) {
   P.querySelectorAll('.resp [data-foto]').forEach(async el => { try { const d = await fotoLeer(el.dataset.foto); el.querySelector('.resp-i').innerHTML = d ? `<img src="${d}" alt="">` : ''; } catch {} });
   // si hay fotos de guías sin escanear, se escanean ahora
   if (tipo === 'venta' && (x.fotos || []).some(f => esGuia(f) && !(x.hojas || []).some(h => h._foto === f.id))) {
-    const b = P.querySelector('.bol'); b && b.insertAdjacentHTML('afterend', `<article class="pag doc"><div class="doc-marca"><span>Escaneando</span><span></span></div><div class="sub" style="padding:40px 0;text-align:center">Pasando tus fotos de la guía a documento...</div></article>`);
     escanearGuardadas(rid);
   }
 };
