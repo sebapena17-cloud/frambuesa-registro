@@ -219,3 +219,32 @@ if (!document.getElementById('css59')) document.head.insertAdjacentHTML('beforee
 .rv-ley i.blk{border-color:#f2b705}.rv-ley i.des{border-color:#e53935}
 </style>`);
 render();
+
+// ---------- Revisión de fruta: más liviana, con contador y sin quedarse pegada ----------
+revisarFruta = async function (file) {
+  if (!file || !F) return;
+  const yo = F, t0 = Date.now();
+  const caja = () => $('#revRes');
+  const tic = () => { const c = caja(); if (c && F === yo) c.innerHTML = `<div class="rv-esp"><span class="rv-sp"></span><div><b>Mirando la fruta... ${Math.round((Date.now() - t0) / 1000)} s</b><small>Puede tardar hasta un minuto. No cierres esta ventana.</small></div></div>`; };
+  tic(); const iv = setInterval(tic, 1000);
+  try {
+    const d = await comprimir(file, 1280), k = 'f' + id(); await fotoGuardar(k, d);
+    (yo.fotos ||= []).push({ id: k, tipo: 'Fruta', ts: new Date().toISOString() }); if (F === yo) repintarFotos();
+    const t = await Promise.race([
+      llamarGemini([{ text: PROMPT_FRUTA }, { inline_data: { mime_type: 'image/jpeg', data: d.split(',')[1] } }]),
+      new Promise((_, no) => setTimeout(() => no(new Error('lenta')), 150000))
+    ]);
+    const r = JSON.parse(String(t).replace(/^```json\s*|```$/g, '') || '{}'); r.fotoId = k; r.ts = new Date().toISOString();
+    yo.revIA = r;
+    try { sonar(n56(r.buena_pct) >= 60 ? 'ok' : 'error'); } catch (e) {}
+    if (F !== yo) toast('La revisión de la fruta quedó lista');
+  } catch (e) {
+    toast(e.message === 'lenta' ? 'La IA se demoró mucho. La foto quedó guardada: prueba "Revisar otra vez" en un rato.' : msgError(e));
+  } finally { clearInterval(iv); }
+  if (F === yo) pintarRev();
+};
+document.head.insertAdjacentHTML('beforeend', `<style>
+.rv-esp{display:flex;gap:12px;align-items:center;padding:10px 0}.rv-esp b{display:block;font-size:15px}.rv-esp small{color:var(--tx2,#888);font-size:12.5px}
+.rv-sp{width:22px;height:22px;flex:0 0 22px;border-radius:50%;border:3px solid var(--line,#ddd);border-top-color:var(--acc,#c2185b);animation:rvsp .8s linear infinite}
+@keyframes rvsp{to{transform:rotate(360deg)}}
+</style>`);
