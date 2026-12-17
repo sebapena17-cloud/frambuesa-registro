@@ -28,7 +28,7 @@ function pintarRev() {
   const b = $('#revIA'); if (!b || !F) return;
   b.innerHTML = `<div class="rv-h"><b>Cómo viene la fruta</b><span>la IA mira una bandeja</span></div>
     <div id="revRes">${F.revIA ? revHTML(F.revIA) : '<p class="sub" style="margin:4px 0 8px">Saca una foto a una bandeja abierta, desde arriba y con luz. La IA estima cuánta fruta es buena, como la planta.</p>'}</div>
-    <label class="btn ${F.revIA ? '' : 'p'} an-sub" style="margin-top:8px">${F.revIA ? 'Revisar otra vez' : 'Revisar la fruta con IA'}<input type="file" accept="image/*" capture="environment" hidden onchange="revisarFruta(this.files[0])"></label>`;
+    <div class="g59w" style="margin-top:8px"><label class="btn ${F.revIA ? '' : 'p'} an-sub">${F.revIA ? 'Revisar otra vez' : 'Revisar la fruta con IA'}<input type="file" accept="image/*" capture="environment" data-g59="1" hidden onchange="revisarFruta(this.files[0])"></label><label class="btn g59">Galería<input type="file" accept="image/*" data-g59="1" hidden onchange="revisarFruta(this.files[0])"></label></div>`;
 }
 async function revisarFruta(file) {
   if (!file || !F) return;
