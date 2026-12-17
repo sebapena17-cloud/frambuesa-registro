@@ -164,7 +164,7 @@ function zoomEnVerFoto(o) {
 document.addEventListener('click', e => {
   const rv = e.target.closest('.rv-ver'); if (rv) { e.preventDefault(); e.stopPropagation(); return abrirZoom(rv); }
   const im = e.target.closest('img'); if (!im || im.closest('#zm59,#verFoto,button,label,a,.no-zoom')) return;
-  if (im.getAttribute('onclick')) return; // ya abre su vista, que también tiene zoom
+  if (im.closest('[onclick]')) return; // ya abre su vista (con Quitar foto), que también tiene zoom
   if ((im.naturalWidth || 0) < 120 || !im.src) return;
   e.preventDefault(); e.stopPropagation(); abrirZoom(im.src);
 }, true);
