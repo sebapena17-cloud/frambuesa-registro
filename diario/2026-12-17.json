@@ -1,0 +1,38 @@
+{
+ "fecha": "2026-12-17",
+ "titular": "Banco Central sube la tasa por sorpresa y el dólar sigue a la baja",
+ "bajada": "La tasa quedó en 4,75% y el dólar bajó a $1.023. Afuera la frambuesa congelada sigue escasa y cara.",
+ "importante": [
+  "El Banco Central subió la tasa a 4,75% el martes 15: el dólar observado quedó en $1.023,86, con dólar bajo las plantas reciben menos pesos por kilo.",
+  "Afuera sigue faltando frambuesa congelada: la IQF mexicana 90/10 estaba en unos US$5.952 la tonelada en Texas.",
+  "En Lo Valledor la frambuesa fresca de Curicó se mantiene en $12.000 la bandeja de 2 kg (calidad especial)."
+ ],
+ "recomendacion": {
+  "accion": "Mantener, sin subir",
+  "texto": "La fruta afuera sigue cara y escasa, eso te da piso. Pero el dólar va bajando y las plantas van a apretar. Pregunta a Vitafoods y a otra planta cuánto pagan esta semana antes de amarrar precio con los productores."
+ },
+ "numeros": [
+  {"nombre": "Dólar observado (16-12)", "valor": "$1.023,86", "fuente": "Banco Central vía BioBioChile"},
+  {"nombre": "Tasa Banco Central", "valor": "4,75%", "fuente": "Banco Central"},
+  {"nombre": "IQF México 90/10 (19-11)", "valor": "US$5.952/t", "fuente": "Expana vía Ukragroconsult"},
+  {"nombre": "Fresca Lo Valledor 2 kg (01-12)", "valor": "$12.000", "fuente": "ODEPA"},
+  {"nombre": "Congelada exportada a agosto", "valor": "+63% valor", "fuente": "Mundo Agropecuario"}
+ ],
+ "noticias": [
+  {"seccion": "Chile y Ñuble", "titulo": "Frambuesa congelada sube 63% en valor a agosto", "resumen": "63% más plata, 33% más kilos y 23% mejor precio promedio.", "fuente": "Mundo Agropecuario", "fecha": "10-2026", "url": "https://mundoagropecuario.com/agroindustria-chile-exportaciones-alimentos/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Exportaciones agroindustriales crecen 7% a agosto", "resumen": "La frambuesa congelada empuja los envíos de alimentos del país.", "fuente": "La Tribuna", "fecha": "02-10-2026", "url": "https://www.latribuna.cl/agroforestal/2026/10/02/exportaciones-agroindustriales-crecen-7-a-agosto-de-2026-e-impulsan-los-envios-alimentarios-del-pais.html"},
+  {"seccion": "Chile y Ñuble", "titulo": "Alza de exportaciones de frambuesa congelada abre expectativas en Ñuble", "resumen": "5.078 toneladas por US$27,4 millones en el primer semestre.", "fuente": "La Discusión", "fecha": "2026", "url": "https://ladiscusion.cl/alza-de-exportaciones-de-frambuesas-congeladas-abre-expectativas-en-la-industria/"},
+  {"seccion": "Chile y Ñuble", "titulo": "INDAP Ñuble trae importadores de China, México y EE. UU.", "resumen": "Una procesadora evaluó comprar frambuesa orgánica de agricultores INDAP.", "fuente": "Portal Agro Chile", "fecha": "06-11-2026", "url": "https://www.portalagrochile.cl/2026/11/06/indap-nuble-abre-las-puertas-del-mundo-a-la-agricultura-familiar-campesina-y-nuevas-oportunidades-de-exportacion-marcan-historica-semana-comercial/"},
+  {"seccion": "Mundo", "titulo": "Berries congelados: la frambuesa sigue corta y cara", "resumen": "IQF mexicana 90/10 a unos US$5.952 la tonelada en Texas.", "fuente": "Ukragroconsult", "fecha": "08-12-2026", "url": "https://ukragroconsult.com/en/news/global-frozen-berry-and-fruit-markets-show-divergent-price-trends/"},
+  {"seccion": "Mundo", "titulo": "Poca oferta y demanda firme mantienen bueno el mercado IQF", "resumen": "Serbia y Polonia vienen de dos malas cosechas seguidas.", "fuente": "FreshPlaza", "fecha": "2026", "url": "https://www.freshplaza.com/north-america/article/9797689/limited-supply-and-persistent-demand-keep-iqf-market-positive/"},
+  {"seccion": "Mundo", "titulo": "Productores serbios esperan recuperar cosecha", "resumen": "Si Serbia se recupera, habría más competencia el próximo año.", "fuente": "Expana", "fecha": "2026", "url": "https://www.expanamarkets.com/insights/article/serbian-iqf-fruit-producers-anticipate-crop-rebound-but-middle-east-effects-raise-concerns/"},
+  {"seccion": "Mundo", "titulo": "México sube sus envíos de frambuesa y mora", "resumen": "El Niño bajó la oferta de Perú y México llena el espacio.", "fuente": "FreshFruitPortal", "fecha": "15-10-2026", "url": "https://www.freshfruitportal.com/news/2026/10/15/mx-berry/"},
+  {"seccion": "Mundo", "titulo": "Exportaciones de berries de México crecen 2%", "resumen": "Pero con presión en precios y financiamiento.", "fuente": "FreshPlaza", "fecha": "2026", "url": "https://www.freshplaza.com/north-america/article/9866174/mexico-s-berry-exports-grow-2-as-pricing-and-financing-pressures-persist/"},
+  {"seccion": "Dólar", "titulo": "Banco Central sube la tasa a 4,75%, primera alza en cuatro años", "resumen": "Por inflación más alta; el Banco dice que el dólar se ha fortalecido.", "fuente": "BioBioChile", "fecha": "15-12-2026", "url": "https://www.biobiochile.cl/noticias/economia/actualidad-economica/2026/12/15/banco-central-sube-la-tasa-de-interes-en-25-puntos-base-y-llega-a-475.shtml"},
+  {"seccion": "Dólar", "titulo": "Comunicado oficial de la reunión de diciembre", "resumen": "Próxima reunión el 26 de enero.", "fuente": "Banco Central de Chile", "fecha": "15-12-2026", "url": "https://www.bcentral.cl/contenido/-/detalle/prensa/comunicados-rpm/comunicado-rpm-diciembre-2026"},
+  {"seccion": "Campo", "titulo": "IA y clima para bajar la Drosophila en berries de Ñuble", "resumen": "INIA Quilamapu avisará antes el riesgo; esperan bajar el daño 30 a 60%.", "fuente": "San Carlos Online", "fecha": "07-2026", "url": "https://www.sancarlosonline.cl/2026/07/ia-y-clima-reduciran-plaga-en-berries.html"},
+  {"seccion": "Mercado fresco", "titulo": "Frambuesa fresca en Lo Valledor", "resumen": "Bandeja 2 kg de Curicó: $12.000 especial, $10.000 primera, $8.000 segunda.", "fuente": "ODEPA", "fecha": "01-12-2026", "url": "https://www.odepa.gob.cl/wp-content/uploads/2026/11/Boletin_Diario_de_Frutas_y_Hortalizas_20261201.pdf"},
+  {"seccion": "Mercado fresco", "titulo": "En EE. UU. la frambuesa de supermercado sube 10% en la semana", "resumen": "Envase de 6 onzas en los avisos de Navidad.", "fuente": "FreshPlaza", "fecha": "14-12-2026", "url": "https://www.freshplaza.com/north-america/article/9902201/u-s-holiday-retail-ads-feature-citrus-as-pear-prices-rise-22-percent/"}
+ ],
+ "nota": "No encontré noticias de heladas en Ñuble ni precio de planta publicado esta semana: hay que preguntarlo directo a las plantas."
+}
