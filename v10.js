@@ -134,14 +134,14 @@ const esNuevo = (lista, o) => !lista.some(x => x.id === o.id);
 const tieneFoto = o => !!(o.fotoVale || (o.fotos || []).length);
 const pideFoto = que => { toast('Falta la foto: ' + que); const b = $('#fotosBox') || $('#valeBox'); b?.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 const _gc10 = guardarCompra;
-guardarCompra = function () { if (F && esNuevo(S.compras, F) && !tieneFoto(F)) return pideFoto('saca foto al vale o a la pesa'); return _gc10.apply(this, arguments); };
+guardarCompra = function () { if (F && esNuevo(S.compras, F) && !tieneFoto(F) && !F.sinFotoOk) return faltaFoto('del vale o la pesa', () => guardarCompra()); return _gc10.apply(this, arguments); };
 const _gv10 = guardarVenta;
-guardarVenta = function () { if (F && esNuevo(S.ventas, F) && !tieneFoto(F)) return pideFoto('saca foto a la guía o a la carga entregada'); return _gv10.apply(this, arguments); };
+guardarVenta = function () { if (F && esNuevo(S.ventas, F) && !tieneFoto(F) && !F.sinFotoOk) return faltaFoto('de la guía o la carga entregada', () => guardarVenta()); return _gv10.apply(this, arguments); };
 const _eg10 = editGasto;
 editGasto = function (...a) {
   _eg10.apply(this, a);
   const b = [...document.querySelectorAll('#sheetIn .btn.p')].find(x => x.textContent.trim() === 'Guardar'); if (!b) return;
-  const h = b.onclick; b.onclick = function (e) { if (F && esNuevo(S.gastos, F) && !tieneFoto(F)) return pideFoto('saca foto a la boleta o factura'); return h.call(this, e); };
+  const h = b.onclick; b.onclick = function (e) { if (F && esNuevo(S.gastos, F) && !tieneFoto(F) && !F.sinFotoOk) return faltaFoto('de la boleta o factura', () => b.onclick(e)); return h.call(this, e); };
 };
 
 // Recibir: la foto es obligatoria
@@ -150,7 +150,7 @@ nuevaRecepcion = function () {
   hoja(`<h3>Recibir frambuesa</h3><p class="sub">Sácale foto a la copia del vale. Es tu respaldo y la app lo anota sola; tú revisas y guardas.</p>
   <label class="btn p" style="min-height:72px;font-size:19px">Sacar foto del vale<input type="file" accept="image/*" capture="environment" hidden onchange="fotoNueva(this.files[0])"></label>
   <label class="btn">Elegir foto de la galería<input type="file" accept="image/*" hidden onchange="fotoNueva(this.files[0])"></label>
-  <div class="oblig">Sin foto no se puede guardar. Si el productor no tiene vale, saca foto a la pesa o a las cajas.</div>
+  <div class="oblig">Si no alcanzas a sacar la foto, la puedes poner después desde la galería. La app te la va a recordar.</div>
   <button class="btn" onclick="editCompra()">Anotar primero y sacar la foto después</button>
   <button class="btn" onclick="cerrar()">Cancelar</button>`);
 };

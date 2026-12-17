@@ -72,7 +72,7 @@ function editStock(mid, mov) {
 function guardarStock() {
   if (!F.n && F.n !== 0 && F.mov === 'conteo') return toast('Falta la cantidad');
   if (F.mov !== 'conteo' && !num(F.n)) return toast('Falta la cantidad');
-  if (F.mov === 'conteo' && !(F.fotos || []).length) { toast('Falta la foto de las cajas'); $('#fotosBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (F.mov === 'conteo' && !(F.fotos || []).length && !F.sinFotoOk) return faltaFoto('de las cajas', () => guardarStock());
   if (F.mov === 'conteo' && !F.antes) { F.antes = S.compras.filter(c => c.fecha <= F.fecha).map(c => c.id); F.antesMov = S.cajas.filter(m => m.fecha <= F.fecha).map(m => m.id); }
   upsert(S.stockCajas, F); guardar(); toast(F.mov === 'conteo' ? 'Cajas contadas' : 'Anotado'); hojaStock();
 }

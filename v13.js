@@ -108,7 +108,7 @@ const _gc13 = guardarCompra;
 guardarCompra = function () {
   if (F && !S.compras.some(c => c.id === F.id)) {
     if (!F._prodOk) { toast('Elige el productor'); $('#buscaProd')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    if (!F.fotoVale) { toast('Falta la foto del vale'); $('#valeBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (!F.fotoVale && !F.sinFotoOk) return faltaFoto('del vale', () => guardarCompra());
   }
   return _gc13.apply(this, arguments);
 };
@@ -117,7 +117,7 @@ nuevaRecepcion = function () { F = null; editCompra(); };
 // ---------- Carga: sin foto no se cierra ni se avisa ----------
 const _gk13 = guardarCarga;
 guardarCarga = function (cerrarla, reabrir) {
-  if (cerrarla && !reabrir && F && !(F.fotos || []).length) { toast('Falta la foto de la carga'); $('#fotosBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (cerrarla && !reabrir && F && !(F.fotos || []).length && !F.sinFotoOk) return faltaFoto('de la carga', () => guardarCarga(cerrarla, reabrir));
   return _gk13.apply(this, arguments);
 };
 const _av13 = avisoEntrega;

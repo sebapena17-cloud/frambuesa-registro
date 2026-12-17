@@ -15,7 +15,7 @@ pintarVale = function () {
 const _gc18 = guardarCompra;
 guardarCompra = function () {
   if (F && F.sinVale && F._prodOk !== false && !F.fotoVale && !S.compras.some(c => c.id === F.id)) {
-    toast('Falta la foto del cuaderno'); $('#valeBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+    if (!F.sinFotoOk) return faltaFoto('del cuaderno', () => guardarCompra());
   }
   return _gc18.apply(this, arguments);
 };

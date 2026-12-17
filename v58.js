@@ -9,6 +9,7 @@ La foto muestra una o más bandejas de frambuesa recién cosechada. Mira SOLO la
 - descarte: podrida, con moho o pelusa, con insectos o larvas; también hojas, palos o basura.
 Responde solo JSON: {"es_frambuesa": true|false, "frutas_aprox": número de frutas que se ven, "buena_pct": n, "block_pct": n, "descarte_pct": n (los tres suman 100),
 "defectos": [{"nombre": uno de "Sobre madurez", "Rota o aplastada", "Inmadura", "Con cáliz", "Drupéolos blancos", "Moho o pudrición", "Insectos", "Hojas o basura", "pct": n}] solo los que veas,
+"marcas": [{"t": "block"|"descarte", "d": nombre del defecto, "b": [ymin, xmin, ymax, xmax] en escala 0 a 1000 sobre la foto}] marca cada fruta mala que veas (máximo 30), ajustando el cuadro a esa fruta,
 "consejo": una frase corta y concreta para el productor, en español de Chile, "confianza": "alta"|"media"|"baja" (baja si la foto está borrosa, oscura o se ve poca fruta)}`;
 
 const notaFruta = b => b == null ? '' : b >= 70 ? 'Buena' : b >= 60 ? 'Regular' : 'Mala';
@@ -17,7 +18,7 @@ function revHTML(r) {
   if (!r) return '';
   if (r.es_frambuesa === false) return `<div class="rv-msg">En la foto no se ve frambuesa. Saca otra, desde arriba y con luz.</div>`;
   const b = n56(r.buena_pct);
-  return `<div class="rv-top"><div class="rv-big ${clsFruta(b)}">${pct(b)}<span>buena · ${notaFruta(b)}</span></div>
+  return rvFoto(r) + `<div class="rv-top"><div class="rv-big ${clsFruta(b)}">${pct(b)}<span>buena · ${notaFruta(b)}</span></div>
     <div class="rv-mini"><div><span>Block</span><b>${pct(n56(r.block_pct))}</b></div><div><span>Descarte</span><b>${pct(n56(r.descarte_pct))}</b></div></div></div>
     ${(r.defectos || []).filter(d => n56(d.pct) > 0).sort((a, c) => n56(c.pct) - n56(a.pct)).map(d => `<div class="an-f"><span>${esc(d.nombre)}</span><b>${pct(n56(d.pct))}</b></div>`).join('')}
     ${r.consejo ? `<div class="rv-con">Para el productor: ${esc(r.consejo)}</div>` : ''}
