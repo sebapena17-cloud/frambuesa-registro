@@ -60,7 +60,7 @@ const _liq15 = liquidacion;
 liquidacion = function (pid, ini) {
   _liq15(pid, ini);
   const fin = masDias(ini, 6), L = S.compras.filter(c => c.prodId === pid && c.fecha >= ini && c.fecha <= fin);
-  const dSem = suma(L, descPlantaC), aFavor = -suma(creditosDe(pid).filter(c => !L.includes(c)), debeCompra);
+  const dSem = suma(L, descPlantaReal), aFavor = -suma(creditosDe(pid).filter(c => !L.includes(c)), debeCompra);
   const tb = $('#sheetIn table'); if (!tb) return;
   const filaPag = [...tb.rows].find(r => r.cells[0] && r.cells[0].textContent.trim() === 'Ya pagado');
   if (dSem && filaPag) filaPag.insertAdjacentHTML('afterend', `<tr><td>Descuento de la planta</td><td style="color:var(--bad)">−${clp(dSem)}</td></tr>`);
@@ -90,7 +90,7 @@ pagarSemana = function (pid, ini) {
 };
 const _tl15 = textoLiquidacion;
 textoLiquidacion = function (pid, ini) {
-  const fin = masDias(ini, 6), L = S.compras.filter(c => c.prodId === pid && c.fecha >= ini && c.fecha <= fin), d = suma(L, descPlantaC);
+  const fin = masDias(ini, 6), L = S.compras.filter(c => c.prodId === pid && c.fecha >= ini && c.fecha <= fin), d = suma(L, descPlantaReal);
   const t = _tl15(pid, ini);
   return d ? t.replace(/\nPagado:/, `\nDescuento de la planta: −${clp(d)}\nPagado:`) : t;
 };

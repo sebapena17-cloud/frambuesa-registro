@@ -20,7 +20,7 @@ function boletaCompra(c) {
     ${cam.length ? filaB('Cambio de caja', cam.map(x => esc(txtCambio(x))).join('<br>')) : ''}
     <div class="bol-sec">Pago</div>
     ${pagosTxt(c.pagos) || '<div class="bf"><span>Sin pagos todavía</span><b></b></div>'}
-    ${descPlantaC(c) ? filaB('Descuento de la planta', '−' + clp(descPlantaC(c))) : ''}
+    ${descPlantaReal(c) ? filaB('Descuento de la planta', '−' + clp(descPlantaReal(c))) : ''}${redC(c) ? filaB('Cierre redondeado', '−' + clp(redC(c))) : ''}
     ${filaB(deb > 1 ? 'Le debes' : 'Estado', deb > 1 ? clp(deb) : 'Pagado', deb > 1 ? 'mal' : 'bien')}
     ${k ? `<div class="bol-sec">Carga</div>${filaB('Carga del', fec(k.fecha))}` : ''}
     ${c.nota ? `<div class="bol-nota">${esc(c.nota)}</div>` : ''}
