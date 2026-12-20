@@ -1,0 +1,38 @@
+{
+ "fecha": "2026-12-19",
+ "titular": "El dólar cierra la semana en $1.011 y la frambuesa congelada sigue cara afuera",
+ "bajada": "El dólar bajó 1,2% en la semana tras un mes completo sobre los $1.000. Ucrania y Serbia venden más caro porque falta fruta.",
+ "importante": [
+  "El dólar cerró el viernes 18 cerca de $1.011: con dólar más bajo, las plantas reciben menos pesos por kilo exportado.",
+  "Ucrania vendió frambuesa congelada a la UE a €4,38/kg promedio (jun-sep), 18% más que el año pasado; Polonia compra más porque su cosecha cayó 24%.",
+  "Inundaciones en California destruyeron cerca de la mitad de la frambuesa orgánica que una granja iba a cosechar este mes."
+ ],
+ "recomendacion": {
+  "accion": "Mantener, sin subir todavía",
+  "texto": "Afuera falta frambuesa y eso te da piso. Pero el dólar bajó y las plantas van a apretar. No hay precio de planta publicado: pregunta a Vitafoods y a otra planta cuánto pagan esta semana, convencional y orgánica, antes de amarrar precio con productores."
+ },
+ "numeros": [
+  {"nombre": "Dólar cierre (18-12)", "valor": "$1.011,08", "fuente": "Infobae / Dow Jones"},
+  {"nombre": "Dólar observado informado", "valor": "$1.012,70", "fuente": "Canal ViaX"},
+  {"nombre": "Ucrania a UE, congelada jun-sep", "valor": "€4,38/kg", "fuente": "Ukragroconsult"},
+  {"nombre": "Serbia IQF 95% (30-09)", "valor": "US$7,63/kg", "fuente": "Expana"},
+  {"nombre": "IQF México 90/10 Texas (19-11)", "valor": "US$5.952/t", "fuente": "Ukragroconsult"},
+  {"nombre": "Fresca Lo Valledor 2 kg (01-12)", "valor": "$8.000 a $12.000", "fuente": "ODEPA"}
+ ],
+ "noticias": [
+  {"seccion": "Chile y Ñuble", "titulo": "El dólar completa un mes sobre los $1.000 por primera vez", "resumen": "Récord histórico, aunque esta semana bajó.", "fuente": "BioBioChile", "fecha": "18-12-2026", "url": "https://www.biobiochile.cl/noticias/economia/actualidad-economica/2026/12/18/el-dolar-en-chile-cierra-un-mes-completo-sobre-la-luca-por-primera-vez-en-la-historia.shtml"},
+  {"seccion": "Chile y Ñuble", "titulo": "Congelados chilenos suben 13% a US$607 millones", "resumen": "Frambuesas y cerezas congeladas lideran; EE. UU. es el primer destino.", "fuente": "Portalfrutícola", "fecha": "06-10-2026", "url": "https://www.portalfruticola.com/noticias/2026/10/06/chile-frutas-procesadas/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Frambuesa congelada empuja la agroindustria en el primer semestre", "resumen": "Más de 15.000 toneladas y US$84 millones.", "fuente": "Portalfrutícola", "fecha": "17-07-2026", "url": "https://www.portalfruticola.com/noticias/2026/07/17/frambuesas-congeladas/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Superficie de frambuesa cayó 24,7% según catastro", "resumen": "Hay menos huertos; eso puede sostener precios.", "fuente": "FreshFruit.pe", "fecha": "20-10-2026", "url": "https://freshfruit.pe/2026/10/20/el-agro-chileno-entra-en-una-nueva-etapa/"},
+  {"seccion": "Chile y Ñuble", "titulo": "INDAP Ñuble hizo feria campesina con productores de 16 comunas", "resumen": "Vitrina para la agricultura familiar de la región.", "fuente": "Portal Agro Chile", "fecha": "11-12-2026", "url": "https://www.portalagrochile.cl/2026/12/11/indap-nuble-inaugura-feria-campesina-con-productores-de-16-comunas-y-reconoce-a-destacados-vinateros-del-valle-del-itata/"},
+  {"seccion": "Mundo", "titulo": "Ucrania sube 26% sus envíos de frambuesa congelada a la UE", "resumen": "€4,38/kg promedio jun-sep; septiembre a €4,60, lo más alto en 3 años.", "fuente": "Ukragroconsult", "fecha": "12-2026", "url": "https://ukragroconsult.com/en/news/ukraine-increased-frozen-raspberry-exports-to-the-eu-by-26-amid-rising-prices/"},
+  {"seccion": "Mundo", "titulo": "Ucrania espera exportar más berries por los buenos precios de la frambuesa", "resumen": "La plata viene del precio, no de más kilos.", "fuente": "FreshPlaza", "fecha": "12-2026", "url": "https://www.freshplaza.com/asia/article/9902894/ukraine-s-berry-exports-set-to-grow-in-2026-as-raspberry-prices-drive-revenue/"},
+  {"seccion": "Mundo", "titulo": "Serbia: IQF 95% a US$7,63/kg, 51% más que hace un año", "resumen": "La cosecha serbia quedó muy bajo lo normal.", "fuente": "Expana", "fecha": "30-09-2026", "url": "https://www.expanamarkets.com/insights/article/serbian-iqf-fruit-producers-eye-opportunities-amid-competitor-crop-losses/"},
+  {"seccion": "Mundo", "titulo": "Berries congelados: la frambuesa sigue corta y cara", "resumen": "IQF mexicana 90/10 a unos US$5.952 la tonelada en Texas.", "fuente": "Ukragroconsult", "fecha": "12-2026", "url": "https://ukragroconsult.com/en/news/global-frozen-berry-and-fruit-markets-show-divergent-price-trends/"},
+  {"seccion": "Mundo", "titulo": "México sube envíos de frambuesa mientras El Niño baja a Perú", "resumen": "Desde la semana 39 esperan 14% menos volumen.", "fuente": "FreshFruitPortal", "fecha": "15-10-2026", "url": "https://www.freshfruitportal.com/news/2026/10/15/mx-berry/"},
+  {"seccion": "Dólar", "titulo": "Dólar cierra el viernes en $1.011 y baja 1,2% en la semana", "resumen": "Cuatro días seguidos de baja tras el alza de tasa del Banco Central.", "fuente": "Infobae", "fecha": "18-12-2026", "url": "https://www.infobae.com/noticias/2026/12/18/precio-del-dolar-hoy-en-chile-cotizacion-de-cierre-del-18-de-diciembre/"},
+  {"seccion": "Campo", "titulo": "Inundaciones en California: US$756 millones en pérdidas agrícolas", "resumen": "Se perdió cerca de la mitad de la frambuesa orgánica de una granja que cosechaba este mes.", "fuente": "FreshPlaza", "fecha": "12-2026", "url": "https://www.freshplaza.com/north-america/article/9903151/california-floods-cause-estimated-us-756-million-in-agricultural-losses/"},
+  {"seccion": "Mercado fresco", "titulo": "Frambuesa fresca en Lo Valledor", "resumen": "Bandeja 2 kg de Curicó entre $8.000 y $12.000 según calidad.", "fuente": "ODEPA", "fecha": "01-12-2026", "url": "https://www.odepa.gob.cl/wp-content/uploads/2026/11/Boletin_Diario_de_Frutas_y_Hortalizas_20261201.pdf"}
+ ],
+ "nota": "No encontré precio de planta publicado en Ñuble ni noticias de heladas o Drosophila de estos días."
+}
