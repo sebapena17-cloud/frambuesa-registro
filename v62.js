@@ -239,7 +239,7 @@ function pagarProductor(pid) {
       repartirPago(L.filter(c => debeCompra(c) > 1), efe, tra, fecha, {});
       anotar('Pagó', `${clp(efe + tra)} a ${p.nombre} (${[efe && 'efectivo ' + clp(efe), tra && 'transferencia ' + clp(tra)].filter(Boolean).join(' + ')})`);
       registrarOrigen(efe, tra, fecha, p.nombre);
-      if (DIA) { DIA.hechos.push({ nombre: p.nombre, monto: efe + tra }); gastarBill(DIA.stock, efe); }
+      if (DIA) DIA.hechos.push({ nombre: p.nombre, monto: efe + tra });
       guardar(); fotoDelPago(L.map(c => c.id), efe + tra, p.nombre);
     }
   });

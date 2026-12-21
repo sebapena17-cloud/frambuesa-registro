@@ -85,3 +85,11 @@ if (!document.getElementById('css65')) document.head.insertAdjacentHTML('beforee
 .bm65 .bill{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;margin:4px 0}
 .bt65{padding:12px 14px}.bt65 div{font-size:17px;font-weight:600;margin-top:2px}
 </style>`);
+
+// ---- Todo pago en efectivo (en la ronda o fuera de ella) descuenta los billetes entregados ----
+const _cp65 = confirmarPago;
+confirmarPago = function () {
+  const efe = num(F && F.efe), habia = !!PAGO, st = stockBill();
+  _cp65.apply(this, arguments);
+  if (habia && !PAGO && efe > 0 && st) { gastarBill(st, efe); if (typeof DIA !== 'undefined' && DIA) DIA.stock = stockBill(); }
+};
