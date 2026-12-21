@@ -16,10 +16,11 @@ function hojaSobres() {
   const L = aPagarEfe(), SL = sobresListos(), libres = stockPago();
   hoja(`<h3>Sobres</h3><p class="sub">Arma en la casa un sobre con el efectivo exacto de cada productor. Cuando se lo entregues, toca "Entregar".</p>
   ${libres ? `<div class="sub">Billetes libres (sin sobre): ${billTxt(libres)}</div>` : '<div class="aviso">Primero cuenta tu efectivo en Caja para saber qué billetes tienes.</div>'}
-  ${SL.length ? `<label>Sobres listos para entregar</label>${SL.map(s => `<div class="card sob67"><div class="t"><b>${esc(s.nombre)}</b> · ${clp(s.monto)}</div><div class="sub">${billTxt(Object.assign({ mon: 0 }, s.bill))} · armado el ${fec(s.fecha)}</div>
+  ${SL.length ? `<label>Sobres listos para entregar</label>${SL.map(s => `<div class="card sob67"><div class="t"><b>${esc(s.nombre)}</b> · ${s.kg ? kg3(s.kg) + ' · ' : ''}${clp(s.monto)}</div><div class="sub">${billTxt(Object.assign({ mon: 0 }, s.bill))} · armado el ${fec(s.fecha)}</div>
     <div class="row"><div><button class="btn p" onclick="entregarSobre('${s.id}')">Entregar</button></div><div><button class="btn" onclick="deshacerSobre('${s.id}')">Desarmar</button></div></div></div>`).join('')}` : ''}
   <label>Por armar</label>
   ${L.filter(x => !sobreDe(x.pid)).map(x => `<div class="item" onclick="armarSobre('${x.pid}')"><div><div class="t">${esc(x.p.nombre)}</div><div class="d">Armar sobre</div></div><div class="m">${clp(x.monto)}</div></div>`).join('') || '<p class="empty">No hay pagos en efectivo pendientes sin sobre.</p>'}
+  <button class="btn" onclick="hojaVolverSobre()">Lo anoté pagado pero aún no lo entrego</button>
   ${S.cfg.sobres.length ? `<button class="btn" onclick="historialSobres()">Historial de sobres (${S.cfg.sobres.length})</button>` : ''}
   <button class="btn" onclick="hojaDiaPago()">Volver a Día de pago</button>`);
 }
@@ -27,9 +28,10 @@ function armarSobre(pid) {
   const x = aPagarEfe().find(y => y.pid === pid); if (!x) return toast('No le debes en efectivo');
   const st = stockPago(); if (!st) return toast('Primero cuenta tu efectivo en Caja');
   const m = Math.round(x.monto), { out, resto } = desglose(m, st);
-  F = { pid, monto: m, fotos: [] };
+  const LC = S.compras.filter(c => c.prodId === pid && debeCompra(c) > 1), kgS = suma(LC, kgNeto);
+  F = { pid, monto: m, fotos: [], kg: kgS, vales: LC.map(c => c.folio || 's/n') };
   hoja(`<h3>Sobre para ${esc(x.p.nombre)}</h3>
-  <div class="card" style="text-align:center"><b style="font-size:38px">${clp(m)}</b><div class="sub">Escribe en el sobre: ${esc(x.p.nombre)} · ${clp(m)}</div></div>
+  <div class="card" style="text-align:center"><b style="font-size:38px">${clp(m)}</b><div class="sub">Escribe en el sobre: <b>${esc(x.p.nombre)} · ${kg3(kgS)} · ${clp(m)}</b><br>Vale${LC.length > 1 ? 's' : ''} N° ${LC.map(c => esc(c.folio || 's/n')).join(', ')}</div></div>
   <label>Mete en el sobre</label><div class="bil62">${out.map(([d, n]) => `<span><b>${n}</b> × ${clp(d)}${d < 1000 ? ' <small>moneda</small>' : ''}</span>`).join('')}</div>
   ${resto ? `<div class="aviso bad" style="margin-top:8px">Con tus billetes libres faltan ${clp(resto)} para completar exacto. Cambia billetes, gira del banco o paga esa parte por transferencia.</div>` : ''}
   <div id="fotosBox" data-t="mov"></div>
@@ -42,7 +44,7 @@ function guardarSobre() {
   const p = prod(F.pid), bill = {}; let mon = 0;
   F.out.forEach(([d, n]) => { bill[d] = n; if (d < 1000) mon += n * d; });
   bill.monedas = mon;
-  S.cfg.sobres.push({ id: id(), pid: F.pid, nombre: p.nombre, monto: F.monto, bill, fecha: HOY(), ts: ahora65(), estado: 'listo', fotos: F.fotos || [] });
+  S.cfg.sobres.push({ id: id(), pid: F.pid, nombre: p.nombre, monto: F.monto, kg: F.kg, vales: F.vales, bill, fecha: HOY(), ts: ahora65(), estado: 'listo', fotos: F.fotos || [] });
   anotar('Sobre armado', `${p.nombre}: ${clp(F.monto)}`);
   guardar(); try { sonar('ok'); } catch (e) {} toast('Sobre listo'); hojaSobres();
 }
@@ -69,7 +71,7 @@ function historialSobres() {
   const L = S.cfg.sobres.slice().sort((a, b) => (b.ts || '').localeCompare(a.ts || ''));
   const est = s => s.estado === 'listo' ? ['Listo', 'var(--warn)'] : s.estado === 'entregado' ? ['Entregado ' + fec(s.entregado || s.fecha), 'var(--ok)'] : ['Desarmado ' + fec(s.desarmado || s.fecha), 'var(--bad)'];
   hoja(`<h3>Historial de sobres</h3><p class="sub">Todos los sobres que has armado: listos, entregados y desarmados. Toca uno para ver el detalle.</p>
-  ${L.length ? L.map(s => { const [t, c] = est(s); return `<div class="item" onclick="verSobre('${s.id}')"><div><div class="t">${esc(s.nombre)}</div><div class="d">Armado ${fec(s.fecha)} · <span style="color:${c}">${t}</span>${s.motivo ? ' · ' + esc(s.motivo) : ''}</div></div><div class="m">${clp(s.monto)}</div></div>`; }).join('') : '<p class="empty">Todavía no has armado sobres.</p>'}
+  ${L.length ? L.map(s => { const [t, c] = est(s); return `<div class="item" onclick="verSobre('${s.id}')"><div><div class="t">${esc(s.nombre)}</div><div class="d">${s.kg ? kg3(s.kg) + ' · ' : ''}Armado ${fec(s.fecha)} · <span style="color:${c}">${t}</span>${s.motivo ? ' · ' + esc(s.motivo) : ''}</div></div><div class="m">${clp(s.monto)}</div></div>`; }).join('') : '<p class="empty">Todavía no has armado sobres.</p>'}
   <button class="btn" onclick="hojaSobres()">Volver</button>`);
 }
 function verSobre(sid) {
@@ -77,7 +79,7 @@ function verSobre(sid) {
   const fila = (t, v) => `<div class="fila55"><span>${t}</span><b>${v}</b></div>`;
   hoja(`<h3>Sobre de ${esc(s.nombre)}</h3>
   <div class="card" style="text-align:center"><b style="font-size:34px">${clp(s.monto)}</b></div>
-  <div class="card rec55">${fila('Billetes', billTxt(Object.assign({ mon: 0 }, s.bill)))}${fila('Armado', fec(s.fecha))}${fila('Estado', s.estado === 'listo' ? 'Listo para entregar' : s.estado === 'entregado' ? 'Entregado el ' + fec(s.entregado || s.fecha) : 'Desarmado el ' + fec(s.desarmado || s.fecha))}${s.motivo ? fila('Motivo', esc(s.motivo)) : ''}</div>
+  <div class="card rec55">${s.kg ? fila('Kilos netos', kg3(s.kg)) : ''}${s.vales && s.vales.length ? fila('Vales', s.vales.map(esc).join(', ')) : ''}${fila('Billetes', billTxt(Object.assign({ mon: 0 }, s.bill)))}${fila('Armado', fec(s.fecha))}${fila('Estado', s.estado === 'listo' ? 'Listo para entregar' : s.estado === 'entregado' ? 'Entregado el ' + fec(s.entregado || s.fecha) : 'Desarmado el ' + fec(s.desarmado || s.fecha))}${s.motivo ? fila('Motivo', esc(s.motivo)) : ''}</div>
   ${(s.fotos || []).length ? `<div class="tira">${s.fotos.map(f => `<div class="ft" onclick="verFoto('${f.id}',true)"><img data-f="${f.id}" alt=""><span>${esc(f.tipo || '')}</span></div>`).join('')}</div>` : ''}
   ${s.estado === 'listo' ? `<button class="btn p" onclick="entregarSobre('${s.id}')">Entregar</button><button class="btn" onclick="deshacerSobre('${s.id}')">Desarmar</button>` : ''}
   <button class="btn" onclick="historialSobres()">Volver</button>`);
@@ -133,6 +135,6 @@ siguientePago = function () {
   const s = sobreDe(DIA.cola[DIA.i]); if (!s) return;
   const lab = [...document.querySelectorAll('#sheetIn label')].find(l => l.textContent === 'Billetes que tienes que llevar'); if (!lab) return;
   lab.textContent = 'Su sobre ya está listo';
-  const b = lab.nextElementSibling; if (b) b.outerHTML = `<div class="aviso ok">Entrégale el sobre de ${clp(s.monto)}: ${billTxt(Object.assign({ mon: 0 }, s.bill))}.</div>`;
+  const b = lab.nextElementSibling; if (b) b.outerHTML = `<div class="aviso ok">Entrégale el sobre de ${s.kg ? kg3(s.kg) + ', ' : ''}${clp(s.monto)}: ${billTxt(Object.assign({ mon: 0 }, s.bill))}.</div>`;
   [...document.querySelectorAll('#sheetIn .sub, #sheetIn .aviso:not(.ok)')].filter(e => /Según tus billetes|faltan|no se completa|No te alcanza/.test(e.textContent)).forEach(e => e.remove());
 };
