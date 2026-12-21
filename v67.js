@@ -79,6 +79,7 @@ function verSobre(sid) {
   const fila = (t, v) => `<div class="fila55"><span>${t}</span><b>${v}</b></div>`;
   hoja(`<h3>Sobre de ${esc(s.nombre)}</h3>
   <div class="card" style="text-align:center"><b style="font-size:34px">${clp(s.monto)}</b></div>
+  <label>Billetes del sobre</label><div class="g64">${DEN65.filter(d => num(s.bill[d])).map(d => { const n = num(s.bill[d]); return `<div class="b64"><b>${n}</b><span>${d < 1000 ? (n > 1 ? 'monedas' : 'moneda') : (n > 1 ? 'billetes' : 'billete')} de ${clp(d)}</span><em>${clp(n * d)}</em></div>`; }).join('')}</div>
   <div class="card rec55">${s.kg ? fila('Kilos netos', kg3(s.kg)) : ''}${s.vales && s.vales.length ? fila('Vales', s.vales.map(esc).join(', ')) : ''}${fila('Billetes', billTxt(Object.assign({ mon: 0 }, s.bill)))}${fila('Armado', fec(s.fecha))}${fila('Estado', s.estado === 'listo' ? 'Listo para entregar' : s.estado === 'entregado' ? 'Entregado el ' + fec(s.entregado || s.fecha) : 'Desarmado el ' + fec(s.desarmado || s.fecha))}${s.motivo ? fila('Motivo', esc(s.motivo)) : ''}</div>
   ${(s.fotos || []).length ? `<div class="tira">${s.fotos.map(f => `<div class="ft" onclick="verFoto('${f.id}',true)"><img data-f="${f.id}" alt=""><span>${esc(f.tipo || '')}</span></div>`).join('')}</div>` : ''}
   ${s.estado === 'listo' ? `<button class="btn p" onclick="entregarSobre('${s.id}')">Entregar</button><button class="btn" onclick="deshacerSobre('${s.id}')">Desarmar</button>` : ''}
