@@ -12,7 +12,7 @@ armarSobre = function (pid) {
   out.forEach(([d, n]) => F.bill[d] = n);
   hoja(`<h3>Sobre para ${esc(x.p.nombre)}</h3>
   <div class="card" style="text-align:center"><b style="font-size:38px">${clp(m)}</b><div class="sub">Escribe en el sobre: <b>${esc(x.p.nombre)} · ${kg3(kgS)} · ${clp(m)}</b><br>Vale${LC.length > 1 ? 's' : ''} N° ${LC.map(c => esc(c.folio || 's/n')).join(', ')}</div></div>
-  <label>¿Qué metiste en el sobre? <small>viene propuesto, corrige si metiste otros</small></label>
+  <label>${resto ? "Billetes para el sobre <small>no te alcanzan los que tienes: esto es lo ideal</small>" : "Usa estos billetes de los que tienes <small>corrige si metes otros</small>"}</label>
   <div class="bm65">${DEN65.map(d => `<div class="bill"><span>${clp(d)}${d < 1000 ? ' <small>moneda</small>' : ''}</span><input inputmode="numeric" placeholder="0" value="${F.bill[d] || ''}" oninput="F.bill[${d}]=num(this.value);pintarSobre71()"><span class="sub">${st ? 'tienes ' + Math.max(0, st[d] || 0) : ''}</span></div>`).join('')}</div>
   <div class="calc" id="res71"></div>
   <div id="fotosBox" data-t="mov"></div>
