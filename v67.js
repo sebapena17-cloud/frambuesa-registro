@@ -20,6 +20,7 @@ function hojaSobres() {
     <div class="row"><div><button class="btn p" onclick="entregarSobre('${s.id}')">Entregar</button></div><div><button class="btn" onclick="deshacerSobre('${s.id}')">Desarmar</button></div></div></div>`).join('')}` : ''}
   <label>Por armar</label>
   ${L.filter(x => !sobreDe(x.pid)).map(x => `<div class="item" onclick="armarSobre('${x.pid}')"><div><div class="t">${esc(x.p.nombre)}</div><div class="d">Armar sobre</div></div><div class="m">${clp(x.monto)}</div></div>`).join('') || '<p class="empty">No hay pagos en efectivo pendientes sin sobre.</p>'}
+  ${S.cfg.sobres.length ? `<button class="btn" onclick="historialSobres()">Historial de sobres (${S.cfg.sobres.length})</button>` : ''}
   <button class="btn" onclick="hojaDiaPago()">Volver a Día de pago</button>`);
 }
 function armarSobre(pid) {
@@ -45,9 +46,42 @@ function guardarSobre() {
   anotar('Sobre armado', `${p.nombre}: ${clp(F.monto)}`);
   guardar(); try { sonar('ok'); } catch (e) {} toast('Sobre listo'); hojaSobres();
 }
+// Desarmar no borra: el sobre queda en el historial como "desarmado", con fecha y motivo.
 function deshacerSobre(sid) {
-  if (!confirm('¿Desarmar este sobre? Los billetes vuelven a quedar libres.')) return;
-  S.cfg.sobres = S.cfg.sobres.filter(s => s.id !== sid); guardar(); hojaSobres();
+  const s = S.cfg.sobres.find(x => x.id === sid); if (!s) return;
+  F = { sid, motivo: '' };
+  hoja(`<h3>Desarmar sobre</h3><p class="sub">Sobre de ${esc(s.nombre)} por ${clp(s.monto)}. Los billetes vuelven a quedar libres y el sobre queda en el historial como desarmado; no se borra.</p>
+  <div class="aviso">Ojo: solo desármalo si de verdad sacaste la plata del sobre. Queda registrado quién, cuándo y por qué.</div>
+  <label>¿Por qué lo desarmas?</label><div class="seg seg53">${['Me pidió transferencia', 'Cambió lo que le debo', 'Necesité la plata', 'Me equivoqué al armarlo'].map(t => `<button type="button" onclick="F.motivo='${t}';document.getElementById('f_motivo').value='${t}'">${t}</button>`).join('')}</div>
+  ${inp('motivo', 'Motivo', { t: 'txt', ph: 'Escribe o elige uno' })}
+  <button class="btn p" style="margin-top:14px;background:var(--bad)" onclick="confirmarDesarmar()">Desarmar sobre</button><button class="btn" onclick="hojaSobres()">Cancelar</button>`);
+}
+function confirmarDesarmar() {
+  const s = S.cfg.sobres.find(x => x.id === F.sid); if (!s) return;
+  const mot = String(F.motivo || '').trim(); if (!mot) return toast('Escribe por qué lo desarmas');
+  if (!confirm(`¿Seguro? El sobre de ${s.nombre} (${clp(s.monto)}) queda desarmado. Esto queda en el historial.`)) return;
+  s.estado = 'desarmado'; s.desarmado = HOY(); s.tsDesarmado = ahora65(); s.motivo = mot;
+  anotar('Sobre desarmado', `${s.nombre}: ${clp(s.monto)} · ${mot}`);
+  guardar(); toast('Sobre desarmado'); hojaSobres();
+}
+// Historial de todos los sobres (no se borra ninguno)
+function historialSobres() {
+  const L = S.cfg.sobres.slice().sort((a, b) => (b.ts || '').localeCompare(a.ts || ''));
+  const est = s => s.estado === 'listo' ? ['Listo', 'var(--warn)'] : s.estado === 'entregado' ? ['Entregado ' + fec(s.entregado || s.fecha), 'var(--ok)'] : ['Desarmado ' + fec(s.desarmado || s.fecha), 'var(--bad)'];
+  hoja(`<h3>Historial de sobres</h3><p class="sub">Todos los sobres que has armado: listos, entregados y desarmados. Toca uno para ver el detalle.</p>
+  ${L.length ? L.map(s => { const [t, c] = est(s); return `<div class="item" onclick="verSobre('${s.id}')"><div><div class="t">${esc(s.nombre)}</div><div class="d">Armado ${fec(s.fecha)} · <span style="color:${c}">${t}</span>${s.motivo ? ' · ' + esc(s.motivo) : ''}</div></div><div class="m">${clp(s.monto)}</div></div>`; }).join('') : '<p class="empty">Todavía no has armado sobres.</p>'}
+  <button class="btn" onclick="hojaSobres()">Volver</button>`);
+}
+function verSobre(sid) {
+  const s = S.cfg.sobres.find(x => x.id === sid); if (!s) return;
+  const fila = (t, v) => `<div class="fila55"><span>${t}</span><b>${v}</b></div>`;
+  hoja(`<h3>Sobre de ${esc(s.nombre)}</h3>
+  <div class="card" style="text-align:center"><b style="font-size:34px">${clp(s.monto)}</b></div>
+  <div class="card rec55">${fila('Billetes', billTxt(Object.assign({ mon: 0 }, s.bill)))}${fila('Armado', fec(s.fecha))}${fila('Estado', s.estado === 'listo' ? 'Listo para entregar' : s.estado === 'entregado' ? 'Entregado el ' + fec(s.entregado || s.fecha) : 'Desarmado el ' + fec(s.desarmado || s.fecha))}${s.motivo ? fila('Motivo', esc(s.motivo)) : ''}</div>
+  ${(s.fotos || []).length ? `<div class="tira">${s.fotos.map(f => `<div class="ft" onclick="verFoto('${f.id}',true)"><img data-f="${f.id}" alt=""><span>${esc(f.tipo || '')}</span></div>`).join('')}</div>` : ''}
+  ${s.estado === 'listo' ? `<button class="btn p" onclick="entregarSobre('${s.id}')">Entregar</button><button class="btn" onclick="deshacerSobre('${s.id}')">Desarmar</button>` : ''}
+  <button class="btn" onclick="historialSobres()">Volver</button>`);
+  document.querySelectorAll('#sheetIn img[data-f]').forEach(im => fotoLeer(im.dataset.f).then(v => { if (v) im.src = v; }));
 }
 
 // Entregar: abre el pago del productor con el efectivo del sobre ya puesto
