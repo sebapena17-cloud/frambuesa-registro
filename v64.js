@@ -13,10 +13,12 @@ function verCuadre(i) {
   const c = S.cfg.cuadres[i]; if (!c) return;
   const d = c.real - c.app, b = c.bill || {};
   const fila = (t, v, x) => `<div class="fila55"><span>${t}</span><b${x ? ` style="color:${x}"` : ''}>${v}</b></div>`;
-  const filas = c.caja === 'efectivo' ? BILLETES.filter(v => num(b[v])).map(v => fila(`${num(b[v])} de ${clp(v)}`, clp(num(b[v]) * v))).join('') + (num(b.monedas) ? fila('Monedas', clp(num(b.monedas))) : '') : '';
+  const bil = (n, t, v) => `<div class="b64"><b>${n}</b><span>${t}</span><em>${v}</em></div>`;
+  const filas = c.caja === 'efectivo' ? BILLETES.filter(v => num(b[v])).map(v => bil(num(b[v]), 'de ' + clp(v), clp(num(b[v]) * v))).join('') + (num(b.monedas) ? bil('', 'Monedas', clp(num(b.monedas))) : '') : '';
+  const sumaB = BILLETES.reduce((t, v) => t + num(b[v]) * v, 0) + num(b.monedas);
   hoja(`<h3>${c.caja === 'banco' ? 'Cuadre del banco' : 'Conteo del efectivo'}</h3><p class="sub">${fec(c.fecha)}</p>
   <div class="card rec55">
-   ${c.caja === 'efectivo' ? (filas || '<p class="sub">No quedó el detalle de billetes.</p>') + '<hr>' : ''}
+   ${c.caja === 'efectivo' ? (filas ? `<div class="g64">${filas}</div><div class="tot64"><span>Total contado</span><b>${clp(sumaB)}</b><small style="color:${Math.abs(sumaB - c.real) < 1 ? 'var(--ok)' : 'var(--bad)'}">${Math.abs(sumaB - c.real) < 1 ? 'Cuadra con lo que contaste' : 'Ojo: no cuadra con lo anotado (' + clp(c.real) + ')'}</small></div>` : '<p class="sub">No quedó el detalle de billetes.</p>') + '<hr>' : ''}
    ${fila(c.caja === 'banco' ? 'Saldo en el banco' : 'Contaste', clp(c.real))}
    ${fila('Según la app', clp(c.app))}
    ${fila('Diferencia', Math.abs(d) < 1 ? 'Cuadró' : (d > 0 ? 'Sobraban ' : 'Faltaban ') + clp(Math.abs(d)), Math.abs(d) < 1 ? 'var(--ok)' : 'var(--bad)')}
@@ -35,3 +37,9 @@ cuadrar = function (caja) {
   if (S.cfg.cuadres.some(c => c.caja === caja)) document.querySelector('#sheetIn h3')?.insertAdjacentHTML('afterend', `<button class="btn s" onclick="hojaCuadres('${caja}')">Ver cuadres anteriores</button>`);
 };
 contarEfectivo = () => cuadrar('efectivo');
+if (!document.getElementById('css64')) document.head.insertAdjacentHTML('beforeend', `<style id="css64">
+.g64{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.b64{background:var(--card2,#f1f1f4);border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:flex-start}
+.b64 b{font-size:34px;line-height:1;font-weight:800}.b64 span{font-size:16px;font-weight:600;margin-top:4px}.b64 em{font-style:normal;font-size:14px;opacity:.7;margin-top:2px}
+.tot64{margin-top:12px;text-align:center}.tot64 span{display:block;font-size:14px;opacity:.7}.tot64 b{display:block;font-size:32px;font-weight:800}.tot64 small{color:var(--ok)}
+</style>`);
