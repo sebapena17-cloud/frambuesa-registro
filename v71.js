@@ -62,6 +62,15 @@ hojaDiaPago = function () {
       <button class="btn" onclick="DIA=null;pagarProductor('${pid}')">Otro pago</button></div>`);
     if (s) it.querySelector('.d')?.insertAdjacentHTML('beforeend', ' · <b style="color:var(--ok)">sobre listo</b>');
   });
+  // Abajo: billetes solo para el efectivo que falta poner en sobres, con tus billetes libres
+  const lab = [...document.querySelectorAll('#sheetIn label')].find(l => l.textContent === 'Billetes para todo el efectivo');
+  if (lab) {
+    while (lab.nextElementSibling && !lab.nextElementSibling.matches('button')) lab.nextElementSibling.remove();
+    const pend = aPagarEfe().filter(x => !sobreDe(x.pid)), tot = Math.round(suma(pend, x => x.monto));
+    lab.textContent = 'Efectivo que falta poner en sobres';
+    lab.insertAdjacentHTML('afterend', tot ? `<div class="sub">${pend.length} productor${pend.length > 1 ? 'es' : ''} · ${clp(tot)}. Con tus billetes libres:</div>${desgloseHTML(tot, stockPago())}`
+      : '<p class="sub">Todos los pagos en efectivo ya tienen su sobre listo.</p>');
+  }
 };
 if (!document.getElementById('css71')) document.head.insertAdjacentHTML('beforeend', `<style id="css71">
 .dp71{flex-wrap:wrap}.dp71b{display:flex;gap:8px;width:100%;margin-top:8px}.dp71b .btn{margin:0;flex:1;padding:10px}
