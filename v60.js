@@ -143,7 +143,7 @@ V.m_plata = () => {
   const fila = (t, v, o = {}) => `<tr><td${o.sub ? ' class="sub"' : ''}>${o.b ? '<b>' + t + '</b>' : t}</td><td style="text-align:right${o.c ? ';color:' + o.c : ''}">${o.b ? '<b>' : ''}${o.neg || v < 0 ? '−' : ''}${clp(Math.abs(v))}${o.b ? '</b>' : ''}</td></tr>`;
   const agrupar = (L, k) => Object.entries(L.reduce((a, x) => (a[x[k]] = (a[x[k]] || 0) + num(x.monto), a), {})).sort((a, b) => b[1] - a[1]);
   const cob = [], pag = [];
-  S.ventas.forEach(v => (v.cobros || []).forEach(x => f(x) && cob.push({ ...x, quien: comp(v.compId).nombre })));
+  S.ventas.forEach(v => (v.cobros || []).forEach(x => f(x) && x.medio !== 'retencion' && cob.push({ ...x, quien: comp(v.compId).nombre })));
   S.compras.forEach(c => (c.pagos || []).forEach(x => f(x) && pag.push({ ...x, quien: prod(c.prodId).nombre })));
   const G = S.gastos.filter(f), M = S.movs.filter(f), ap = M.filter(m => m.tipo === 'aporte'), re = M.filter(m => m.tipo === 'retiro');
   const entra = suma(cob, x => num(x.monto)) + suma(ap, x => num(x.monto)), sale = suma(pag, x => num(x.monto)) + suma(G, g => num(g.monto)) + suma(re, x => num(x.monto));
@@ -151,7 +151,7 @@ V.m_plata = () => {
   const deben = agrupar(S.ventas.filter(v => debeVenta(v) > 1).map(v => ({ quien: comp(v.compId).nombre, monto: debeVenta(v) })), 'quien');
   const debo = agrupar(S.compras.filter(c => debeCompra(c) > 1).map(c => ({ quien: prod(c.prodId).nombre, monto: debeCompra(c) })), 'quien');
   const Vv = S.ventas.filter(f), Gf = G.filter(g => g.conFactura);
-  const neto = suma(Vv.filter(v => v.iva), totalVenta), ivaD = suma(Vv, ivaVenta), ivaC = suma(Gf, g => num(g.iva)), ivaP = ivaD - ivaC;
+  const neto = suma(Vv.filter(v => v.iva), totalVenta), ivaD = suma(Vv, ivaVenta), ivaC = suma(Gf, g => num(g.iva)), ret = suma(Vv, retVenta), ivaP = ivaD - ret - ivaC;
   return head('Plata e IVA', 'De dónde vino y a dónde se fue cada peso.') + `<main>${volver}
   ${tabs('pl', [['semana', 'Semana'], ['mes', 'Mes'], ['temp', 'Temporada']])}
   ${p === 'mes' ? `<input type="month" value="${sub.gmes || HOY().slice(0, 7)}" onchange="sub.gmes=this.value;render()">` : ''}
@@ -167,7 +167,7 @@ V.m_plata = () => {
   ${fila('Les debes a productores', suma(debo, x => x[1]), { c: 'var(--warn)' })}${debo.map(([q, v]) => fila(esc(q), v, { sub: 1 })).join('')}</table></div>
   <div class="card"><b>IVA</b><table class="res">
   ${fila('Vendido con factura, sin IVA', neto)}${fila('IVA que te pagan las plantas', ivaD)}${fila('Total facturado con IVA', neto + ivaD)}
-  ${fila('IVA de tus facturas de gastos', ivaC, { neg: 1 })}<tr><td class="sub">&nbsp;&nbsp;${Gf.length} facturas</td><td></td></tr>
+  ${ret ? fila(`La planta retiene y paga al SII (${num(S.cfg.retIVA)} %)`, ret, { neg: 1 }) + fila('IVA que te paga la planta', ivaD - ret) : ''}${fila('IVA de tus facturas de gastos', ivaC, { neg: 1 })}<tr><td class="sub">&nbsp;&nbsp;${Gf.length} facturas</td><td></td></tr>
   ${fila(ivaP >= 0 ? 'IVA a pagar al SII' : 'IVA a tu favor para el mes siguiente', ivaP, { b: 1, c: ivaP > 0 ? 'var(--warn)' : 'var(--ok)' })}</table>
   <p class="sub" style="margin:8px 0 0">El IVA de un mes se declara y se paga en el F29 hasta el día 20 del mes siguiente. Las compras a productores sin factura no te dan IVA a favor. Es un cálculo aproximado: confírmalo con tu contador.</p></div></main>`;
 };
