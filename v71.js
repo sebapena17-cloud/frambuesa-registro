@@ -12,7 +12,9 @@ armarSobre = function (pid) {
   hoja(`<h3>Sobre para ${esc(x.p.nombre)}</h3>
   <div class="card" style="text-align:center"><b style="font-size:38px">${clp(m)}</b><div class="sub">Escribe en el sobre: <b>${esc(x.p.nombre)} · ${kg3(kgS)} · ${clp(m)}</b><br>Vale${LC.length > 1 ? 's' : ''} N° ${LC.map(c => esc(c.folio || 's/n')).join(', ')}</div></div>
   ${!st ? '<div class="aviso bad">Primero cuenta tu efectivo en Caja ("Contar efectivo") para que la app sepa qué billetes tienes.</div>' : `
-  ${resto ? `<div class="aviso bad">Con los billetes y monedas que tienes en caja alcanzas <b>${clp(m - resto)}</b>. Faltan <b>${clp(resto)}</b>${resto < 1000 ? ' en monedas' : ''}: ${resto < 1000 ? 'consigue monedas o págale esa parte por transferencia' : 'cambia billetes, gira del banco o págale esa parte por transferencia'}.</div>` : ''}
+  ${resto ? (() => { const tot = stockBill(), SL = sobresListos(), mon = resto < 1000;
+    return `<div class="aviso bad">${mon ? `Los billetes sí alcanzan. Para el monto exacto faltan <b>${clp(resto)} en monedas</b>: consigue monedas o págale esa parte por transferencia.` : `Con lo que tienes libre alcanzas <b>${clp(m - resto)}</b>. Faltan <b>${clp(resto)}</b>: cambia billetes, gira del banco o págale esa parte por transferencia.`}
+    <div style="margin-top:8px;font-size:14px">En tu caja: ${billTxt(tot)}.${SL.length ? `<br>Apartados en ${SL.length} sobre${SL.length > 1 ? 's' : ''} listo${SL.length > 1 ? 's' : ''} (${SL.map(x => esc(x.nombre.split(' ')[0]) + ' ' + clp(x.monto)).join(', ')}): ${billTxt(SL.reduce((a, x) => (aplicarBill(a, x.bill, 1), a), { mon: 0 }))}.<br>Libres para este sobre: ${billTxt(st)}.` : ''}</div></div>`; })() : ''}
   <label>Mete en el sobre</label><div class="g64">${out.map(([d, n]) => `<div class="b64"><b>${n}</b><span>${d < 1000 ? (n > 1 ? 'monedas' : 'moneda') : (n > 1 ? 'billetes' : 'billete')} de ${clp(d)}</span><em>${clp(n * d)}</em></div>`).join('')}</div>
   <div class="tot64"><span>Total del sobre</span><b>${clp(m - resto)}</b>${resto ? `<small style="color:var(--bad)">de ${clp(m)}</small>` : ''}</div>`}
   <div id="fotosBox" data-t="mov"></div>
@@ -64,3 +66,7 @@ hojaDiaPago = function () {
 if (!document.getElementById('css71')) document.head.insertAdjacentHTML('beforeend', `<style id="css71">
 .dp71{flex-wrap:wrap}.dp71b{display:flex;gap:8px;width:100%;margin-top:8px}.dp71b .btn{margin:0;flex:1;padding:10px}
 </style>`);
+// Caja: también muestra cuánto está apartado en sobres listos
+const _caja71 = V.caja;
+V.caja = (...a) => { const h = _caja71(...a), SL = sobresListos(), lib = stockPago(); if (!SL.length || !lib) return h;
+  return h.replace(/(<div class="card bt65">[\s\S]*?<\/div>)(<\/div>)/, (_, a1, a2) => a1 + `<div class="sub" style="margin-top:6px">De esos, ${clp(suma(SL, s => s.monto))} están en ${SL.length} sobre${SL.length > 1 ? 's' : ''} listo${SL.length > 1 ? 's' : ''}. Libres: ${billTxt(lib)}</div>` + a2); };
