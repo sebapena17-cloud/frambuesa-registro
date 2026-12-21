@@ -114,7 +114,7 @@ if (!document.getElementById('css65')) document.head.insertAdjacentHTML('beforee
 // ---- Todo pago en efectivo (en la ronda o fuera de ella) descuenta los billetes entregados ----
 const _cp65 = confirmarPago;
 confirmarPago = function () {
-  const efe = num(F && F.efe), habia = !!PAGO, st = stockBill();
+  const efe = num(F && F.efe), habia = !!PAGO, st = stockPago();
   _cp65.apply(this, arguments);
-  if (habia && !PAGO && efe > 0 && st) { gastarBill(st, efe); if (typeof DIA !== 'undefined' && DIA) DIA.stock = stockBill(); }
+  if (habia && !PAGO && efe > 0 && st) { gastarBill(st, efe); if (typeof DIA !== 'undefined' && DIA) DIA.stock = stockPago(); }
 };

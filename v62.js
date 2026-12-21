@@ -48,6 +48,7 @@ if (typeof flujoSemanas === 'function') flujoSemanas = sinRet(flujoSemanas);
 // ---------- Billetes para pagar en efectivo ----------
 const BILL = [20000, 10000, 5000, 2000, 1000], MON = [500, 100, 50, 10];
 // Billetes según tu último "Contar efectivo": la app reparte con los billetes que de verdad tienes.
+function stockPago() { return stockBill(); }
 function stockBill() {
   const c = (S.cfg.cuadres || []).find(c => c.caja === 'efectivo' && c.bill); if (!c) return null;
   const st = { mon: num(c.bill.monedas), fecha: c.fecha }; BILL.forEach(d => st[d] = num(c.bill[d])); return st;
@@ -64,7 +65,7 @@ function desglose(m, st) {
 }
 function gastarBill(st, m) { if (!st) return; desglose(m, st).out.forEach(([d, n]) => d >= 1000 ? st[d] -= n : st.mon -= n * d); }
 const desgloseHTML = (m, st) => {
-  st = st || (typeof DIA !== 'undefined' && DIA && DIA.stock) || stockBill();
+  st = st || (typeof DIA !== 'undefined' && DIA && DIA.stock) || stockPago();
   const { out, resto } = desglose(m, st);
   const tienes = st ? `<div class="sub" style="margin-top:6px">Según tus billetes contados (desde el ${fec(st.fecha)}) tienes: ${billTxt(st)}.</div>` : `<div class="sub" style="margin-top:6px">Cuenta tu efectivo en Caja para que la app use los billetes que de verdad tienes.</div>`;
   const falta = !resto ? '' : resto < 10 ? `Quedan ${clp(resto)} que no existen en monedas. Para pagar exacto, pasa esa parte por transferencia o cheque.`
@@ -267,7 +268,7 @@ function registrarOrigen(efe, tra, fecha, nombre) {
 // ---------- Ronda de pagos: uno por uno, sin perderse ----------
 let DIA = null;
 function iniciarRonda() {
-  DIA = { cola: finanzas().pagar.map(x => x.pid), i: 0, hechos: [], saltados: [], stock: stockBill() };
+  DIA = { cola: finanzas().pagar.map(x => x.pid), i: 0, hechos: [], saltados: [], stock: stockPago() };
   siguientePago();
 }
 function siguientePago() {
