@@ -55,18 +55,20 @@ function stockBill() {
 function desglose(m, st) {
   let r = Math.round(num(m)); const out = [];
   if (!st) { [...BILL, ...MON].forEach(d => { const n = Math.floor(r / d); if (n) { out.push([d, n]); r -= n * d; } }); return { out, resto: r }; }
-  BILL.forEach(d => { const n = Math.min(Math.floor(r / d), Math.max(0, st[d] || 0)); if (n) { out.push([d, n]); r -= n * d; } });
-  let mon = Math.max(0, st.mon || 0);
-  MON.forEach(d => { const n = Math.min(Math.floor(r / d), Math.floor(mon / d)); if (n) { out.push([d, n]); r -= n * d; mon -= n * d; } });
+  const cnt = {};
+  [...BILL, ...MON].forEach(d => { const n = Math.min(Math.floor(r / d), Math.max(0, st[d] || 0)); if (n) { cnt[d] = n; r -= n * d; } });
+  let pool = Math.max(0, st.mon || 0);
+  MON.forEach(d => { const n = Math.min(Math.floor(r / d), Math.floor(pool / d)); if (n) { cnt[d] = (cnt[d] || 0) + n; r -= n * d; pool -= n * d; } });
+  [...BILL, ...MON].forEach(d => { if (cnt[d]) out.push([d, cnt[d]]); });
   return { out, resto: r };
 }
 function gastarBill(st, m) { if (!st) return; desglose(m, st).out.forEach(([d, n]) => d >= 1000 ? st[d] -= n : st.mon -= n * d); }
 const desgloseHTML = (m, st) => {
   st = st || (typeof DIA !== 'undefined' && DIA && DIA.stock) || stockBill();
   const { out, resto } = desglose(m, st);
-  const tienes = st ? `<div class="sub" style="margin-top:6px">Según tu conteo del ${fec(st.fecha)} tienes: ${BILL.filter(d => st[d] > 0).map(d => `${st[d]} de ${clp(d)}`).join(', ') || 'sin billetes'}${st.mon > 0 ? ', ' + clp(st.mon) + ' en monedas' : ''}.</div>` : `<div class="sub" style="margin-top:6px">Cuenta tu efectivo en Caja para que la app use los billetes que de verdad tienes.</div>`;
+  const tienes = st ? `<div class="sub" style="margin-top:6px">Según tus billetes contados (desde el ${fec(st.fecha)}) tienes: ${billTxt(st)}.</div>` : `<div class="sub" style="margin-top:6px">Cuenta tu efectivo en Caja para que la app use los billetes que de verdad tienes.</div>`;
   const falta = !resto ? '' : resto < 10 ? `Quedan ${clp(resto)} que no existen en monedas. Para pagar exacto, pasa esa parte por transferencia o cheque.`
-    : st && BILL.reduce((t, d) => t + Math.max(0, st[d] || 0) * d, 0) + Math.max(0, st.mon || 0) < Math.round(num(m)) ? `No te alcanza el efectivo que contaste: faltan ${clp(resto)}. Gira del banco o transfiere esa parte.`
+    : st && [...BILL, ...MON].reduce((t, d) => t + Math.max(0, st[d] || 0) * d, 0) + Math.max(0, st.mon || 0) < Math.round(num(m)) ? `No te alcanza el efectivo que contaste: faltan ${clp(resto)}. Gira del banco o transfiere esa parte.`
     : st ? `Con los billetes que tienes no se completa exacto: faltan ${clp(resto)}. Paga con un billete más grande y pide vuelto, gira del banco o transfiere esa parte.` : '';
   return `<div class="bil62">${out.map(([d, n]) => `<span><b>${n}</b> × ${clp(d)}${d < 1000 ? ' <small>moneda</small>' : ''}</span>`).join('')}</div>${tienes}
   ${falta ? `<div class="aviso" style="margin-top:6px">${falta}</div>` : ''}`;

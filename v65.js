@@ -10,17 +10,30 @@ const tsMov = m => m.ts || (m.fecha + 'T12:00:00');
 const signoBill = m => m.tipo === 'aporte' || m.tipo === 'giro' ? 1 : m.tipo === 'retiro' || m.tipo === 'deposito' ? -1 : 0;
 const movConBill = m => m.bill && (m.medio === 'efectivo' || m.tipo === 'deposito' || m.tipo === 'giro') && signoBill(m);
 
+const MON65 = [500, 100, 50, 10], DEN65 = [...BILL, ...MON65];
+const coinVal = b => MON65.reduce((t, d) => t + num(b[d]) * d, 0);
+// st[d] = cuántos hay de cada billete y moneda; st.mon = monedas anotadas solo como total (sin detalle)
+function aplicarBill(st, b, s) { DEN65.forEach(d => st[d] = (st[d] || 0) + s * num(b[d])); st.mon = (st.mon || 0) + s * Math.max(0, num(b.monedas) - coinVal(b)); }
 stockBill = function () {
   const c = (S.cfg.cuadres || []).find(c => c.caja === 'efectivo' && c.bill); if (!c) return null;
-  const st = { mon: num(c.bill.monedas), fecha: c.fecha }; BILL.forEach(d => st[d] = num(c.bill[d]));
+  const st = { mon: 0, fecha: c.fecha }; aplicarBill(st, c.bill, 1);
   const t0 = tsCuadre(c);
-  const aplicar = (b, s) => { BILL.forEach(d => st[d] += s * num(b[d])); st.mon += s * num(b.monedas); };
-  S.movs.filter(m => movConBill(m) && tsMov(m) > t0).forEach(m => aplicar(m.bill, signoBill(m)));
-  S.cfg.billLog.filter(l => l.ts > t0).forEach(l => aplicar(l.bill, -1));
+  S.movs.filter(m => movConBill(m) && tsMov(m) > t0).forEach(m => aplicarBill(st, m.bill, signoBill(m)));
+  S.cfg.billLog.filter(l => l.ts > t0).forEach(l => aplicarBill(st, l.bill, -1));
   st.cambio = S.movs.some(m => movConBill(m) && tsMov(m) > t0) || S.cfg.billLog.some(l => l.ts > t0);
   return st;
 };
-const billTxt = st => BILL.filter(d => st[d] > 0).map(d => `${st[d]} de ${clp(d)}`).join(', ') + (st.mon > 0 ? (BILL.some(d => st[d] > 0) ? ', ' : '') + clp(st.mon) + ' en monedas' : '') || 'nada';
+function billTxt(st) {
+  const L = DEN65.filter(d => st[d] > 0).map(d => `${st[d]} de ${clp(d)}`);
+  if (st.mon > 0) L.push(clp(st.mon) + ' en monedas sin detalle');
+  return L.join(', ') || 'nada';
+}
+// Filas de monedas por tipo, en vez de una sola casilla "Monedas"
+const filasMon65 = (fn) => MON65.map(d => `<div class="bill"><span>${clp(d)} <small>moneda</small></span><input inputmode="numeric" placeholder="0" data-c="${d}" value="${num(F.bill && F.bill[d]) || ''}" oninput="F.bill[${d}]=num(this.value);F.bill.monedas=coinVal(F.bill);${fn}"><span class="sub" id="mv${d}"></span></div>`).join('');
+function reemplazarMonedas(fn) {
+  const row = [...document.querySelectorAll('#sheetIn .bill')].find(r => r.firstElementChild && r.firstElementChild.textContent.trim() === 'Monedas'); if (!row) return;
+  row.outerHTML = filasMon65(fn);
+}
 
 // ---- Formulario de movimiento: contador de billetes ----
 const _pm65 = pintarMov;
@@ -31,7 +44,7 @@ pintarMov = function (existe) {
   F.bill ||= {};
   box.insertAdjacentHTML('beforebegin', `<label>¿Cuántos billetes? <small>opcional: se suma solo y tu caja cuadra sola</small></label>
   <div class="bm65">${BILL.map(v => `<div class="bill"><span>${clp(v)}</span><input inputmode="numeric" placeholder="0" value="${num(F.bill[v]) || ''}" oninput="F.bill[${v}]=num(this.value);sumaMov65()"></div>`).join('')}
-  <div class="bill"><span>Monedas</span><input inputmode="numeric" placeholder="$" value="${num(F.bill.monedas) || ''}" oninput="F.bill.monedas=num(this.value);sumaMov65()"></div></div>`);
+  ${filasMon65('sumaMov65()')}</div>`);
 };
 function sumaMov65() {
   const t = BILL.reduce((s, v) => s + num(F.bill[v]) * v, 0) + num(F.bill.monedas);
@@ -55,6 +68,12 @@ guardarCuadre = function () { const n = S.cfg.cuadres.length; _gc65.apply(this, 
 const _cq65 = cuadrar;
 cuadrar = function (caja) {
   _cq65.apply(this, arguments);
+  if (caja === 'efectivo') {
+    F.bill ||= {};
+    const mi = [...document.querySelectorAll('#sheetIn .bill input')].find(i => /F\.monedas/.test(i.getAttribute('oninput') || ''));
+    const app = mi ? (mi.getAttribute('oninput').match(/sumaBill\(([^)]*)\)/) || [])[1] : '0';
+    reemplazarMonedas(`F.monedas=String(coinVal(F.bill));sumaBill(${app})`);
+  }
   const st = caja === 'efectivo' && stockBill(); if (!st) return;
   const ins = [...document.querySelectorAll('#sheetIn .bill input')];
   document.querySelector('#sheetIn .calc')?.insertAdjacentHTML('afterend', `<div class="aviso">Según la app deberías tener: <b>${billTxt(st)}</b>.
@@ -64,14 +83,20 @@ function usarStock65() {
   const st = stockBill(); if (!st) return;
   const ins = [...document.querySelectorAll('#sheetIn .bill input')];
   BILL.forEach((v, i) => { if (ins[i]) { ins[i].value = Math.max(0, st[v]) || ''; ins[i].dispatchEvent(new Event('input')); } });
-  if (ins[BILL.length]) { ins[BILL.length].value = Math.max(0, st.mon) || ''; ins[BILL.length].dispatchEvent(new Event('input')); }
+  ins.filter(i => i.dataset.c).forEach(i => { i.value = Math.max(0, st[i.dataset.c]) || ''; i.dispatchEvent(new Event('input')); });
+  if (st.mon > 0) toast('Tenías ' + clp(st.mon) + ' en monedas sin detalle: cuéntalas por tipo');
 }
 contarEfectivo = () => cuadrar('efectivo');
 
 // ---- Ronda "Toca pagar": los billetes entregados salen de tu cuenta de billetes ----
 gastarBill = function (st, m) {
   if (!st || !num(m)) return;
-  const b = {}; desglose(m, st).out.forEach(([d, n]) => { if (d >= 1000) { st[d] -= n; b[d] = n; } else { st.mon -= n * d; b.monedas = (b.monedas || 0) + n * d; } });
+  const b = {}; let mon = 0;
+  desglose(m, st).out.forEach(([d, n]) => {
+    if (d >= 1000) { st[d] -= n; b[d] = n; return; }
+    const k = Math.min(n, Math.max(0, st[d] || 0)); st[d] -= k; if (k) b[d] = k; st.mon -= (n - k) * d; mon += n * d;
+  });
+  if (mon) b.monedas = mon;
   S.cfg.billLog.push({ ts: ahora65(), fecha: HOY(), bill: b, nota: 'Pago en efectivo' }); guardar();
 };
 

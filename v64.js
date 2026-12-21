@@ -14,7 +14,7 @@ function verCuadre(i) {
   const d = c.real - c.app, b = c.bill || {};
   const fila = (t, v, x) => `<div class="fila55"><span>${t}</span><b${x ? ` style="color:${x}"` : ''}>${v}</b></div>`;
   const bil = (n, t, v) => `<div class="b64"><b>${n}</b><span>${t}</span><em>${v}</em></div>`;
-  const filas = c.caja === 'efectivo' ? BILLETES.filter(v => num(b[v])).map(v => bil(num(b[v]), 'de ' + clp(v), clp(num(b[v]) * v))).join('') + (num(b.monedas) ? bil('', 'Monedas', clp(num(b.monedas))) : '') : '';
+  const filas = c.caja === 'efectivo' ? BILLETES.filter(v => num(b[v])).map(v => bil(num(b[v]), 'de ' + clp(v), clp(num(b[v]) * v))).join('') + [500, 100, 50, 10].filter(v => num(b[v])).map(v => bil(num(b[v]), 'monedas de ' + clp(v), clp(num(b[v]) * v))).join('') + ((r => r > 0 ? bil('', 'Monedas sin detalle', clp(r)) : '')(num(b.monedas) - [500, 100, 50, 10].reduce((t, v) => t + num(b[v]) * v, 0))) : '';
   const sumaB = BILLETES.reduce((t, v) => t + num(b[v]) * v, 0) + num(b.monedas);
   hoja(`<h3>${c.caja === 'banco' ? 'Cuadre del banco' : 'Conteo del efectivo'}</h3><p class="sub">${fec(c.fecha)}</p>
   <div class="card rec55">
