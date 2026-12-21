@@ -8,14 +8,15 @@ armarSobre = function (pid) {
   let { out, resto } = desglose(m, st);
   const LC = S.compras.filter(c => c.prodId === pid && debeCompra(c) > 1), kgS = suma(LC, kgNeto);
   F = { pid, monto: m, fotos: [], kg: kgS, vales: LC.map(c => c.folio || 's/n'), bill: {} };
-  out.forEach(([d, n]) => F.bill[d] = n);
+  out.forEach(([d, n]) => F.bill[d] = n); F.monto = m - resto; F.falta = resto;
   hoja(`<h3>Sobre para ${esc(x.p.nombre)}</h3>
   <div class="card" style="text-align:center"><b style="font-size:38px">${clp(m)}</b><div class="sub">Escribe en el sobre: <b>${esc(x.p.nombre)} · ${kg3(kgS)} · ${clp(m)}</b><br>Vale${LC.length > 1 ? 's' : ''} N° ${LC.map(c => esc(c.folio || 's/n')).join(', ')}</div></div>
-  ${resto ? `<div class="aviso bad">Con los billetes que tienes no se puede armar exacto${st ? '' : ' (no has contado tu efectivo)'}. Cambia billetes, gira del banco o págale esa parte por transferencia.</div>`
-    : `<label>Mete en el sobre</label><div class="g64">${out.map(([d, n]) => `<div class="b64"><b>${n}</b><span>${d < 1000 ? (n > 1 ? 'monedas' : 'moneda') : (n > 1 ? 'billetes' : 'billete')} de ${clp(d)}</span><em>${clp(n * d)}</em></div>`).join('')}</div>
-    <div class="tot64"><span>Total del sobre</span><b>${clp(m)}</b></div>`}
+  ${!st ? '<div class="aviso bad">Primero cuenta tu efectivo en Caja ("Contar efectivo") para que la app sepa qué billetes tienes.</div>' : `
+  ${resto ? `<div class="aviso bad">Con los billetes y monedas que tienes en caja alcanzas <b>${clp(m - resto)}</b>. Faltan <b>${clp(resto)}</b>${resto < 1000 ? ' en monedas' : ''}: ${resto < 1000 ? 'consigue monedas o págale esa parte por transferencia' : 'cambia billetes, gira del banco o págale esa parte por transferencia'}.</div>` : ''}
+  <label>Mete en el sobre</label><div class="g64">${out.map(([d, n]) => `<div class="b64"><b>${n}</b><span>${d < 1000 ? (n > 1 ? 'monedas' : 'moneda') : (n > 1 ? 'billetes' : 'billete')} de ${clp(d)}</span><em>${clp(n * d)}</em></div>`).join('')}</div>
+  <div class="tot64"><span>Total del sobre</span><b>${clp(m - resto)}</b>${resto ? `<small style="color:var(--bad)">de ${clp(m)}</small>` : ''}</div>`}
   <div id="fotosBox" data-t="mov"></div>
-  ${resto ? '' : '<button class="btn p" style="margin-top:14px" onclick="guardarSobre71()">Sobre listo</button>'}
+  ${st && out.length ? `<button class="btn p" style="margin-top:14px" onclick="guardarSobre71()">Sobre listo${resto ? ' con ' + clp(m - resto) : ''}</button>` : ''}
   <button class="btn" onclick="hojaDiaPago()">Volver</button>`);
   repintarFotos();
 };
@@ -29,7 +30,7 @@ function guardarSobre71() {
   const t = sumaBill71(F.bill);
   if (Math.abs(t - F.monto) >= 1) return toast(`El sobre tiene ${clp(t)} y debe tener ${clp(F.monto)}`);
   const p = prod(F.pid), bill = {}; DEN65.forEach(d => { if (num(F.bill[d])) bill[d] = num(F.bill[d]); }); bill.monedas = coinVal(bill);
-  S.cfg.sobres.push({ id: id(), pid: F.pid, nombre: p.nombre, monto: F.monto, kg: F.kg, vales: F.vales, bill, fecha: HOY(), ts: ahora65(), estado: 'listo', fotos: F.fotos || [] });
+  S.cfg.sobres.push({ id: id(), pid: F.pid, nombre: p.nombre, monto: F.monto, falta: F.falta || 0, kg: F.kg, vales: F.vales, bill, fecha: HOY(), ts: ahora65(), estado: 'listo', fotos: F.fotos || [] });
   anotar('Sobre armado', `${p.nombre}: ${clp(F.monto)}`);
   guardar(); try { sonar('ok'); } catch (e) {} toast('Sobre listo'); hojaDiaPago();
 }
