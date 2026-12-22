@@ -22,7 +22,8 @@ const pl = t => { if (t === 'Pallet') return 'pallets'; if (t === 'Cajas') retur
 const efC1 = (x, t) => x ? -num(cxtDe(x)[t]) + (tipoC(x.tipoDej || x.tipoCaja) === t ? num(x.bDejadas) : 0) - (tipoC(x.tipoDev || x.tipoCaja) === t ? num(x.bDevueltas) : 0) : 0;
 // Con los productores las cajas se cuentan sin color: 'Cajas' es el total
 const coloresDe = q => q && String(q).startsWith('p:') ? ['Cajas'] : [...S.cfg.tiposCaja, 'Pallet'];
-const efC = (x, t) => t === 'Cajas' ? suma(S.cfg.tiposCaja, c => efC1(x, c)) : efC1(x, t);
+const falto4 = (x, t) => x && x.prodId && typeof falto95 === 'function' ? num((falto95(x).find(y => y[0] === t) || [])[1]) : 0; // cajas tuyas que faltó anotar (v95)
+const efC = (x, t) => t === 'Cajas' ? suma(S.cfg.tiposCaja, c => efC(x, c)) : efC1(x, t) + falto4(x, t);
 const efV = (x, t) => x ? (t === 'Pallet' ? num(x.pallets) : num(cxtDe(x, 'cajas')[t])) : 0;
 const txtSaldos = (q, f) => coloresDe(q).map(t => [t, f(t)]).filter(x => x[1]).map(([t, n]) => dot(t) + (n > 0 ? `${esc(nomQ(q))} tiene <b>${n}</b> ${pl(t)} tuy${t === 'Pallet' ? 'os' : 'as'}` : `tienes <b>${-n}</b> ${pl(t)} de ${esc(nomQ(q))}`)).join('<br>') || 'Cajas al día';
 const saldoTipo = (q, t) => t === 'Cajas' ? suma(S.cfg.tiposCaja, c => saldoTipo(q, c)) : suma(movsCajas().filter(m => (!q || m.q === q) && m.tipo === t), m => m.n);
