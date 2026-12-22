@@ -1,0 +1,2 @@
+// Conexión pública con Supabase (la clave "anon" es pública; los datos los protege el login y las reglas del servidor).
+window.CONFIG = { url: 'https://ylogzutmlopekoeidyzx.supabase.co', anon: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlsb2d6dXRtbG9wZWtvZWlkeXp4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQxODk2OTksImV4cCI6MjEwOTc2NTY5OX0.m_LrQWXqgPJmEZxBahtfO5NbbUlh-0812DpAY7bhYLE', bucket: 'frambuesa-fotos' };

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#F2F2F7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Frambuesa v2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg">
+<title>Mi Frambuesa v2</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="aviso-prueba">Versión 2 de prueba · solo para mirar y comparar. Anota en tu app de siempre.</div>
+<main id="vista"></main>
+<nav id="tabs">
+  <button data-ir="inicio"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button>
+  <button data-ir="pagar"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg><span>Pagar</span></button>
+  <button data-ir="plata"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.2c0-1 1-1.7 2.5-1.7s2.5.7 2.5 1.7-1 1.4-2.5 1.8-2.5.8-2.5 1.8 1 1.7 2.5 1.7 2.5-.7 2.5-1.7"/></svg><span>Plata</span></button>
+</nav>
+<div id="hoja" hidden><div id="hoja-fondo"></div><section id="hoja-in"></section></div>
+<div id="aviso" hidden></div>
+<script src="config.js"></script>
+<script src="calculos.js"></script>
+<script src="datos.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
