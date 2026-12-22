@@ -31,13 +31,16 @@ function cambiaDe95() {
 }
 
 // ---- En la compra ----
+// Va guardado al final, en "Más opciones": la app lo decide sola y casi nunca hay que tocarlo
 function pintarDe95() {
-  const box = $('#cxtBox'); if (!box || !F || !('bandejas' in F)) return;
-  let d = $('#de95'); if (!d) { box.insertAdjacentHTML('afterend', '<div id="de95"></div>'); d = $('#de95'); }
-  const v = de95(F);
-  if (!primera95(F) && F.fecha >= '2026-12-22') { d.innerHTML = `<p class="sub" style="margin:8px 0 0">${v === 'el' ? 'Cajas del productor: se las devuelves.' : 'Cajas tuyas: se descuentan de las que él tiene.'} <button type="button" class="lk95" onclick="cambiaDe95()">${v === 'el' ? 'Eran mías' : 'Eran del productor'}</button></p>`; return; }
-  d.innerHTML = `<label>¿De quién eran las cajas?</label><div class="seg">${Object.entries(NOMDE95).map(([k, l]) => `<button type="button" class="${v === k ? 'on' : ''}" onclick="F.cajasDe='${k}';F.cajasDeOk=true;pintarDe95()">${l}</button>`).join('')}</div>
-  <p class="sub" style="margin:6px 0 0">${v === 'el' ? (primera95(F) ? 'Es su primera compra: son suyas y se las devuelves.' : 'Son suyas: se las devuelves.') : 'Son tuyas: no se las devuelves.'}</p>`;
+  if (!$('#cxtBox') || !F || !('bandejas' in F)) return;
+  let d = $('#de95');
+  if (!d) {
+    const n = $('#f_nota'), l = n?.previousElementSibling, ref = l?.tagName === 'LABEL' ? l : n; if (!ref) return;
+    ref.insertAdjacentHTML('beforebegin', '<details class="mo95"><summary>Más opciones</summary><div id="de95"></div></details>'); d = $('#de95');
+  }
+  const v = de95(F), nueva = !primera95(F) && F.fecha >= '2026-12-22';
+  d.innerHTML = `<label>¿De quién eran las cajas?</label><div class="seg">${Object.entries(NOMDE95).map(([k, l]) => `<button type="button" class="${v === k ? 'on' : ''}" onclick="${nueva ? `if(de95(F)!=='${k}')cambiaDe95()` : `F.cajasDe='${k}';F.cajasDeOk=true;pintarDe95()`}">${l}</button>`).join('')}</div>`;
 }
 const _ec95 = editCompra;
 editCompra = function () { const r = _ec95.apply(this, arguments); pintarDe95(); return r; };
