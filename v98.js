@@ -27,13 +27,13 @@ function etapa98() {
   const h = HOY(), y = Number(h.slice(0, 4)) + (Number(h.slice(5, 7)) >= 6 ? 1 : 0), fl = S.cfg.flor2 && S.cfg.flor2 >= `${y - 1}-12-01` && S.cfg.flor2 <= `${y}-04-30` ? S.cfg.flor2 : null;
   const ini = fl ? masDias(fl, 30) : `${y}-02-01`, junta = masDias(ini, -10), fuerte = masDias(ini, 14), baja = masDias(ini, 60), o = { fl, ini, junta, fuerte, y };
   if (h < `${y - 1}-11-01` || h > `${y}-05-15`) return { ...o, e: 'Fuera de temporada', r: .1, t: 'La primera cosecha parte entre fines de noviembre y diciembre.' };
-  if (h >= baja) return { ...o, e: 'Final de temporada', r: .1, t: 'La producción va bajando hasta las primeras heladas. No juntes cajas de más.' };
+  if (h >= baja) return { ...o, e: 'Final de temporada', r: .15, t: 'La producción va bajando hasta las primeras heladas. No juntes cajas de más.' };
   if (h >= fuerte) return { ...o, e: 'Segunda cosecha, lo más fuerte', r: .25, t: 'Es cuando más fruta suele salir. Revisa las cajas cada semana.' };
   if (h >= ini) return { ...o, e: 'Partiendo la segunda cosecha', r: .3, t: 'Los kilos suelen subir semana a semana. Ten cajas de reserva.' };
   if (h >= junta) return { ...o, e: 'Viene la segunda cosecha', r: .3, t: `Se espera para el ${dm98(ini)}. Es el momento de ir a buscar más cajas.` };
   const sig = `La segunda cosecha se espera desde el ${dm98(ini)}. Junta más cajas desde el ${dm98(junta)}.`;
-  if (h > `${y}-01-10`) return { ...o, e: 'Pausa entre las dos cosechas', r: .1, t: 'Es normal que bajen los kilos. ' + sig };
-  return { ...o, e: 'Primera cosecha', r: .15, t: 'Dura hasta más o menos mediados de enero y después baja. ' + sig };
+  if (h > `${y}-01-10`) return { ...o, e: 'Pausa entre las dos cosechas', r: .15, t: 'Es normal que bajen los kilos. ' + sig };
+  return { ...o, e: 'Primera cosecha', r: .2, t: 'Dura hasta más o menos mediados de enero y después baja. ' + sig };
 }
 
 // ---- Cajas para 7 días, por productor ----
@@ -76,8 +76,9 @@ function plan98() {
     const C = S.compras.filter(c => c.prodId === p.id && enTemporada(c) && c.fecha <= HOY()), fs = C.map(c => c.fecha).sort(); if (!fs.length || diasEntre(fs[fs.length - 1], HOY()) > 14) return null;
     const s0 = lunes(fs[0]), T = W.filter(w => w.k >= s0).map(w => ({ w, n: suma(C.filter(c => c.fecha >= w.k && c.fecha <= w.fin), c => num(c.bandejas)) }));
     let L = T.filter(x => !x.w.act && !x.w.parcial); if (!L.length) L = T.slice(-1);
-    const prom = peso98(L.map(x => x.n)), meta = Math.ceil(prom * (1 + r)), hay = tiene98(p.id);
-    return { p, prom: Math.round(prom), meta, hay, dejar: Math.max(0, meta - hay) };
+    const N = L.map(x => x.n), u = N[N.length - 1], v = N[N.length - 2], tend = v > 0 && u > v * 1.2 ? 1 : v > 0 && u < v * .8 ? -1 : 0;
+    const prom = peso98(N), meta = Math.ceil(prom * (1 + (tend > 0 ? Math.max(r, .35) : r))), hay = tiene98(p.id);
+    return { p, tend, prom: Math.round(prom), meta, hay, dejar: Math.max(0, meta - hay) };
   }).filter(Boolean).sort((a, b) => b.meta - a.meta);
   const s = stockCajas(), casa = s.n === null ? null : Math.max(0, s.n), meta = suma(P, x => x.meta), dejar = suma(P, x => x.dejar);
   return { P, E, r, sube, casa, meta, dejar, con: suma(P, x => Math.min(x.hay, x.meta)), falta: casa === null ? null : Math.max(0, dejar - casa), sobra: casa === null ? 0 : Math.max(0, casa - dejar), W };
@@ -92,30 +93,33 @@ function barras98(W, k, tit, uni, cls) {
 }
 const cj98 = n => { const x = Math.round(n); return x + (x === 1 ? ' caja' : ' cajas'); };
 
+const MES98 = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const largo98 = f => `${Number(f.slice(8, 10))} de ${MES98[Number(f.slice(5, 7)) - 1]}`;
+const rango98 = w => w.k.slice(5, 7) === w.fin.slice(5, 7) ? `${Number(w.k.slice(8, 10))} al ${largo98(w.fin)}` : `${largo98(w.k)} al ${largo98(w.fin)}`;
+const nom98 = (W, w) => w.act ? 'Esta semana' : W[W.length - 2] === w ? 'La semana pasada' : 'Semana elegida';
+// La respuesta, como la diría un asesor: qué hacer y por qué, en una línea
+function consejo98(D) {
+  const por = D.sube ? 'Tus kilos vienen subiendo.' : D.E.e === 'Viene la segunda cosecha' ? 'Viene la segunda cosecha.' : D.E.e === 'Partiendo la segunda cosecha' ? 'Está partiendo la segunda cosecha.' : D.E.e === 'Pausa entre las dos cosechas' ? 'Está bajando la fruta, no juntes de más.' : '';
+  if (!D.P.length) return { t: 'Sin entregas recientes', d: 'Cuando te entreguen fruta, te digo cuántas cajas necesitas.' };
+  if (D.casa === null) return { t: `Necesitas ${cj98(D.dejar)}`, d: 'Cuenta las de tu casa y te digo cuántas ir a buscar.', b: 1 };
+  if (D.falta) return { t: `Anda a buscar ${cj98(D.falta)}`, d: `${por} Tienes ${D.casa} y necesitas repartir ${D.dejar}.`.trim(), mal: 1 };
+  return { t: 'Te alcanzan las cajas', d: `${por} Repartes ${D.dejar} y te quedan ${D.sobra} en la casa.`.trim() };
+}
+const tiles98 = w => `<div class="tl98"><span><b>${kg98(w.kgC).replace(' kg', '')}</b><small>kilos compraste</small></span><span><b>${kg98(w.kg).replace(' kg', '')}</b><small>kilos vendiste</small></span><span><b>${Math.round(w.cj || w.cjC)}</b><small>cajas usaste</small></span></div>`;
+
 V.m_semanas = () => {
   const D = plan98(), W = D.W, E = D.E;
-  if (!W.length) return head('Kilos y cajas por semana', 'De lunes a domingo.') + `<main>${volver}<p class="empty">Cuando anotes tu primera venta, aquí vas a ver tus kilos y cajas de cada semana.</p></main>`;
-  if (!W.some(w => w.k === SEM98.sel)) SEM98.sel = W[W.length - 1].k;
-  const i = W.findIndex(w => w.k === SEM98.sel), w = W[i], a = W[i - 1], N = W.filter(x => x.cuenta), n = N.length;
-  const f = (x, y, c) => `<div class="f84 ${c || ''}"><span>${x}</span><b>${y}</b></div>`, dif = a && !w.act && !a.parcial && a.kg ? Math.round((w.kg / a.kg - 1) * 100) : null;
-  const tk = suma(N, x => x.kg), tc = suma(N, x => x.cj);
-  return head('Kilos y cajas por semana', 'De lunes a domingo, según tus ventas.') + `<main>${volver}
-  <div class="card c84">${barras98(W, 'kg', 'Kilos vendidos', kg98, 'kg')}${barras98(W, 'cj', 'Cajas usadas', cj98, 'cj')}
-   <div class="d98"><b>Semana del ${dm98(w.k)} al ${dm98(w.fin)}</b>${w.act ? '<span class="sub">Va en curso</span>' : w.parcial ? '<span class="sub">Partiste a mitad de semana</span>' : ''}</div>
-   ${f('Vendiste', kg98(w.kg))}${f('Cajas usadas', cj98(w.cj))}${w.cj ? f('Rinde cada caja', kg98(w.kg / w.cj)) : ''}${f('Entregas a la planta', w.ent)}
-   ${dif !== null ? f('Comparada con la anterior', dif === 0 ? 'Igual' : `${Math.abs(dif)} % ${dif > 0 ? 'más' : 'menos'} kilos`) : ''}</div>
-  <div class="card c84"><b class="t98">En una semana normal</b>${n ? f('Vendes', kg98(tk / n)) + f('Usas', cj98(tc / n)) + (tc ? f('Cada caja rinde', kg98(tk / tc)) : '') : ''}
-   <p class="sub">${n >= 3 ? `Promedio de ${n} semanas completas.` : n ? `Todavía es poco: ${n === 1 ? 'una semana' : n + ' semanas'}. Con 3 completas el promedio ya sirve para decidir.` : 'Falta terminar la primera semana para sacar el promedio.'}</p></div>
-  <div class="card c84"><b class="t98">Cajas para los próximos 7 días</b>
-   ${f('Necesitas', cj98(D.meta))}${f('Ya tienen los productores', cj98(D.con))}${f('Tienes en la casa', D.casa === null ? 'Sin contar' : cj98(D.casa))}
-   ${D.casa === null ? `<button class="btn p" onclick="hojaStock()">Contar las cajas de la casa</button>` : f(D.falta ? 'Ve a buscar' : D.sobra ? 'Te sobran' : 'Alcanzan justo', D.falta ? cj98(D.falta) : D.sobra ? cj98(D.sobra) : 'No busques más', 'tot84 ' + (D.falta ? 'bad' : 'ok'))}
-   <p class="sub">Incluye ${Math.round(D.r * 100)} % de reserva${D.sube ? ', porque tus kilos vienen subiendo' : ''}.</p></div>
-  <div class="card c84"><b class="t98">Cuántas dejarle a cada uno</b><p class="sub">Para que tenga toda la semana sin que vayas todos los días.</p>
-   ${D.P.map(x => `<button type="button" class="p98" onclick="dejar98('${x.p.id}',${x.dejar})"><span><b>${esc(x.p.nombre.trim())}</b><small>Usa unas ${x.prom} por semana. Tiene ${x.hay} tuya${x.hay === 1 ? '' : 's'}.</small></span><em class="${x.dejar ? '' : 'ok'}">${x.dejar ? 'Déjale ' + x.dejar : 'Tiene de sobra'}</em></button>`).join('') || '<p class="empty">Nadie te ha entregado en las últimas dos semanas.</p>'}
-   <p class="sub">Lo que tiene cada uno sale de lo que has anotado. Si no calza con lo que ves allá, manda lo que cuentes.</p></div>
-  <div class="card c84"><b class="t98">${E.e}</b><p class="e98">${E.t}</p>
-   ${E.fl ? `<p class="sub">Calculado con la flor que viste el ${dm98(E.fl)}: la fruta madura unos 30 días después.</p>` : '<p class="sub">Es la fecha normal de la zona. Cuando veas flores nuevas en los retoños, anótalo y la fecha se ajusta a tus productores.</p>'}
-   <button class="btn" onclick="hojaFlor98()">${E.fl ? 'Cambiar la fecha de la flor' : 'Ya vi la segunda flor'}</button></div></main>`;
+  if (!W.length) return head('Tu semana', 'Kilos y cajas.') + `<main>${volver}<p class="empty">Cuando anotes tu primera venta, aquí vas a ver tus kilos y cajas de cada semana.</p></main>`;
+  if (!W.some(w => w.k === SEM98.sel)) SEM98.sel = (W[W.length - 2] || W[W.length - 1]).k;
+  const i = W.findIndex(w => w.k === SEM98.sel), w = W[i], A = consejo98(D), max = Math.max(...D.P.map(x => Math.max(x.meta, x.hay)), 1), luego = HOY() < E.junta;
+  return head('Tu semana', 'Kilos y cajas.') + `<main>${volver}
+  <section class="as98 ${A.mal ? 'mal' : ''}"><b>${A.t}</b><p>${A.d}</p>${A.b ? '<button class="btn" onclick="hojaStock()">Contar las cajas de mi casa</button>' : ''}</section>
+  <div class="card c84"><div class="nv98"><button type="button" aria-label="Semana anterior" ${i ? '' : 'disabled'} onclick="SEM98.sel='${W[i - 1]?.k}';render()">‹</button><span><b>${nom98(W, w)}</b><small>${rango98(w)}</small></span><button type="button" aria-label="Semana siguiente" ${W[i + 1] ? '' : 'disabled'} onclick="SEM98.sel='${W[i + 1]?.k}';render()">›</button></div>
+   ${tiles98(w)}${barras98(W, 'kg', 'Kilos vendidos', kg98, 'kg')}${barras98(W, 'cj', 'Cajas usadas', cj98, 'cj')}</div>
+  ${D.P.length ? `<div class="card c84"><b class="t98">Cajas para dejar esta semana</b>
+   ${D.P.map(x => `<button type="button" class="q98" onclick="dejar98('${x.p.id}',${x.dejar})"><span class="q98-n"><b>${esc(x.p.nombre.trim())}</b>${x.tend > 0 ? '<small class="up">Va subiendo</small>' : x.tend < 0 ? '<small>Va bajando</small>' : ''}</span><span class="q98-b"><i style="width:${Math.min(x.hay, x.meta) / max * 100}%"></i><i class="f" style="width:${x.dejar / max * 100}%"></i></span><em class="${x.dejar ? '' : 'ok'}">${x.dejar ? '+' + x.dejar : 'Listo'}</em></button>`).join('')}
+   <div class="lg98"><span><i></i>Ya tiene</span><span><i class="f"></i>Déjale</span></div></div>` : ''}
+  <button type="button" class="card fl98" onclick="hojaFlor98()"><span><small>${luego ? 'Junta más cajas desde el' : 'Ahora'}</small><b>${luego ? largo98(E.junta) : E.e}</b><small>${luego ? 'Ahí viene la segunda cosecha.' : E.t}</small></span><em>${E.fl ? 'Cambiar flor' : 'Ya vi la flor'}</em></button></main>`;
 };
 function dejar98(pid, n) {
   if (document.body.classList.contains('ro88')) return;
@@ -143,14 +147,14 @@ armarInicio = function () {
   _ai98.apply(this, arguments);
   const main = document.querySelector('#app main'), c = main?.querySelector('.cj93:not(.pg97)'); if (!c || main.querySelector('.sm98')) return;
   const D = plan98(), w = D.W[D.W.length - 1]; if (!w) return;
-const L = conProd98(), tot = suma(L, x => x.n);
+const A = consejo98(D), pas = D.W[D.W.length - 2], L = conProd98(), tot = suma(L, x => x.n);
   c.insertAdjacentHTML('afterend', `${L.length ? `<section class="cj93 pr98"><span class="cj93-h"><b>Cajas tuyas con los productores</b><span>${tot}</span></span><div class="pg98">${L.map(x => `<button type="button" onclick="hojaProd98('${x.p.id}')"><span>${esc(x.p.nombre.trim())}</span><b>${x.n}</b></button>`).join('')}</div></section>` : ''}
-  <section class="cj93 sm98"><span class="cj93-h"><b>Esta semana</b><span>${dm98(w.k)} al ${dm98(w.fin)}</span></span><div class="s98"><span><b>${kg98(w.kg)}</b><small>vendidos</small></span><span><b>${Math.round(w.cj)}</b><small>cajas usadas</small></span></div>
-   <span class="cj93-p ${D.falta ? 'mal' : ''}">${D.casa === null ? 'Cuenta las cajas de la casa para saber si te alcanzan.' : D.falta ? `Para los próximos 7 días te faltan ${cj98(D.falta)}.` : 'Tienes cajas para los próximos 7 días.'}</span>
-   <button type="button" class="btn p" onclick="ir('mas/semanas')">Ver análisis de kilos y cajas</button></section>`);
+  <section class="cj93 sm98"><b class="ac98 ${A.mal ? 'mal' : ''}">${A.t}</b>
+   <table class="tb98"><tr><td></td><th>Kilos vendidos</th><th>Cajas</th></tr>${pas ? `<tr><th>Semana pasada</th><td>${kg98(pas.kg).replace(' kg', '')}</td><td>${Math.round(pas.cj)}</td></tr>` : ''}<tr><th>Esta semana</th><td>${kg98(w.kg).replace(' kg', '')}</td><td>${Math.round(w.cj)}</td></tr></table>
+   <button type="button" class="btn p" onclick="SEM98.sel=null;ir('mas/semanas')">Ver gráfico y qué dejar a cada uno</button></section>`);
 };
 const _mas98 = V.mas;
-V.mas = a => a ? _mas98(a) : _mas98(a).replace('<main>', () => `<main><div class="item" onclick="ir('mas/semanas')"><div><div class="t">Kilos y cajas por semana</div><div class="d">Tu promedio, cuántas cajas buscar y cuántas dejar.</div></div><div class="m">›</div></div>`);
+V.mas = a => a ? _mas98(a) : _mas98(a).replace('<main>', () => `<main><div class="item" onclick="ir('mas/semanas')"><div><div class="t">Kilos y cajas por semana</div><div class="d">Lo que vendiste, cuántas cajas buscar y cuántas dejar.</div></div><div class="m">›</div></div>`);
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 .g98{--b98:var(--ac)}.g98.cj{--b98:#2459bd;margin-top:22px}:root.oscuro .g98.cj{--b98:#3f7be0}
@@ -171,5 +175,19 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .n98{display:flex;align-items:baseline;gap:10px}.n98 b{font-size:40px;line-height:1;letter-spacing:-.02em}.n98 span{color:var(--tx2)}
 .ct98{display:flex;gap:10px}.ct98 input{flex:1;min-width:0;margin:0}.ct98 .btn{width:auto;margin:0;padding:0 22px}.mal98,.ln98 .mal{color:var(--bad)!important}
 .ln98{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.ln98 span{flex:1}.ln98 small{display:block;color:var(--tx2);font-size:14px}.ln98 .btn{width:auto;margin:0;padding:0 14px}
+.as98{background:#1f7a42;color:#fff;border-radius:22px;padding:22px 20px;margin:0 0 12px}.as98.mal{background:#C2185B}
+.as98>b{display:block;font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-.03em}.as98 p{margin:8px 0 0;font-size:17px;line-height:1.4}.as98 .btn{margin:16px 0 0;background:#fff;color:#1C1C1E}
+.nv98{display:flex;align-items:center;gap:8px}.nv98 span{flex:1;text-align:center}.nv98 b{display:block;font-size:20px}.nv98 small{color:var(--tx2);font-size:15px}
+.nv98 button{width:44px;height:44px;border:0;border-radius:50%;background:var(--card2);color:var(--tx);font-size:24px;line-height:1;cursor:pointer}.nv98 button:disabled{opacity:.3}
+.tl98{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 26px;text-align:center}.tl98 b{display:block;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1}.tl98 small{font-size:13px;color:var(--tx2)}
+.q98{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 14px;width:100%;padding:12px 0;background:none;border:0;border-top:1px solid var(--line);font:inherit;color:var(--tx);text-align:left;cursor:pointer}
+.q98-n{display:flex;align-items:baseline;gap:8px;min-width:0}.q98-n b{font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.q98-n small{font-size:14px;color:var(--tx2);white-space:nowrap}.q98-n .up{color:var(--ok);font-weight:600}
+.q98 em{grid-column:2;grid-row:1/3;font-style:normal;font-size:28px;font-weight:700;letter-spacing:-.02em}.q98 em.ok{font-size:17px;color:var(--ok)}
+.q98-b{display:flex;gap:2px;height:10px}.q98-b i{border-radius:4px;background:var(--tx2);opacity:.55}.q98-b i.f,.lg98 i.f{background:var(--ac);opacity:1}
+.lg98{display:flex;gap:18px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--tx2)}.lg98 i{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--tx2);opacity:.55;margin-right:6px;vertical-align:-1px}
+.fl98{display:flex;align-items:center;gap:12px;width:100%;border:0;font:inherit;color:var(--tx);text-align:left;cursor:pointer}.fl98 span{flex:1}.fl98 b{display:block;font-size:22px;letter-spacing:-.02em}.fl98 small{display:block;font-size:15px;color:var(--tx2)}.fl98 em{font-style:normal;font-weight:600;color:var(--ac);white-space:nowrap}
+.ac98{display:block;font-size:24px;letter-spacing:-.02em;color:var(--ok)}.ac98.mal{color:var(--bad)}
+.sm98 .tb98 td,.sm98 .tb98 th{border:0;padding-left:14px}.sm98 .tb98 tr>:first-child{padding-left:0}
+.tb98{width:100%;border-collapse:collapse;margin-top:8px}.tb98 th{font-weight:500;font-size:14px;color:var(--tx2);text-align:right;padding:4px 0}.tb98 th:first-child{text-align:left;font-size:16px;color:var(--tx)}.tb98 td{text-align:right;font-size:22px;font-weight:700;padding:4px 0}
 </style>`);
 render();
