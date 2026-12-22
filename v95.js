@@ -13,7 +13,7 @@ function tenia95(c) {
     ...S.cajas.filter(m => m.quien === q && m.fecha <= c.fecha && !m.cierre && tipoC(m.tipo) in o).map(m => ({ k: m.fecha, m }))].sort((a, b) => a.k.localeCompare(b.k));
   E.forEach(({ x, m }) => {
     if (m) { const t = tipoC(m.tipo); o[t] = Math.max(0, o[t] + (m.mov === 'recibi' ? -1 : 1) * num(m.n)); return; }
-    if (!(x.cajasDeOk ? x.cajasDe === 'el' : primera95(x))) usa95(o, trajo95(x));
+    if (de95(x) !== 'el') usa95(o, trajo95(x));
     const t = tipoC(x.tipoDej || x.tipoCaja); if (t in o) o[t] += num(x.bDejadas);
   });
   return o;
@@ -22,13 +22,20 @@ const trajo95 = c => { const o = Object.fromEntries(COL91().map(t => [t, num(cxt
 // Cajas que entregó y que no calzan con las tuyas que tenía
 const sobra95 = c => { const t = tenia95(c), n = trajo95(c); return COL91().map(k => [k, Math.max(0, n[k] - t[k])]).filter(x => x[1] > 0); };
 const auto95 = c => primera95(c) ? 'el' : 'mias';
-const de95 = c => c.cajasDeOk ? c.cajasDe : auto95(c);
+// Desde el 22-12 una compra que no es la primera es siempre en cajas de Sebastián, aunque haya quedado marcada "Del productor" sin querer.
+// La excepción se confirma aparte (deProd). Lo que él marcó antes de esa fecha se respeta.
+const de95 = c => !primera95(c) && c.fecha >= '2026-12-22' ? (c.deProd ? 'el' : 'mias') : c.cajasDeOk ? c.cajasDe : auto95(c);
+function cambiaDe95() {
+  if (!F.deProd && !confirm('¿Estas cajas eran del productor y no tuyas? Se las vas a tener que devolver, y no se descuentan de las tuyas que él tiene.')) return;
+  F.deProd = !F.deProd; pintarDe95();
+}
 
 // ---- En la compra ----
 function pintarDe95() {
   const box = $('#cxtBox'); if (!box || !F || !('bandejas' in F)) return;
   let d = $('#de95'); if (!d) { box.insertAdjacentHTML('afterend', '<div id="de95"></div>'); d = $('#de95'); }
   const v = de95(F);
+  if (!primera95(F) && F.fecha >= '2026-12-22') { d.innerHTML = `<p class="sub" style="margin:8px 0 0">${v === 'el' ? 'Cajas del productor: se las devuelves.' : 'Cajas tuyas: se descuentan de las que él tiene.'} <button type="button" class="lk95" onclick="cambiaDe95()">${v === 'el' ? 'Eran mías' : 'Eran del productor'}</button></p>`; return; }
   d.innerHTML = `<label>¿De quién eran las cajas?</label><div class="seg">${Object.entries(NOMDE95).map(([k, l]) => `<button type="button" class="${v === k ? 'on' : ''}" onclick="F.cajasDe='${k}';F.cajasDeOk=true;pintarDe95()">${l}</button>`).join('')}</div>
   <p class="sub" style="margin:6px 0 0">${v === 'el' ? (primera95(F) ? 'Es su primera compra: son suyas y se las devuelves.' : 'Son suyas: se las devuelves.') : 'Son tuyas: no se las devuelves.'}</p>`;
 }
@@ -37,7 +44,7 @@ editCompra = function () { const r = _ec95.apply(this, arguments); pintarDe95();
 const _cc95 = calcC;
 calcC = function () { const r = _cc95.apply(this, arguments); pintarDe95(); return r; };
 const _cp95 = cambioProd;
-cambioProd = function () { const r = _cp95.apply(this, arguments); if (F && !S.compras.some(c => c.id === F.id)) delete F.cajasDeOk; pintarDe95(); return r; };
+cambioProd = function () { const r = _cp95.apply(this, arguments); if (F && !S.compras.some(c => c.id === F.id)) { delete F.cajasDeOk; delete F.deProd; } pintarDe95(); return r; };
 const _bc95 = boletaCompra;
 boletaCompra = function (c) {
   const v = de95(c); if (!v) return _bc95.apply(this, arguments);

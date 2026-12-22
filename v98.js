@@ -40,36 +40,59 @@ function etapa98() {
 // Cajas de Sebastián que tiene hoy cada productor. Aquí el color no importa: si entregó en azules, salen de las que se le dejaron.
 // Si las contó allá, se parte de ese conteo. S.cfg.cont98: [{ id, pid, fecha, n, debia, antes:[ids] }]
 const conteos98 = pid => (S.cfg.cont98 || []).filter(x => x.pid === pid);
+// Si al contar ya estaba anotada la compra de ese día y sobraban justo esas cajas, es que contó también las que se iba a llevar: esas ya no las tiene.
+const lleva98 = x => x.llevo ?? (() => { const n = suma(S.compras.filter(c => c.prodId === x.pid && c.fecha === x.fecha && (x.antes || []).includes(c.id) && de95(c) !== 'el'), c => num(c.bandejas)); return n && x.n - x.debia === n ? n : 0; })();
+const neto98 = c => (de95(c) === 'el' ? 0 : num(c.bandejas) + num(c.bDevueltas)) - num(c.bDejadas);
 function cuenta98(pid) {
   const con = conteos98(pid).slice(-1)[0], ya = new Set(con?.antes || []), vale = x => x.fecha <= HOY() && (!con || (x.fecha >= con.fecha && !ya.has(x.id)));
   const E = [...S.cajas.filter(m => m.quien === 'p:' + pid && !m.cierre && m.tipo !== 'Pallet' && vale(m)).map(m => ({ k: m.fecha, f: m.fecha, mas: m.mov === 'recibi' ? 0 : num(m.n), men: m.mov === 'recibi' ? num(m.n) : 0, vacias: m.mov === 'recibi', ref: `editCajaMov('${m.id}')` })),
     ...S.compras.filter(c => c.prodId === pid && vale(c)).map(c => { const el = de95(c) === 'el'; return { k: c.fecha + String(num(c.folio)).padStart(8, '0'), f: c.fecha, el, fruta: num(c.bandejas), dev: num(c.bDevueltas), men: el ? 0 : num(c.bandejas) + num(c.bDevueltas), mas: num(c.bDejadas), ref: `editCompra('${c.id}')` }; })].sort((a, b) => a.k.localeCompare(b.k));
-  let n = num(con?.n);
+  let n = con ? Math.max(0, num(con.n) - lleva98(con)) : 0;
+  // Una compra anotada antes del conteo y corregida después: solo cuenta la diferencia
+  if (con?.netos) S.compras.forEach(c => { if (c.id in con.netos) n = Math.max(0, n - (neto98(c) - con.netos[c.id])); });
   E.forEach(e => { e.extra = Math.max(0, e.men - n); n = Math.max(0, n - e.men) + e.mas; e.queda = n; });
   return { n, con, E };
 }
 const tiene98 = pid => cuenta98(pid).n;
 const suyas98 = pid => Math.max(0, tiene98(pid) - saldoCajas('p:' + pid));   // las del productor que hay que devolverle
 const conProd98 = () => S.productores.map(p => ({ p, n: tiene98(p.id), ult: S.compras.filter(c => c.prodId === p.id).map(c => c.fecha).sort().pop() })).filter(x => x.n || x.ult).sort((a, b) => b.n - a.n);
+// Cajas con fruta que ya retiró y todavía no lleva a la planta
+const conFruta98 = pid => suma(S.compras.filter(c => (!pid || c.prodId === pid) && c.fecha <= HOY() && enTemporada(c) && kgQueda(c) > .05), c => num(c.bandejas));
+// Lo que necesita este productor, con su última entrega comparada con lo normal
+function aviso98(pid) {
+  const x = plan98().P.find(y => y.p.id === pid); if (!x) return '';
+  const R = x.R, d = R.vez && R.fult >= lunes(HOY()) ? R.ult / R.vez : 0;
+  return `<div class="card av98"><b>${x.dejar ? `Déjale ${cj98(x.dejar)} más` : 'Le alcanzan las cajas'}</b><p>Para la semana le sirven ${x.meta} y tiene ${x.hay}.</p>${d ? `<p>Su última entrega fue en ${cj98(R.ult)}. Antes traía ${cj98(R.vez)} por vez${d > 1.15 ? ', así que viene subiendo' : d < .85 ? ', así que viene bajando' : ''}.</p>` : ''}</div>`;
+}
 function hojaProd98(pid) {
-  const { n, con, E } = cuenta98(pid), H = conteos98(pid).slice().reverse(), c = x => cj98(x);
-  hoja(`<h3>Cajas que tiene ${esc(prod(pid).nombre.trim())}</h3><div class="card n98"><b>${n}</b><span>${n === 1 ? 'caja tuya' : 'cajas tuyas'} según lo anotado${conteos98(pid).length ? '' : suyas98(pid) ? `. Tú le debes ${suyas98(pid)} suyas` : ''}</span></div>
+  const { n, con, E } = cuenta98(pid), cf = conFruta98(pid), H = conteos98(pid).slice().reverse(), c = x => cj98(x);
+  hoja(`<h3>Cajas que tiene ${esc(prod(pid).nombre.trim())}</h3><div class="card n98"><b>${n}</b><span>${n === 1 ? 'caja tuya' : 'cajas tuyas'} según lo anotado${conteos98(pid).length ? '' : suyas98(pid) ? `. Tú le debes ${suyas98(pid)} suyas` : ''}</span></div>${cf ? `<p class="sub">Aparte, tienes ${cj98(cf)} con fruta de ${esc(prod(pid).nombre.trim().split(' ')[0])}, por entregar a la planta.</p>` : ''}${aviso98(pid)}
   <label for="ct98">¿Cuántas contaste allá?</label><div class="ct98"><input id="ct98" inputmode="numeric" placeholder="${n}" oninput="dif98(${n})"><button class="btn p" onclick="guardarCont98('${pid}')">Guardar</button></div><p class="sub" id="df98" role="status">Cuéntalas tú cuando pases, con vacías y llenas, antes de cargar. La app te dice si faltan.</p>
-  ${H.length ? `<h2>Conteos</h2>${H.map((x, i) => { const d = x.n - x.debia; return `<div class="ln98"><span>${fec(x.fecha)}<small>Contaste ${x.n}, debía tener ${x.debia}</small></span><b class="${d < 0 ? 'mal' : ''}">${d < 0 ? 'Faltaron ' + -d : d > 0 ? 'Sobraron ' + d : 'Calzó'}</b>${i ? '' : `<button class="btn s" onclick="borrarCont98('${x.id}')">Borrar</button>`}</div>`; }).join('')}` : ''}
+  ${H.length ? `<h2>Conteos</h2>${H.map((x, i) => { const ll = lleva98(x), d = x.n - ll - x.debia; return `<div class="ln98"><span>${fec(x.fecha)}<small>Contaste ${x.n}${ll ? ` y te llevaste ${ll}` : ''}, debía tener ${x.debia}</small></span><b class="${d < 0 ? 'mal' : ''}">${d < 0 ? 'Faltaron ' + -d : d > 0 ? 'Sobraron ' + d : 'Calzó'}</b>${i ? '' : `<button class="btn s" onclick="borrarCont98('${x.id}')">Borrar</button>`}</div>`; }).join('')}` : ''}
   <h2>De dónde sale el número</h2>${E.slice().reverse().map(e => `<button type="button" class="p98" onclick="${e.ref}"><span><b>${fec(e.f)}</b><small>${[e.fruta ? `Entregó fruta en ${c(e.fruta)} ${e.el ? 'suyas' : 'tuyas'}` : '', e.dev ? `Te devolvió ${e.dev} vacías` : e.vacias ? `Te devolvió ${e.men} vacías` : '', e.mas ? `Le dejaste ${e.mas}` : '', e.extra ? `Usó ${e.extra} más de las que tenías anotadas` : ''].filter(Boolean).join('. ')}.</small></span><em>Quedó con ${e.queda}</em></button>`).join('')}
-  ${con ? `<div class="ln98"><span>${fec(con.fecha)}<small>Conteo</small></span><b>Tenía ${con.n}</b></div>` : ''}${!E.length && !con ? '<p class="empty">Todavía no le has dejado cajas.</p>' : ''}
+  ${con ? `<div class="ln98"><span>${fec(con.fecha)}<small>Conteo</small></span><b>Quedó con ${Math.max(0, con.n - lleva98(con))}</b></div>` : ''}${!E.length && !con ? '<p class="empty">Todavía no le has dejado cajas.</p>' : ''}
   <button class="btn" onclick="dejar98('${pid}',0)">Dejarle cajas</button><button class="btn" onclick="cerrar()">Cerrar</button>`);
 }
 function dif98(n) { const i = $('#ct98'), v = i.value.trim(), d = num(v) - n, o = $('#df98'); o.className = 'sub' + (v && d < 0 ? ' mal98' : ''); o.textContent = !v ? 'Cuéntalas tú cuando pases, con vacías y llenas, antes de cargar. La app te dice si faltan.' : d < 0 ? `Faltan ${-d}. Pregúntale antes de guardar.` : d > 0 ? `Hay ${d} más de las anotadas. Revisa si faltó anotar una entrega.` : 'Calza justo.'; }
 function guardarCont98(pid) {
   const v = $('#ct98').value.trim(); if (!/^\d+$/.test(v)) return toast('Escribe cuántas contaste');
-  const debia = tiene98(pid), n = Number(v), d = n - debia;
-  (S.cfg.cont98 ||= []).push({ id: id(), pid, fecha: HOY(), n, debia, antes: [...S.compras.filter(c => c.prodId === pid), ...S.cajas.filter(m => m.quien === 'p:' + pid)].map(x => x.id) });
+  const debia = tiene98(pid), n = Number(v), hoy = S.compras.filter(c => c.prodId === pid && c.fecha === HOY()), car = suma(hoy.filter(c => de95(c) !== 'el'), c => num(c.bandejas));
+  const llevo = car && confirm(`Hoy ya le compraste fruta en ${cj98(car)}. ¿Contaste también esas? Aceptar: sí, las conté y me las llevo. Cancelar: no, conté solo las que se quedan con él.`) ? Math.min(car, n) : 0, d = n - llevo - debia;
+  (S.cfg.cont98 ||= []).push({ id: id(), pid, fecha: HOY(), n, debia, llevo, netos: Object.fromEntries(S.compras.filter(c => c.prodId === pid).map(c => [c.id, neto98(c)])), antes: [...S.compras.filter(c => c.prodId === pid), ...S.cajas.filter(m => m.quien === 'p:' + pid)].map(x => x.id) });
   anotar('Conté cajas donde un productor', `${prod(pid).nombre}: ${n}, debía tener ${debia}`); guardar(); render(); hojaProd98(pid); toast(d < 0 ? `Quedó anotado que faltan ${-d}` : 'Conteo guardado');
 }
 function borrarCont98(cid) {
   const x = (S.cfg.cont98 || []).find(y => y.id === cid); if (!x || !confirm('¿Borrar este conteo? El número vuelve a salir de lo anotado.')) return;
   S.cfg.cont98 = S.cfg.cont98.filter(y => y.id !== cid); anotar('Borró un conteo de cajas', prod(x.pid).nombre); guardar(); render(); hojaProd98(x.pid);
+}
+// Cuánto necesita por semana, con todo lo que ha entregado hasta hoy: cada compra nueva mueve el promedio
+function ritmo98(C, N, W) {
+  const prom = peso98(N), act = lunes(HOY()), dias = L => new Set(L.map(c => c.fecha)).size, cj = L => suma(L, c => num(c.bandejas));
+  const A = C.filter(c => c.fecha >= act), par = W.filter(w => w.parcial).map(w => w.k), P = C.filter(c => c.fecha < act && c.fecha >= masDias(act, -21) && !par.includes(lunes(c.fecha))), ka = dias(A), kp = dias(P), vez = kp ? cj(P) / kp : 0, ult = C.filter(c => c.fecha === C.map(x => x.fecha).sort().pop());
+  const o = { prom, vez, ult: cj(ult), fult: ult[0]?.fecha, est: prom };
+  if (!ka || !kp) return o;
+  const sem = new Set(P.map(c => lunes(c.fecha))).size, veces = Math.max(ka, kp / sem);   // entregas por semana
+  return { ...o, est: Math.max(cj(A), veces * (vez + cj(A) / ka) / 2) };
 }
 function plan98() {
   const W = semanas98(), E = etapa98(), act = lunes(HOY()), ult = W.filter(w => w.cuenta).slice(-2), sube = ult.length === 2 && ult[0].kg > 0 && ult[1].kg > ult[0].kg * 1.2, r = Math.max(E.r, sube ? .3 : 0);
@@ -77,9 +100,9 @@ function plan98() {
     const C = S.compras.filter(c => c.prodId === p.id && enTemporada(c) && c.fecha <= HOY()), fs = C.map(c => c.fecha).sort(); if (!fs.length || diasEntre(fs[fs.length - 1], HOY()) > 14) return null;
     const s0 = lunes(fs[0]), T = W.filter(w => w.k >= s0).map(w => ({ w, n: suma(C.filter(c => c.fecha >= w.k && c.fecha <= w.fin), c => num(c.bandejas)) }));
     let L = T.filter(x => !x.w.act && !x.w.parcial); if (!L.length) L = T.slice(-1);
-    const N = L.map(x => x.n), u = N[N.length - 1], v = N[N.length - 2], tend = v > 0 && u > v * 1.2 ? 1 : v > 0 && u < v * .8 ? -1 : 0;
-    const prom = peso98(N), meta = Math.ceil(prom * (1 + (tend > 0 ? Math.max(r, .35) : r))), hay = tiene98(p.id);
-    return { p, tend, prom: Math.round(prom), meta, hay, dejar: Math.max(0, meta - hay) };
+    const N = L.map(x => x.n), u = N[N.length - 1], v = N[N.length - 2], R = ritmo98(C, N, W), tend = R.est > R.prom * 1.15 || (v > 0 && u > v * 1.2) ? 1 : R.est < R.prom * .8 || (v > 0 && u < v * .8) ? -1 : 0;
+    const prom = R.est, meta = Math.ceil(prom * (1 + (v > 0 && u > v * 1.2 ? Math.max(r, .35) : r))), hay = tiene98(p.id);
+    return { p, tend, R, prom: Math.round(prom), meta, hay, dejar: Math.max(0, meta - hay) };
   }).filter(Boolean).sort((a, b) => b.meta - a.meta);
   const s = stockCajas(), casa = s.n === null ? null : Math.max(0, s.n), meta = suma(P, x => x.meta), dejar = suma(P, x => x.dejar);
   return { P, E, r, sube, casa, meta, dejar, con: suma(P, x => Math.min(x.hay, x.meta)), falta: casa === null ? null : Math.max(0, dejar - casa), sobra: casa === null ? 0 : Math.max(0, casa - dejar), W };
@@ -148,8 +171,8 @@ armarInicio = function () {
   _ai98.apply(this, arguments);
   const main = document.querySelector('#app main'), c = main?.querySelector('.cj93:not(.pg97)'); if (!c || main.querySelector('.sm98')) return;
   const D = plan98(), w = D.W[D.W.length - 1]; if (!w) return;
-const A = consejo98(D), pas = D.W[D.W.length - 2], L = conProd98(), tot = suma(L, x => x.n);
-  c.insertAdjacentHTML('afterend', `${L.length ? `<section class="cj93 pr98"><span class="cj93-h"><b>Cajas tuyas con los productores</b><span>${tot}</span></span><div class="pg98">${L.map(x => `<button type="button" onclick="hojaProd98('${x.p.id}')"><span>${esc(x.p.nombre.trim())}</span><b>${x.n}</b></button>`).join('')}</div></section>` : ''}
+  const A = consejo98(D), cf = conFruta98(), pas = D.W[D.W.length - 2], L = conProd98(), tot = suma(L, x => x.n);
+  c.insertAdjacentHTML('afterend', `${L.length ? `<section class="cj93 pr98"><span class="cj93-h"><b>Cajas tuyas con los productores</b><span>${tot}</span></span><div class="pg98">${L.map(x => `<button type="button" onclick="hojaProd98('${x.p.id}')"><span>${esc(x.p.nombre.trim())}</span><b>${x.n}</b></button>`).join('')}</div>${cf ? `<div class="cf98"><span>Con fruta, por entregar a la planta</span><b>${cf}</b></div>` : ''}</section>` : ''}
   <section class="cj93 sm98"><b class="ac98 ${A.mal ? 'mal' : ''}">${A.t}</b>
    <table class="tb98"><tr><td></td><th>Kilos vendidos</th><th>Cajas</th></tr>${pas ? `<tr><th>Semana pasada</th><td>${kg98(pas.kg).replace(' kg', '')}</td><td>${Math.round(pas.cj)}</td></tr>` : ''}<tr><th>Esta semana</th><td>${kg98(w.kg).replace(' kg', '')}</td><td>${Math.round(w.cj)}</td></tr></table>
    <button type="button" class="btn p" onclick="SEM98.sel=null;ir('mas/semanas')">Ver gráfico y qué dejar a cada uno</button></section>`);
@@ -169,6 +192,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .d98{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:20px 0 4px}.t98{display:block;margin-bottom:4px}.e98{margin:4px 0 8px;font-size:16px;line-height:1.45}
 .p98{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 0;background:none;border:0;border-top:1px solid var(--line);font:inherit;color:var(--tx);text-align:left;cursor:pointer}
 .p98 span{flex:1;min-width:0}.p98 b{display:block;font-size:16px;font-weight:600}.p98 small{display:block;font-size:14px;color:var(--tx2)}.p98 em{font-style:normal;font-weight:700;font-size:16px;white-space:nowrap}.p98 em.ok{color:var(--ok);font-weight:600;font-size:14px}
+.cf98{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px;font-size:15px;color:var(--tx2)}.cf98 b{font-size:18px;color:var(--tx)}.av98 b{font-size:20px}.av98 p{margin:4px 0 0;font-size:15px;color:var(--tx2)}.lk95{min-height:44px;padding:0 4px;border:0;background:none;color:var(--ac);font:inherit;font-weight:600;cursor:pointer}
 .pr98,.sm98{cursor:default}.pr98 .cj93-h>span{font-size:22px;font-weight:700;color:var(--tx)}
 .pg98{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pg98 button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:48px;padding:8px 12px;border:0;border-radius:14px;background:var(--card2);font:inherit;color:var(--tx);text-align:left;cursor:pointer}
 .pg98 span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.pg98 b{font-size:20px;font-weight:700}
