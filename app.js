@@ -1,7 +1,7 @@
 // Mi Frambuesa: compra a productores, entrega a plantas, caja, fletes y envases.
 'use strict';
 const KEY = 'frambuesa-v1';
-const HOY = () => new Date().toISOString().slice(0, 10);
+const HOY = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }; // día de Chile, no el de Londres
 const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
