@@ -10,7 +10,7 @@ stockPago = function () {
   sobresListos().forEach(s => aplicarBill(st, s.bill, -1));
   return st;
 };
-const aPagarEfe = () => finanzas().pagar.map(x => ({ ...x, p: prod(x.pid) })).filter(x => !(x.p.banco || x.p.nCta));
+const aPagarEfe = () => pagosTocan().map(x => ({ ...x, p: prod(x.pid) })).filter(x => !(x.p.banco || x.p.nCta));
 
 function hojaSobres() {
   const L = aPagarEfe(), SL = sobresListos(), libres = stockPago();
@@ -28,7 +28,7 @@ function armarSobre(pid) {
   const x = aPagarEfe().find(y => y.pid === pid); if (!x) return toast('No le debes en efectivo');
   const st = stockPago(); if (!st) return toast('Primero cuenta tu efectivo en Caja');
   const m = Math.round(x.monto), { out, resto } = desglose(m, st);
-  const LC = S.compras.filter(c => c.prodId === pid && debeCompra(c) > 1), kgS = suma(LC, kgNeto);
+  const LC = S.compras.filter(c => c.prodId === pid && debeCompra(c) > 1 && tocaPagar(c)), kgS = suma(LC, kgNeto);
   F = { pid, monto: m, fotos: [], kg: kgS, vales: LC.map(c => c.folio || 's/n') };
   hoja(`<h3>Sobre para ${esc(x.p.nombre)}</h3>
   <div class="card" style="text-align:center"><b style="font-size:38px">${clp(m)}</b><div class="sub">Escribe en el sobre: <b>${esc(x.p.nombre)} · ${kg3(kgS)} · ${clp(m)}</b><br>Vale${LC.length > 1 ? 's' : ''} N° ${LC.map(c => esc(c.folio || 's/n')).join(', ')}</div></div>

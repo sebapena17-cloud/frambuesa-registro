@@ -216,7 +216,7 @@ async function docSecretaria() {
 // ---------- Día de pago ----------
 function hojaDiaPago() {
   const r = finanzas(), s = saldos();
-  const L = r.pagar.map(x => { const p = prod(x.pid); return { ...x, p, banco: !!(p.banco || p.nCta) }; });
+  const L = pagosTocan().map(x => { const p = prod(x.pid); return { ...x, p, banco: !!(p.banco || p.nCta) }; });
   const tot = suma(L, x => x.monto), totB = suma(L.filter(x => x.banco), x => x.monto), totE = tot - totB;
   hoja(`<h3>Día de pago</h3><p class="sub">Lo que le debes a cada productor, exacto al peso.</p>
   <div class="card" style="text-align:center"><span class="sub">Total a pagar</span><br><b style="font-size:34px">${clp(tot)}</b>
@@ -229,7 +229,7 @@ function hojaDiaPago() {
   <button class="btn" onclick="cerrar()">Cerrar</button>`);
 }
 function pagarProductor(pid) {
-  const L = S.compras.filter(c => c.prodId === pid && debeCompra(c) > 1).sort((a, b) => a.fecha.localeCompare(b.fecha)), p = prod(pid);
+  const L = S.compras.filter(c => c.prodId === pid && debeCompra(c) > 1 && tocaPagar(c)).sort((a, b) => a.fecha.localeCompare(b.fecha)), p = prod(pid);
   if (!L.length) return toast('No le debes nada');
   const cred = Math.max(0, Math.min(-suma(creditosDe(pid), debeCompra), suma(L, debeCompra)));
   hojaPago({
@@ -268,14 +268,14 @@ function registrarOrigen(efe, tra, fecha, nombre) {
 // ---------- Ronda de pagos: uno por uno, sin perderse ----------
 let DIA = null;
 function iniciarRonda() {
-  DIA = { cola: finanzas().pagar.map(x => x.pid), i: 0, hechos: [], saltados: [], stock: stockPago() };
+  DIA = { cola: pagosTocan().map(x => x.pid), i: 0, hechos: [], saltados: [], stock: stockPago() };
   siguientePago();
 }
 function siguientePago() {
   if (!DIA) return hojaDiaPago();
-  while (DIA.i < DIA.cola.length && !S.compras.some(c => c.prodId === DIA.cola[DIA.i] && debeCompra(c) > 1)) DIA.i++;
+  while (DIA.i < DIA.cola.length && !S.compras.some(c => c.prodId === DIA.cola[DIA.i] && debeCompra(c) > 1 && tocaPagar(c))) DIA.i++;
   if (DIA.i >= DIA.cola.length) return finRonda();
-  const pid = DIA.cola[DIA.i], p = prod(pid), L = S.compras.filter(c => c.prodId === pid && debeCompra(c) > 1), m = Math.round(suma(L, debeCompra)), banco = !!(p.banco || p.nCta), n = DIA.cola.length;
+  const pid = DIA.cola[DIA.i], p = prod(pid), L = S.compras.filter(c => c.prodId === pid && debeCompra(c) > 1 && tocaPagar(c)), m = Math.round(suma(L, debeCompra)), banco = !!(p.banco || p.nCta), n = DIA.cola.length;
   hoja(`<div class="ron62"><div class="ron62b"><i style="width:${Math.round(DIA.i / n * 100)}%"></i></div><span class="sub">Pago ${DIA.i + 1} de ${n}</span></div>
   <h3 style="margin-top:6px">Te toca pagarle a ${esc(p.nombre)}</h3>
   <div class="card" style="text-align:center"><b style="font-size:38px">${clp(m)}</b><div class="sub">${L.length} vale${L.length > 1 ? 's' : ''}: N° ${L.map(c => c.folio || 's/n').join(', ')} · ${kg3(suma(L, kgNeto))}</div></div>

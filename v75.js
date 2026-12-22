@@ -19,7 +19,7 @@ function detalleVale75(c) {
 let ENT = null;
 function hojaEntrega(sid) {
   const s = S.cfg.sobres.find(x => x.id === sid); if (!s) return;
-  const L = S.compras.filter(c => c.prodId === s.pid && debeCompra(c) > 1).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const L = S.compras.filter(c => c.prodId === s.pid && debeCompra(c) > 1 && tocaPagar(c)).sort((a, b) => a.fecha.localeCompare(b.fecha));
   const cred = Math.max(0, Math.min(-suma(creditosDe(s.pid), debeCompra), suma(L, debeCompra)));
   const debe = Math.round(suma(L, debeCompra) - cred);
   const previas = L.flatMap(c => (c.fotos || []).filter(f => f.tipo === 'Pago'));
@@ -40,7 +40,8 @@ function hojaEntrega(sid) {
 }
 function entregado75() {
   const s = ENT && S.cfg.sobres.find(x => x.id === ENT.sid); if (!s) return;
-  const L = S.compras.filter(c => c.prodId === s.pid && debeCompra(c) > 1).sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const T = S.compras.filter(c => c.prodId === s.pid && debeCompra(c) > 1).sort((a, b) => a.fecha.localeCompare(b.fecha)), Lt = T.filter(tocaPagar);
+  const L = s.monto - suma(Lt, debeCompra) > 1 ? T : Lt; // si el sobre trae más que la semana, el resto abona lo siguiente
   const fecha = HOY();
   aplicarCredito(s.pid, L);
   repartirPago(L.filter(c => debeCompra(c) > 1), s.monto, 0, fecha, {});
@@ -69,7 +70,7 @@ V.caja = (...a) => {
   const keep = el => el.matches('.cta, .acc3, .chips, .aviso.ok') || (el.matches('.card') && !el.matches('.bt65') && /Tu plata/.test(el.textContent));
   let pasado = false;
   [...main.children].forEach(el => { if (el.matches('.chips')) pasado = true; if (!pasado && !keep(el)) el.remove(); });
-  const SL = sobresListos(), raros = sobresRaros().length, pend = finanzas().pagar;
+  const SL = sobresListos(), raros = sobresRaros().length, pend = pagosTocan();
   const it = (on, t1, d) => `<div class="item" onclick="${on}"><div><div class="t">${t1}</div>${d ? `<div class="d">${d}</div>` : ''}</div><div class="m">›</div></div>`;
   const pagos = `<h2 class="sec75">Pagar a productores</h2>
    <div class="card c75">

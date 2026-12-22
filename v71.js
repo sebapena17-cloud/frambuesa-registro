@@ -2,11 +2,11 @@
 // v71: el sobre se arma escribiendo cuántos billetes y monedas metes (viene propuesto, tú corriges).
 // En Día de pago, cada productor tiene su botón: "Armar sobre" / "Entregar sobre" si es efectivo, "Transferir" si tiene cuenta.
 armarSobre = function (pid) {
-  const x = aPagarEfe().find(y => y.pid === pid) || finanzas().pagar.map(y => ({ ...y, p: prod(y.pid) })).find(y => y.pid === pid);
+  const x = aPagarEfe().find(y => y.pid === pid) || pagosTocan().map(y => ({ ...y, p: prod(y.pid) })).find(y => y.pid === pid);
   if (!x) return toast('No le debes nada');
   const m = Math.round(x.monto), st = stockPago();
   let { out, resto } = desglose(m, st);
-  const LC = S.compras.filter(c => c.prodId === pid && debeCompra(c) > 1), kgS = suma(LC, kgNeto);
+  const LC = S.compras.filter(c => c.prodId === pid && debeCompra(c) > 1 && tocaPagar(c)), kgS = suma(LC, kgNeto);
   F = { pid, monto: m, fotos: [], kg: kgS, vales: LC.map(c => c.folio || 's/n'), bill: {} };
   out.forEach(([d, n]) => F.bill[d] = n); F.monto = m - resto; F.falta = resto;
   hoja(`<h3>Sobre para ${esc(x.p.nombre)}</h3>

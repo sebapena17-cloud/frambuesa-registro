@@ -15,7 +15,7 @@ function tarjetaCajas93() {
 const plano93 = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.trim(); };
 function avisos93() {
   const G = { Urgente: [], 'Por pagar': [], 'Por cobrar': [], 'Cajas por devolver': [], Otros: [] }, r = finanzas();
-  r.pagar.forEach(x => G['Por pagar'].push({ t: prod(x.pid).nombre, d: x.n === 1 ? '1 vale' : x.n + ' vales', m: clp(x.monto), on: 'hojaDiaPago()' }));
+  pagosTocan().forEach(x => G['Por pagar'].push({ t: prod(x.pid).nombre, d: x.n === 1 ? '1 vale' : x.n + ' vales', m: clp(x.monto), on: 'hojaDiaPago()' }));
   r.cobrar.forEach(x => G['Por cobrar'].push({ t: comp(x.v.compId).nombre, d: `Entrega del ${fec(x.v.fecha).slice(0, 5)} · vence el ${fec(x.vence).slice(0, 5)}`, m: clp(x.monto), on: `editVenta('${x.v.id}')` }));
   const nubeOk = NB.rol === 'dueno' && NB.ult && Date.now() - new Date(NB.ult) < 7 * 864e5;
   alertas().forEach(([tipo, h]) => {

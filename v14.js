@@ -8,6 +8,7 @@ function cuandoPagar(fecha, frec) {
   if (frec === 'Al tiro') return fecha;
   if (frec === 'Cada 15 días') { d.setDate(d.getDate() + 15); return d.toISOString().slice(0, 10); }
   if (frec === 'Mensual') { d.setMonth(d.getMonth() + 1); return d.toISOString().slice(0, 10); }
+  d.setDate(d.getDate() + 1); // lo del mismo día de pago va al siguiente
   while (d.getDay() !== num(S.cfg.diaPago)) d.setDate(d.getDate() + 1);
   return d.toISOString().slice(0, 10);
 }

@@ -6,7 +6,7 @@
 
 // ---------- Menos de $10: se cierran solos ----------
 function autoRedondeo76() {
-  const P = {}; S.compras.forEach(c => { const d = debeCompra(c); if (d > 0.5) (P[c.prodId] ||= []).push(c); });
+  const P = {}, k = cortePago(); S.compras.forEach(c => { const d = debeCompra(c); if (d > 0.5) (P[c.prodId + (c.fecha < k ? '|cerrada' : '')] ||= []).push(c); }); // cada semana por separado
   let n = 0;
   Object.values(P).forEach(L => {
     const tot = suma(L, debeCompra); if (!(tot > 0.5 && tot < 10)) return;
