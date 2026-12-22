@@ -37,11 +37,38 @@ function etapa98() {
 }
 
 // ---- Cajas para 7 días, por productor ----
-// Cajas de Sebastián que tiene hoy el productor. Aquí el color no importa: si entregó en azules, salen de las que se le dejaron.
-function tiene98(pid) {
-  const E = [...S.cajas.filter(m => m.quien === 'p:' + pid && m.fecha <= HOY() && !m.cierre && m.tipo !== 'Pallet').map(m => ({ k: m.fecha, n: (m.mov === 'recibi' ? -1 : 1) * num(m.n) })),
-    ...S.compras.filter(c => c.prodId === pid && c.fecha <= HOY()).map(c => ({ k: c.fecha + String(num(c.folio)).padStart(8, '0'), sale: de95(c) === 'el' ? 0 : num(c.bandejas) + num(c.bDevueltas), n: num(c.bDejadas) }))].sort((a, b) => a.k.localeCompare(b.k));
-  return E.reduce((t, e) => Math.max(0, t - (e.sale || 0) + e.n), 0);
+// Cajas de Sebastián que tiene hoy cada productor. Aquí el color no importa: si entregó en azules, salen de las que se le dejaron.
+// Si las contó allá, se parte de ese conteo. S.cfg.cont98: [{ id, pid, fecha, n, debia, antes:[ids] }]
+const conteos98 = pid => (S.cfg.cont98 || []).filter(x => x.pid === pid);
+function cuenta98(pid) {
+  const con = conteos98(pid).slice(-1)[0], ya = new Set(con?.antes || []), vale = x => x.fecha <= HOY() && (!con || (x.fecha >= con.fecha && !ya.has(x.id)));
+  const E = [...S.cajas.filter(m => m.quien === 'p:' + pid && !m.cierre && m.tipo !== 'Pallet' && vale(m)).map(m => ({ k: m.fecha, f: m.fecha, mas: m.mov === 'recibi' ? 0 : num(m.n), men: m.mov === 'recibi' ? num(m.n) : 0, vacias: m.mov === 'recibi', ref: `editCajaMov('${m.id}')` })),
+    ...S.compras.filter(c => c.prodId === pid && vale(c)).map(c => { const el = de95(c) === 'el'; return { k: c.fecha + String(num(c.folio)).padStart(8, '0'), f: c.fecha, el, fruta: num(c.bandejas), dev: num(c.bDevueltas), men: el ? 0 : num(c.bandejas) + num(c.bDevueltas), mas: num(c.bDejadas), ref: `editCompra('${c.id}')` }; })].sort((a, b) => a.k.localeCompare(b.k));
+  let n = num(con?.n);
+  E.forEach(e => { e.extra = Math.max(0, e.men - n); n = Math.max(0, n - e.men) + e.mas; e.queda = n; });
+  return { n, con, E };
+}
+const tiene98 = pid => cuenta98(pid).n;
+const conProd98 = () => S.productores.map(p => ({ p, n: tiene98(p.id), ult: S.compras.filter(c => c.prodId === p.id).map(c => c.fecha).sort().pop() })).filter(x => x.n || x.ult).sort((a, b) => b.n - a.n);
+function hojaProd98(pid) {
+  const { n, con, E } = cuenta98(pid), H = conteos98(pid).slice().reverse(), c = x => cj98(x);
+  hoja(`<h3>Cajas que tiene ${esc(prod(pid).nombre.trim())}</h3><div class="card n98"><b>${n}</b><span>${n === 1 ? 'caja tuya' : 'cajas tuyas'} según lo anotado</span></div>
+  <label for="ct98">¿Cuántas contaste allá?</label><div class="ct98"><input id="ct98" inputmode="numeric" placeholder="${n}" oninput="dif98(${n})"><button class="btn p" onclick="guardarCont98('${pid}')">Guardar</button></div><p class="sub" id="df98" role="status">Cuéntalas tú cuando pases, con vacías y llenas, antes de cargar. La app te dice si faltan.</p>
+  ${H.length ? `<h2>Conteos</h2>${H.map((x, i) => { const d = x.n - x.debia; return `<div class="ln98"><span>${fec(x.fecha)}<small>Contaste ${x.n}, debía tener ${x.debia}</small></span><b class="${d < 0 ? 'mal' : ''}">${d < 0 ? 'Faltaron ' + -d : d > 0 ? 'Sobraron ' + d : 'Calzó'}</b>${i ? '' : `<button class="btn s" onclick="borrarCont98('${x.id}')">Borrar</button>`}</div>`; }).join('')}` : ''}
+  <h2>De dónde sale el número</h2>${E.slice().reverse().map(e => `<button type="button" class="p98" onclick="${e.ref}"><span><b>${fec(e.f)}</b><small>${[e.fruta ? `Entregó fruta en ${c(e.fruta)} ${e.el ? 'suyas' : 'tuyas'}` : '', e.dev ? `Te devolvió ${e.dev} vacías` : e.vacias ? `Te devolvió ${e.men} vacías` : '', e.mas ? `Le dejaste ${e.mas}` : '', e.extra ? `Usó ${e.extra} más de las que tenías anotadas` : ''].filter(Boolean).join('. ')}.</small></span><em>Quedó con ${e.queda}</em></button>`).join('')}
+  ${con ? `<div class="ln98"><span>${fec(con.fecha)}<small>Conteo</small></span><b>Tenía ${con.n}</b></div>` : ''}${!E.length && !con ? '<p class="empty">Todavía no le has dejado cajas.</p>' : ''}
+  <button class="btn" onclick="dejar98('${pid}',0)">Dejarle cajas</button><button class="btn" onclick="cerrar()">Cerrar</button>`);
+}
+function dif98(n) { const i = $('#ct98'), v = i.value.trim(), d = num(v) - n, o = $('#df98'); o.className = 'sub' + (v && d < 0 ? ' mal98' : ''); o.textContent = !v ? 'Cuéntalas tú cuando pases, con vacías y llenas, antes de cargar. La app te dice si faltan.' : d < 0 ? `Faltan ${-d}. Pregúntale antes de guardar.` : d > 0 ? `Hay ${d} más de las anotadas. Revisa si faltó anotar una entrega.` : 'Calza justo.'; }
+function guardarCont98(pid) {
+  const v = $('#ct98').value.trim(); if (!/^\d+$/.test(v)) return toast('Escribe cuántas contaste');
+  const debia = tiene98(pid), n = Number(v), d = n - debia;
+  (S.cfg.cont98 ||= []).push({ id: id(), pid, fecha: HOY(), n, debia, antes: [...S.compras.filter(c => c.prodId === pid), ...S.cajas.filter(m => m.quien === 'p:' + pid)].map(x => x.id) });
+  anotar('Conté cajas donde un productor', `${prod(pid).nombre}: ${n}, debía tener ${debia}`); guardar(); render(); hojaProd98(pid); toast(d < 0 ? `Quedó anotado que faltan ${-d}` : 'Conteo guardado');
+}
+function borrarCont98(cid) {
+  const x = (S.cfg.cont98 || []).find(y => y.id === cid); if (!x || !confirm('¿Borrar este conteo? El número vuelve a salir de lo anotado.')) return;
+  S.cfg.cont98 = S.cfg.cont98.filter(y => y.id !== cid); anotar('Borró un conteo de cajas', prod(x.pid).nombre); guardar(); render(); hojaProd98(x.pid);
 }
 function plan98() {
   const W = semanas98(), E = etapa98(), act = lunes(HOY()), ult = W.filter(w => w.cuenta).slice(-2), sube = ult.length === 2 && ult[0].kg > 0 && ult[1].kg > ult[0].kg * 1.2, r = Math.max(E.r, sube ? .3 : 0);
@@ -116,7 +143,11 @@ armarInicio = function () {
   _ai98.apply(this, arguments);
   const main = document.querySelector('#app main'), c = main?.querySelector('.cj93:not(.pg97)'); if (!c || main.querySelector('.sm98')) return;
   const D = plan98(), w = D.W[D.W.length - 1]; if (!w) return;
-  c.insertAdjacentHTML('afterend', `<button type="button" class="cj93 sm98" onclick="ir('mas/semanas')"><span class="cj93-h"><b>Esta semana</b><span>${kg98(w.kg)}, ${cj98(w.cj)} ›</span></span><span class="cj93-p ${D.falta ? 'mal' : ''}">${D.casa === null ? 'Cuenta las cajas de la casa para saber si te alcanzan' : D.falta ? `Para 7 días te faltan ${cj98(D.falta)}` : 'Tienes cajas para los próximos 7 días'}</span></button>`);
+const L = conProd98(), tot = suma(L, x => x.n);
+  c.insertAdjacentHTML('afterend', `${L.length ? `<section class="cj93 pr98"><span class="cj93-h"><b>Cajas tuyas con los productores</b><span>${tot}</span></span><div class="pg98">${L.map(x => `<button type="button" onclick="hojaProd98('${x.p.id}')"><span>${esc(x.p.nombre.trim())}</span><b>${x.n}</b></button>`).join('')}</div></section>` : ''}
+  <section class="cj93 sm98"><span class="cj93-h"><b>Esta semana</b><span>${dm98(w.k)} al ${dm98(w.fin)}</span></span><div class="s98"><span><b>${kg98(w.kg)}</b><small>vendidos</small></span><span><b>${Math.round(w.cj)}</b><small>cajas usadas</small></span></div>
+   <span class="cj93-p ${D.falta ? 'mal' : ''}">${D.casa === null ? 'Cuenta las cajas de la casa para saber si te alcanzan.' : D.falta ? `Para los próximos 7 días te faltan ${cj98(D.falta)}.` : 'Tienes cajas para los próximos 7 días.'}</span>
+   <button type="button" class="btn p" onclick="ir('mas/semanas')">Ver análisis de kilos y cajas</button></section>`);
 };
 const _mas98 = V.mas;
 V.mas = a => a ? _mas98(a) : _mas98(a).replace('<main>', () => `<main><div class="item" onclick="ir('mas/semanas')"><div><div class="t">Kilos y cajas por semana</div><div class="d">Tu promedio, cuántas cajas buscar y cuántas dejar.</div></div><div class="m">›</div></div>`);
@@ -133,5 +164,12 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .d98{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:20px 0 4px}.t98{display:block;margin-bottom:4px}.e98{margin:4px 0 8px;font-size:16px;line-height:1.45}
 .p98{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 0;background:none;border:0;border-top:1px solid var(--line);font:inherit;color:var(--tx);text-align:left;cursor:pointer}
 .p98 span{flex:1;min-width:0}.p98 b{display:block;font-size:16px;font-weight:600}.p98 small{display:block;font-size:14px;color:var(--tx2)}.p98 em{font-style:normal;font-weight:700;font-size:16px;white-space:nowrap}.p98 em.ok{color:var(--ok);font-weight:600;font-size:14px}
+.pr98,.sm98{cursor:default}.pr98 .cj93-h>span{font-size:22px;font-weight:700;color:var(--tx)}
+.pg98{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pg98 button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:48px;padding:8px 12px;border:0;border-radius:14px;background:var(--card2);font:inherit;color:var(--tx);text-align:left;cursor:pointer}
+.pg98 span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.pg98 b{font-size:20px;font-weight:700}
+.s98{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.s98 b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em}.s98 small{font-size:14px;color:var(--tx2)}.sm98 .btn{margin:12px 0 0}
+.n98{display:flex;align-items:baseline;gap:10px}.n98 b{font-size:40px;line-height:1;letter-spacing:-.02em}.n98 span{color:var(--tx2)}
+.ct98{display:flex;gap:10px}.ct98 input{flex:1;min-width:0;margin:0}.ct98 .btn{width:auto;margin:0;padding:0 22px}.mal98,.ln98 .mal{color:var(--bad)!important}
+.ln98{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.ln98 span{flex:1}.ln98 small{display:block;color:var(--tx2);font-size:14px}.ln98 .btn{width:auto;margin:0;padding:0 14px}
 </style>`);
 render();
