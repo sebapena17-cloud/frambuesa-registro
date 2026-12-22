@@ -77,7 +77,7 @@ function movsCajas() {
   return L.sort((a, b) => b.f.localeCompare(a.f));
 }
 const saldoCajas = q => suma(movsCajas().filter(m => !q || m.q === q), m => m.n);
-const cajasEnMano = () => num(S.cfg.bandejasPropias) - saldoCajas();
+const cajasEnMano = () => num(S.cfg.bandejasPropias) - suma(movsCajas().filter(m => m.tipo !== 'Pallet'), m => m.n); // los pallets no son cajas
 const bandejasPrestadas = pid => Math.max(0, saldoCajas(pid ? 'p:' + pid : null));
 const nomQ = q => q.startsWith('p:') ? prod(q.slice(2)).nombre : comp(q.slice(2)).nombre;
 const txtSaldoCajas = (q, n = saldoCajas(q)) => n > 0 ? `${esc(nomQ(q))} tiene <b>${n}</b> cajas tuyas` : n < 0 ? `Tienes <b>${-n}</b> cajas de ${esc(nomQ(q))}` : 'Cajas al día';
