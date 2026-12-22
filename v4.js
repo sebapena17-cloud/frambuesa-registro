@@ -196,7 +196,7 @@ const COMB = { 'Todo yo': 1, 'A medias': 0.5, 'Gratis, iba igual': 0 };
 const factorComb = x => COMB[x && x.comb] ?? 1;
 const segComb = re => seg('comb', '¿Quién pone el combustible?', Object.keys(COMB), re);
 function ponerComb(re) {
-  const km = $('#f_km'); if (!km || $('#combBox')) return; F.comb ||= 'Todo yo';
+  const km = $('#f_km'); if (!km || $('#combBox')) return; F.comb ||= num(F.fleteMonto) > 0 || typeof combDe96 !== 'function' ? 'Todo yo' : combDe96();
   (km.closest('.row') || km).insertAdjacentHTML('afterend', `<div id="combBox">${segComb(re)}<small>Si vas igual a dejar fruta de tu abuelo, elige "Gratis": el viaje no le cobra flete a esta fruta.</small></div>`);
 }
 const conKm = fn => { const k0 = F.km; F.km = k0 === '' || k0 == null ? k0 : num(k0) * factorComb(F); try { return fn(); } finally { if (F) F.km = k0; } };
