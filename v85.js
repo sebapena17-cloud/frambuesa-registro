@@ -42,7 +42,10 @@ const _caja85 = V.caja;
 V.caja = (...a) => {
   const h = _caja85(...a), n = diferencias85().length;
   const b = `<button class="btn" onclick="hojaDif85()">Diferencias de pago${n ? ` · <b style="color:var(--warn)">${n} por revisar</b>` : ''}</button>`;
-  return h.replace('<button class="btn" onclick="hojaPagosHechos()">Pagos hechos</button></div></div>', `<button class="btn" onclick="hojaPagosHechos()">Pagos hechos</button></div></div>${b}`);
+  const k = '<button class="btn" onclick="hojaPagosHechos()">Pagos hechos</button></div></div>';
+  if (h.includes(k)) return h.replace(k, k + b);
+  if (h.includes('<h2 class="sec75">Cuentas')) return h.replace('<h2 class="sec75">Cuentas', `<div class="card c75">${b}</div><h2 class="sec75">Cuentas`);
+  return h.replace('</main>', b + '</main>');
 };
 const _hdp85 = hojaDiaPago;
 hojaDiaPago = function () {
