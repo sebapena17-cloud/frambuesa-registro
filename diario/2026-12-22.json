@@ -1,0 +1,36 @@
+{
+ "fecha": "2026-12-22",
+ "titular": "El dólar cae casi $10 en un día y mañana vuelve la lluvia a Ñuble",
+ "bajada": "El dólar cerró ayer en $1.003,40, lo que aprieta a las plantas que exportan. Afuera, la frambuesa congelada sigue con precios firmes.",
+ "importante": [
+  "El dólar cerró el lunes en $1.003,40, $9,47 menos. El observado de hoy es $1.005,62.",
+  "Mañana miércoles hay chubascos débiles en Chillán y San Carlos desde la tarde, con viento de 25 a 40 km/h.",
+  "Afuera el precio sigue firme: Ucrania vendió su congelada a €4,60/kg en septiembre, 20% más que hace un año."
+ ],
+ "recomendacion": {
+  "accion": "Mantener, sin subir",
+  "texto": "Afuera la frambuesa sigue cara, así que no hay razón para bajarle al productor. Pero el dólar perdió 2,8% en una semana y la planta puede usarlo para ofrecer menos. Confirma hoy el precio de planta, convencional y orgánica, antes de comprometerte. Y coordina cosechar lo maduro antes de mañana en la tarde."
+ },
+ "numeros": [
+  {"nombre": "Dólar observado (22-12)", "valor": "$1.005,62", "fuente": "Banco Central vía ValorDolar.cl"},
+  {"nombre": "Dólar cierre (21-12)", "valor": "$1.003,40 (−$9,47)", "fuente": "Hora12 / Bloomberg"},
+  {"nombre": "Ucrania, congelada a Europa (septiembre)", "valor": "€4,60/kg", "fuente": "EastFruit"},
+  {"nombre": "Kosovo, pago al productor 2026", "valor": "€3,70/kg", "fuente": "FreshPlaza"},
+  {"nombre": "Kosovo, precio de exportación 2026", "valor": "€5,30/kg", "fuente": "FreshPlaza"},
+  {"nombre": "Ñuble, exportación orgánica ene-jun", "valor": "~US$5,91/kg", "fuente": "Cálculo con cifras de La Discusión"},
+  {"nombre": "Ñuble, exportación convencional ene-jun", "valor": "~US$5,40/kg", "fuente": "Cálculo con cifras de La Discusión"}
+ ],
+ "noticias": [
+  {"seccion": "Chile y Ñuble", "titulo": "Alza de exportaciones de frambuesas congeladas abre expectativas en la industria", "resumen": "Ñuble exportó US$42,6 millones en el primer semestre, casi el doble que el año pasado.", "fuente": "La Discusión", "fecha": "28-07-2026", "url": "https://ladiscusion.cl/alza-de-exportaciones-de-frambuesas-congeladas-abre-expectativas-en-la-industria/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Envíos de frutas procesadas al alza, destacan frambuesas y cerezas congeladas", "resumen": "De enero a agosto la frambuesa congelada subió 63% en valor y 23% en precio.", "fuente": "Portal Frutícola", "fecha": "06-10-2026", "url": "https://www.portalfruticola.com/noticias/2026/10/06/chile-frutas-procesadas/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Ficha de costo: frambuesa en Ñuble", "resumen": "Producir una hectárea de Heritage cuesta unos $11,2 millones; la mayor parte es mano de obra.", "fuente": "ODEPA", "fecha": "28-05-2026", "url": "https://www.odepa.gob.cl/contenidos-rubro/fichas-de-costo-contenidos-rubro/ficha-costo-frambuesa-region-nuble"},
+  {"seccion": "Mundo", "titulo": "Kosovo cierra una temporada récord con buenos precios", "resumen": "Al productor le pagaron €3,70/kg en promedio y se exportó a €5,30/kg.", "fuente": "FreshPlaza", "fecha": "08-12-2026", "url": "https://www.freshplaza.com/north-america/article/9900430/kosovo-raspberry-sector-closes-record-season-with-strong-export-prices/"},
+  {"seccion": "Mundo", "titulo": "Ucrania exporta 26% más frambuesa congelada a Europa y 18% más cara", "resumen": "De junio a septiembre vendió a €4,38/kg; solo en septiembre, a €4,60/kg.", "fuente": "EastFruit", "fecha": "04-12-2026", "url": "https://east-fruit.com/en/news/ukrainian-frozen-raspberry-exports-to-the-eu-rise-26-prices-increase-18/"},
+  {"seccion": "Mundo", "titulo": "Serbia: buen precio, pero mucha menos frambuesa", "resumen": "Un experto dice que las heladas y la sequía achicaron la cosecha frente a 2025.", "fuente": "Biznis.rs", "fecha": "10-12-2026", "url": "https://biznis.rs/vesti/srbija/keserovic-manje-kajsije-sljive-i-visnje-u-2027-ali-dobre-cene-za-proizvodjace/"},
+  {"seccion": "Mundo", "titulo": "Ucrania ganó un récord de €250,8 millones con frambuesa congelada", "resumen": "Vendió 7% más kilos, a un precio 54% más alto.", "fuente": "Open4Business", "fecha": "13-08-2026", "url": "https://open4business.com.ua/en/ukraine-earned-record-250-8-million-euros-from-frozen-raspberry-exports/"},
+  {"seccion": "Dólar", "titulo": "Dólar cae $9,47 y cierra cerca de $1.000 por la recuperación del cobre", "resumen": "Cerró en $1.003,40; el cobre volvió a superar los US$12.000 la tonelada.", "fuente": "Hora12", "fecha": "22-12-2026", "url": "https://hora12.cl/2026/12/22/dolar-cae-947-en-chile-y-cierra-cerca-de-1-000-impulsado-por-la-recuperacion-del-cobre/"},
+  {"seccion": "Dólar", "titulo": "Dólar hoy en Chile: cierre del 21 de diciembre", "resumen": "Acumula una baja de 2,8% en la última semana.", "fuente": "Infobae", "fecha": "21-12-2026", "url": "https://www.infobae.com/noticias/2026/12/21/dolar-hoy-en-chile-cotizacion-de-cierre-del-21-de-diciembre/"},
+  {"seccion": "Campo", "titulo": "Vuelven las precipitaciones a Maule y Ñuble este miércoles", "resumen": "Chubascos débiles desde la tarde en Chillán, San Carlos, Linares y Parral.", "fuente": "Megatiempo", "fecha": "21-12-2026", "url": "https://www.megatiempo.cl/pronostico/15793-pronostico-lluvias-en-maule-nuble-miercoles-23-1ab.html"}
+ ],
+ "nota": "No encontré precio de planta ni de productor en Ñuble, ni noticias nuevas de SAG, INDAP, aranceles, licitaciones o mercado fresco."
+}
