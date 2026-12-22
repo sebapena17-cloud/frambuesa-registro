@@ -5,13 +5,15 @@ const NOMDE95 = { el: 'Del productor', mias: 'Mías' };
 const dia95 = pid => S.compras.filter(c => c.prodId === pid).map(c => c.fecha).sort()[0];
 const primera95 = c => { const p = dia95(c.prodId); return !p || c.fecha <= p || !S.compras.some(x => x.prodId === c.prodId && x.id !== c.id && x.fecha < c.fecha); };
 // Cajas TUYAS que tenía el productor justo antes de esta compra, por color. Las suyas van aparte y no se mezclan.
+// Descuenta por color; lo que falte de un color sale del otro (él las usó igual, solo cambia el color)
+const usa95 = (o, n) => { const s = []; COL91().forEach(t => { const x = Math.min(o[t], n[t] || 0); o[t] -= x; s.push([t, (n[t] || 0) - x]); }); return s.filter(x => x[1] > 0).map(([t, r]) => { let q = r; const de = []; COL91().forEach(k => { const x = Math.min(o[k], q); if (x) { o[k] -= x; q -= x; de.push([k, x]); } }); return [t, r, de]; }); };
 function tenia95(c) {
   const o = Object.fromEntries(COL91().map(t => [t, 0])), q = 'p:' + c.prodId, orden = x => x.fecha + String(num(x.folio)).padStart(8, '0');
   const E = [...S.compras.filter(x => x.id !== c.id && x.prodId === c.prodId && orden(x) < orden(c)).map(x => ({ k: orden(x), x })),
     ...S.cajas.filter(m => m.quien === q && m.fecha <= c.fecha && !m.cierre && tipoC(m.tipo) in o).map(m => ({ k: m.fecha, m }))].sort((a, b) => a.k.localeCompare(b.k));
   E.forEach(({ x, m }) => {
     if (m) { const t = tipoC(m.tipo); o[t] = Math.max(0, o[t] + (m.mov === 'recibi' ? -1 : 1) * num(m.n)); return; }
-    if (!(x.cajasDeOk ? x.cajasDe === 'el' : primera95(x))) { const n = trajo95(x); COL91().forEach(t => o[t] = Math.max(0, o[t] - n[t])); }
+    if (!(x.cajasDeOk ? x.cajasDe === 'el' : primera95(x))) usa95(o, trajo95(x));
     const t = tipoC(x.tipoDej || x.tipoCaja); if (t in o) o[t] += num(x.bDejadas);
   });
   return o;
@@ -45,11 +47,18 @@ boletaCompra = function (c) {
 // ---- En el cierre ----
 // Si entregó en cajas tuyas y no alcanzan las anotadas, es que faltó anotar que se las dejaste: no quedan como deuda tuya.
 // Es solo para la cuenta con el productor; no cambia las que contaste en la casa.
-const falto95 = c => de95(c) === 'mias' ? sobra95(c) : [];
+const falto95 = c => {
+  if (de95(c) !== 'mias') return [];
+  const o = {}; usa95(tenia95(c), trajo95(c)).forEach(([t, n, de]) => { o[t] = (o[t] || 0) + n; de.forEach(([k, x]) => o[k] = (o[k] || 0) - x); });
+  return Object.entries(o).filter(x => x[1]);
+};
 const _mc95 = movsCajas;
 movsCajas = function () {
   const L = _mc95.apply(this, arguments);
-  S.compras.forEach(c => falto95(c).forEach(([t, n]) => L.push({ f: c.fecha, q: 'p:' + c.prodId, tipo: t, n, t: `Eran tuyas: ${n} que le habías dejado sin anotar`, ref: `editCompra('${c.id}')` })));
+  S.compras.filter(c => de95(c) === 'mias').forEach(c => usa95(tenia95(c), trajo95(c)).forEach(([t, n, de]) => {
+    const m = (tipo, k, tx) => L.push({ f: c.fecha, q: 'p:' + c.prodId, tipo, n: k, t: tx, ref: `editCompra('${c.id}')` });
+    m(t, n, `Eran tuyas: ${n} anotadas en otro color o sin anotar`); de.forEach(([k, x]) => m(k, -x, `Se descuentan de las ${plural91(k)} que tenía`));
+  }));
   return L.sort((a, b) => b.f.localeCompare(a.f));
 };
 // Con las cajas contadas por ti, este aviso calculado ya no aporta

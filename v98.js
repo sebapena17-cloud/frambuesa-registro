@@ -49,10 +49,11 @@ function cuenta98(pid) {
   return { n, con, E };
 }
 const tiene98 = pid => cuenta98(pid).n;
+const suyas98 = pid => Math.max(0, tiene98(pid) - saldoCajas('p:' + pid));   // las del productor que hay que devolverle
 const conProd98 = () => S.productores.map(p => ({ p, n: tiene98(p.id), ult: S.compras.filter(c => c.prodId === p.id).map(c => c.fecha).sort().pop() })).filter(x => x.n || x.ult).sort((a, b) => b.n - a.n);
 function hojaProd98(pid) {
   const { n, con, E } = cuenta98(pid), H = conteos98(pid).slice().reverse(), c = x => cj98(x);
-  hoja(`<h3>Cajas que tiene ${esc(prod(pid).nombre.trim())}</h3><div class="card n98"><b>${n}</b><span>${n === 1 ? 'caja tuya' : 'cajas tuyas'} según lo anotado</span></div>
+  hoja(`<h3>Cajas que tiene ${esc(prod(pid).nombre.trim())}</h3><div class="card n98"><b>${n}</b><span>${n === 1 ? 'caja tuya' : 'cajas tuyas'} según lo anotado${conteos98(pid).length ? '' : suyas98(pid) ? `. Tú le debes ${suyas98(pid)} suyas` : ''}</span></div>
   <label for="ct98">¿Cuántas contaste allá?</label><div class="ct98"><input id="ct98" inputmode="numeric" placeholder="${n}" oninput="dif98(${n})"><button class="btn p" onclick="guardarCont98('${pid}')">Guardar</button></div><p class="sub" id="df98" role="status">Cuéntalas tú cuando pases, con vacías y llenas, antes de cargar. La app te dice si faltan.</p>
   ${H.length ? `<h2>Conteos</h2>${H.map((x, i) => { const d = x.n - x.debia; return `<div class="ln98"><span>${fec(x.fecha)}<small>Contaste ${x.n}, debía tener ${x.debia}</small></span><b class="${d < 0 ? 'mal' : ''}">${d < 0 ? 'Faltaron ' + -d : d > 0 ? 'Sobraron ' + d : 'Calzó'}</b>${i ? '' : `<button class="btn s" onclick="borrarCont98('${x.id}')">Borrar</button>`}</div>`; }).join('')}` : ''}
   <h2>De dónde sale el número</h2>${E.slice().reverse().map(e => `<button type="button" class="p98" onclick="${e.ref}"><span><b>${fec(e.f)}</b><small>${[e.fruta ? `Entregó fruta en ${c(e.fruta)} ${e.el ? 'suyas' : 'tuyas'}` : '', e.dev ? `Te devolvió ${e.dev} vacías` : e.vacias ? `Te devolvió ${e.men} vacías` : '', e.mas ? `Le dejaste ${e.mas}` : '', e.extra ? `Usó ${e.extra} más de las que tenías anotadas` : ''].filter(Boolean).join('. ')}.</small></span><em>Quedó con ${e.queda}</em></button>`).join('')}
