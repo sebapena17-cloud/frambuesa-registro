@@ -21,7 +21,7 @@ function avisos93() {
   alertas().forEach(([tipo, h]) => {
     const t = plano93(h); let m;
     if (/^Le debes \$/.test(t) || / te debe \$/.test(t)) return;            // ya van arriba, completos
-    if (/descargado un respaldo/.test(t)) { if (!nubeOk) G.Urgente.push({ t: 'Tus datos no están respaldados', d: 'Activa el respaldo en internet', on: "ir('caja')" }); return; }
+    if (/descargado un respaldo/.test(t)) { if (!nubeOk) G.Urgente.push({ t: 'Tus datos no están respaldados', d: 'Activa el respaldo en internet', on: "ir('caja')" }); else G.Otros.push({ t: 'Guarda la copia de la semana', d: 'Un archivo con todo, para tu iCloud', on: 'hojaNube90()' }); return; }
     if ((m = t.match(/^Le debes a (.+): (.+)\.$/))) return G['Cajas por devolver'].push({ t: m[1], m: m[2], on: "ir('mas/envases')" });
     if ((m = t.match(/^Te quedan (-?\d+) cajas vacías/))) return G.Urgente.push({ t: `Quedan ${m[1]} cajas vacías`, d: 'Ve a buscar más antes de salir a comprar', on: 'hojaStock()' });
     const v = t.match(/^Falta la guía de la venta N° (\S+)/), venta = v && S.ventas.find(x => x.guiaPend && String(x.folio) === v[1]);
