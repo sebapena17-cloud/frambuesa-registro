@@ -51,9 +51,9 @@ function hoja106(F, anchos, fija) {
 const r2k106 = n => String(Math.round(num(n) * 100) / 100).replace('.', ',');
 // Dos compras del mismo día pueden traer el mismo número de lote: ahí se agrega el número de recepción
 const lote106 = c => { const l = loteCod(c); return S.compras.some(x => x !== c && loteCod(x) === l) ? `${l}-R${c.folio || ''}` : l; };
-const rango106 = p => { const h = HOY(), l = lunes(h); return p === 'semana' ? [l, masDias(l, 6), 'Semana'] : p === 'pasada' ? [masDias(l, -7), masDias(l, -1), 'Semana'] : p === 'mes' ? [h.slice(0, 7) + '-01', h.slice(0, 7) + '-31', 'Mes'] : [S.cfg.temporadaDesde, '9999', 'Temporada']; };
-function excel106(p) {
-  const [a, b, nom] = rango106(p), C = S.compras.filter(c => c.fecha >= a && c.fecha <= b).sort((x, y) => x.fecha.localeCompare(y.fecha) || num(x.folio) - num(y.folio)); if (!C.length) return null;
+const rango106 = p => { if (/\.\./.test(p)) { const [a, b] = p.split('..'); return [a, b, '']; } const h = HOY(), l = lunes(h); return p === 'semana' ? [l, masDias(l, 6), 'Semana'] : p === 'pasada' ? [masDias(l, -7), masDias(l, -1), 'Semana'] : p === 'mes' ? [h.slice(0, 7) + '-01', h.slice(0, 7) + '-31', 'Mes'] : [S.cfg.temporadaDesde, '9999', 'Temporada']; };
+function excel106(p, pid) {   // p: semana, pasada, mes, temp o 'desde..hasta'; pid: solo ese productor
+  const [a, b, nom0] = rango106(p), nom = [nom0, pid ? prod(pid).nombre.trim() : ''].filter(Boolean).join(' '), C = S.compras.filter(c => c.fecha >= a && c.fecha <= b && (!pid || c.prodId === pid)).sort((x, y) => x.fecha.localeCompare(y.fecha) || num(x.folio) - num(y.folio)); if (!C.length) return null;
   const r2 = n => Math.round(n * 100) / 100, dias = [...new Set(C.map(c => c.fecha))], P = [...new Set(C.map(c => c.prodId))].map(id => ({ id, n: prod(id).nombre.trim() })).sort((x, y) => x.n.localeCompare(y.n)), e = S.cfg.empresa || {};
   const sub = `${e.razon || e.fantasia ? (e.razon || e.fantasia) + '. ' : ''}Fruta recibida del ${fec(dias[0])} al ${fec(dias[dias.length - 1])}. Hecha el ${fec(HOY())}.`;
   const nd = dias.length, u = 4 + P.length, ult = col106(nd);
@@ -64,7 +64,7 @@ function excel106(p) {
   const cab = ['Fecha', 'Lote', 'N° recepción', 'N° vale', 'Productor', 'Línea', 'Variedad', 'Cajas', 'Kg brutos', 'Tara por caja', 'Kg netos', 'Fecha despacho', 'Planta', 'Guía despacho', 'Lote planta'], fin = 4 + C.length;
   const det = [[['Detalle y trazabilidad', 1]], [[sub, 10]], [], cab.map(t => [t, 2]), ...C.map(c => { const v = V(c.id); return [[ser106(c.fecha), 3], [lote106(c)], [String(c.folio || '')], [String(c.nVale || '')], [prod(c.prodId).nombre.trim()], [c.linea || ''], [c.variedad || ''], [num(c.bandejas), 5], [r2(num(c.bruto)), 4], [num(c.tara ?? S.cfg.taraBandeja), 4], [r2(kgNeto(c)), 4], [j(v, x => fec(x.fecha))], [j(v, x => comp(x.compId).nombre.trim())], [j(v, x => x.guia)], [j(v, x => x.lotePlanta)]]; }),
     [['Total', 7], ...Array(6).fill(['', 7]), [suma(C, c => num(c.bandejas)), 9, `SUM(H5:H${fin})`], [r2(suma(C, c => num(c.bruto))), 6, `SUM(I5:I${fin})`], ['', 7], [r2(suma(C, kgNeto)), 6, `SUM(K5:K${fin})`], ...Array(4).fill(['', 7])]];
-  const ids = new Set(C.map(c => c.id)), W = S.ventas.filter(v => (v.fecha >= a && v.fecha <= b) || Object.keys(v.lotes || {}).some(k => ids.has(k))).sort((x, y) => x.fecha.localeCompare(y.fecha));
+  const ids = new Set(C.map(c => c.id)), W = S.ventas.filter(v => (!pid && v.fecha >= a && v.fecha <= b) || Object.keys(v.lotes || {}).some(k => ids.has(k))).sort((x, y) => x.fecha.localeCompare(y.fecha));
   const des = [[['Despachos a planta', 1]], [[sub, 10]], [], ['Fecha', 'Planta', 'Guía despacho', 'N° pesaje', 'Lote planta', 'Cajas', 'Kg enviados', 'Kg recibidos', 'Lotes que lleva'].map(t => [t, 2]), ...W.map(v => [[ser106(v.fecha), 3], [comp(v.compId).nombre.trim()], [String(v.guia || '')], [String(v.guiaPesaje || '')], [String(v.lotePlanta || '')], [num(v.cajas), 5], [r2(num(v.kgEnv)), 4], num(v.kgRec) ? [r2(num(v.kgRec)), 4] : ['', 4], [Object.entries(v.lotes || {}).map(([id, k]) => { const c = S.compras.find(x => x.id === id); return c ? `${lote106(c)} ${prod(c.prodId).nombre.trim()} (${r2k106(k)} kg)` : ''; }).filter(Boolean).join('; ')]])];
   const H = [['Kilos por día', hoja106(dia, [26, ...dias.map(() => 10), 12], [1, 4])], ['Detalle', hoja106(det, [12, 13, 11, 10, 24, 14, 13, 8, 11, 10, 11, 14, 20, 14, 14], [0, 4])], ['Despachos', hoja106(des, [12, 20, 14, 14, 14, 8, 12, 12, 80], [0, 4])]];
   const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', M = 'application/vnd.openxmlformats-officedocument.spreadsheetml.';
@@ -73,10 +73,10 @@ function excel106(p) {
     ['xl/workbook.xml', `${X}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><sheets>${H.map(([n], i) => `<sheet name="${n}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`],
     ['xl/_rels/workbook.xml.rels', `${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${H.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId9" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
     ['xl/styles.xml', EST106], ...H.map(([, x], i) => [`xl/worksheets/sheet${i + 1}.xml`, x])]);
-  return { blob, nombre: `Kilos por persona ${nom} ${fec(dias[0])} al ${fec(dias[dias.length - 1])}.xlsx` };
+  return { blob, nombre: `Kilos por persona ${nom ? nom + ' ' : ''}${fec(dias[0])} al ${fec(dias[dias.length - 1])}.xlsx` };
 }
-async function bajarExcel106(p) {
-  const x = excel106(p); if (!x) return toast('No hay compras en esas fechas'); cerrar();
+async function bajarExcel106(p, pid) {
+  const x = excel106(p, pid); if (!x) return toast('No hay compras en esas fechas'); cerrar();
   const f = new File([x.blob], x.nombre, { type: x.blob.type });
   if (/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return toast('Excel listo'); } catch (e) { if (e && e.name === 'AbortError') return; } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(x.blob); a.download = x.nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast('Excel descargado');
