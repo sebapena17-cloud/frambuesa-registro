@@ -145,10 +145,10 @@ function tarjetaNube() {
     <button class="btn p ro-ok" onclick="hojaEntrar()">Activar respaldo (entrar con mi correo)</button></div>`;
 }
 function hojaEntrar() {
-  hoja(`<h3>Entrar con tu correo</h3><p class="sub">Te llega un código de 6 números al correo. Se hace una sola vez en cada teléfono.</p>
+  hoja(`<h3>Entrar con tu correo</h3><p class="sub">Te llega un código de 8 números al correo. Se hace una sola vez en cada teléfono.</p>
   <label>Correo</label><input id="nbMail" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.cl">
   <button class="btn p ro-ok" onclick="mandarCodigo()">Mandar código</button>
-  <div id="nbCod" style="display:none"><label>Código</label><input id="nbC" inputmode="numeric" autocomplete="one-time-code" placeholder="123456"><button class="btn p ro-ok" onclick="verificarCodigo()">Entrar</button></div>
+  <div id="nbCod" style="display:none"><label>Código</label><input id="nbC" inputmode="numeric" autocomplete="one-time-code" placeholder="12345678"><button class="btn p ro-ok" onclick="verificarCodigo()">Entrar</button></div>
   <p id="nbAviso" role="status"></p><button class="btn ro-ok" onclick="cerrar()">Cancelar</button>`);
 }
 // El motivo queda escrito en la hoja, para que se pueda leer con calma o mandar una captura
