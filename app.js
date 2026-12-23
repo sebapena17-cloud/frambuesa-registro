@@ -36,7 +36,7 @@ const costoKm = () => S.cfg.combustible / S.cfg.rend + S.cfg.desgaste;
 const flete = km => Math.round(num(km) * costoKm());
 const kgNeto = c => Math.max(0, num(c.bruto) - num(c.bandejas) * num(c.tara ?? S.cfg.taraBandeja));
 const kgPagar = c => kgNeto(c) * (1 - num(c.desc) / 100);
-const totalCompra = c => Math.round(kgPagar(c) * num(c.precio));
+const totalCompra = c => { const t = Math.round(kgPagar(c) * num(c.precio)); return c.r10 ? Math.floor(t / 10) * 10 : t; }; // r10: compras desde el 23-12, el vale sale en decenas
 const pagadoCompra = c => suma(c.pagos || [], p => num(p.monto));
 // Lo que debes a productores, ya restado el descuento de la planta que tienen pendiente
 function porPagarNeto() { const m = {}; S.compras.forEach(c => { m[c.prodId] = (m[c.prodId] || 0) + debeCompra(c); }); return suma(Object.values(m), x => Math.max(0, x)); }

@@ -3,43 +3,55 @@
 // Cuando ya se las dejaste no lo repite hasta el lunes. (2) Billetes, sobres y cajas dibujados. (3) Se puede volver al diseño anterior.
 const DIB_ANT = 'fr-dib-antiguo', dib109 = () => !localStorage.getItem(DIB_ANT);
 
-// ---------- Cajas para lo que queda de la semana ----------
-// Antes pedía la semana entera después de cada compra. Ahora descuenta lo que ya usó desde el lunes. El domingo se mira la semana que viene.
+// ---------- Cajas: razona con cada entrega ----------
+// Compara la última entrega (también la que se está anotando) con lo que esa persona traía antes. Si viene entregando más, pide más
+// cajas aunque ya le haya dejado esta semana. Si viene bajando, pide menos. Siempre deja al menos para la próxima entrega.
+function ritmo110(pid, nueva) {   // nueva: { id, fecha, bandejas } de la compra a medio anotar
+  const h = HOY(), dom = new Date(h + 'T12:00').getDay() === 0, act = dom ? masDias(h, 1) : lunes(h), G = {};
+  S.compras.filter(c => c.prodId === pid && c.fecha <= h && enTemporada(c) && c.id !== nueva?.id && num(c.bandejas)).concat(nueva && num(nueva.bandejas) ? [nueva] : []).forEach(c => { G[c.fecha] = (G[c.fecha] || 0) + num(c.bandejas); });
+  const D = Object.entries(G).map(([f, n]) => ({ f, n })).sort((a, b) => a.f.localeCompare(b.f)); if (!D.length) return null;
+  const pro = L => L.length ? L.reduce((a, x, k) => a + x.n * (k + 1), 0) / (L.length * (L.length + 1) / 2) : 0;   // las más nuevas pesan más; un solo día bueno sube a medias, dos seguidos suben completo
+  const ult = D[D.length - 1], ant = D.slice(0, -1).slice(-4), usual = pro(ant) || ult.n, pen = ant[ant.length - 1], dif = ult.n - usual;
+  const tend = dif >= 2 && ult.n >= usual * 1.2 ? 1 : dif <= -2 && ult.n <= usual * .8 ? -1 : 0, sigue = tend > 0 && ant.length > 2 && pen.n > pro(ant.slice(0, -1)) * 1.1;
+  const vez = tend > 0 ? (sigue ? ult.n * 1.15 : (2 * ult.n + usual) / 3) : tend < 0 ? (ult.n + usual) / 2 : (usual + ult.n) / 2;
+  const hechas = D.filter(x => x.f >= act).length, W = {}; D.filter(x => x.f < act).forEach(x => { const k = lunes(x.f); W[k] = (W[k] || 0) + 1; });
+  const F0 = [...S.compras, ...S.ventas].filter(enTemporada).map(x => x.fecha).sort()[0], ks = Object.keys(W).sort(), ll = ks.filter(k => !(k === lunes(F0) && diasEntre(k, F0) > 1)), us = (ll.length ? ll : ks).slice(-3);
+  const veces = Math.max(hechas, us.length ? Math.round(pro(us.map(k => ({ n: W[k] })))) : 2), dias = dom ? 7 : 6 - diasEntre(act, h), quedan = Math.max(1, Math.min(dias, veces - hechas));
+  return { ult: ult.n, usual, tend, vez, quedan, meta: Math.max(Math.ceil(vez * quedan * (1 + etapa98().r) - .001), tend > 0 ? Math.ceil(ult.n * 1.1) : 0), usado: suma(D.filter(x => x.f >= act), x => x.n) };
+}
+const dejo110 = (pid, sin) => { const a = lunes(HOY()); return suma(S.compras.filter(c => c.prodId === pid && c.id !== sin && c.fecha >= a && c.fecha <= HOY()), c => num(c.bDejadas)) + suma(S.cajas.filter(m => m.quien === 'p:' + pid && m.mov === 'entregue' && !m.cierre && m.tipo !== 'Pallet' && m.fecha >= a && m.fecha <= HOY()), m => num(m.n)); };
+// Lo que falta dejarle. Si ya le dejó esta semana y le alcanza para la próxima, no se insiste, salvo que venga entregando más.
+const pide110 = (R, hay, dejo) => dejo && hay >= Math.round(R.vez) && R.tend <= 0 ? 0 : Math.max(0, R.meta - hay);
 const _pl109 = plan98;
 plan98 = function () {
-  const D = _pl109.apply(this, arguments), dom = new Date(HOY() + 'T12:00').getDay() === 0, act = lunes(HOY());
+  const D = _pl109.apply(this, arguments);
   D.P.forEach(x => {
-    const C = dom ? [] : S.compras.filter(c => c.prodId === x.p.id && c.fecha >= act && c.fecha <= HOY());
-    x.sem = x.meta; x.usado = suma(C, c => num(c.bandejas));
-    x.dejo = dom ? 0 : suma(C, c => num(c.bDejadas)) + suma(S.cajas.filter(m => m.quien === 'p:' + x.p.id && m.mov === 'entregue' && !m.cierre && m.tipo !== 'Pallet' && m.fecha >= act && m.fecha <= HOY()), m => num(m.n));
-    x.meta = Math.max(0, x.sem - x.usado);
-    // Ya le dejó esta semana y le alcanza para una entrega normal: no se insiste
-    x.dejar = x.dejo && x.hay >= Math.max(1, Math.round(num(x.R.vez))) ? 0 : Math.max(0, x.meta - x.hay);
+    const R = ritmo110(x.p.id); if (!R) return;
+    Object.assign(x, { usado: R.usado, sem: R.usado + R.meta, dejo: dejo110(x.p.id), meta: R.meta, tend: R.tend, r110: R }); x.dejar = pide110(R, x.hay, x.dejo);
   });
   D.meta = suma(D.P, x => x.meta); D.dejar = suma(D.P, x => x.dejar); D.con = suma(D.P, x => Math.min(x.hay, x.meta));
   D.falta = D.casa === null ? null : Math.max(0, D.dejar - D.casa); D.sobra = D.casa === null ? 0 : Math.max(0, D.casa - D.dejar);
   return D;
 };
 const _av109 = aviso98;
-aviso98 = function () { return _av109.apply(this, arguments).replace('Para la semana le sirven', 'Para lo que queda de la semana le sirven'); };
+aviso98 = function () { return _av109.apply(this, arguments).replace('Para la semana le sirven', 'Para lo que viene le sirven'); };
 
-let REC109 = null;   // { id, x }: el cálculo del productor elegido, para no repetirlo en cada tecla
 function rec109() {
   if (!F || !$('#f_bDejadas') || !$('#cxtBox')) return;
   let c = $('#rec109');
   const ver = F._nuevo && F._prodOk && F.fecha >= lunes(HOY()) && F.fecha <= HOY();
-  if (ver && REC109?.k !== F.id + F.prodId) REC109 = { k: F.id + F.prodId, x: plan98().P.find(y => y.p.id === F.prodId) || null };
-  const x = ver ? REC109.x : null, db = $('#deboBox');
+  const R = ver ? ritmo110(F.prodId, F) : null, db = $('#deboBox');
   let h = '', tapa = false;
-  if (x) {
-    const lleva = de95(F) === 'el' ? 0 : num(F.bandejas), queda = Math.max(0, x.hay - lleva), dada = num(F.bDejadas), nom = esc(x.p.nombre.trim().split(' ')[0]);
-    const calla = x.dejo && queda >= Math.max(1, Math.round(num(x.R.vez))), pide = calla ? 0 : Math.max(0, x.meta - num(F.bandejas) - queda), falta = Math.max(0, pide - dada), debo = Math.max(0, -saldoCajas('p:' + x.p.id)), casa = stockCajas().n;
+  if (R) {
+    const lleva = de95(F) === 'el' ? 0 : num(F.bandejas), queda = Math.max(0, tiene98(F.prodId) - lleva), dada = num(F.bDejadas), nom = esc(prod(F.prodId).nombre.trim().split(' ')[0]), dejo = dejo110(F.prodId, F.id);
+    const pide = pide110(R, queda, dejo), falta = Math.max(0, pide - dada), debo = Math.max(0, -saldoCajas('p:' + F.prodId)), casa = stockCajas().n;
+    const us = Math.round(R.usual), por = R.tend > 0 ? `Viene entregando más: ${num(F.bandejas) ? 'hoy trae' : 'la última vez trajo'} ${R.ult} y antes traía ${us}. ` : R.tend < 0 ? `Viene bajando: ${num(F.bandejas) ? 'hoy trae' : 'la última vez trajo'} ${R.ult} y antes traía ${us}. ` : '';
     if (dada && !falta) { h = `<div class="ok"><b>Le dejas ${cj98(dada)}</b><button type="button" onclick="poner109('',0)">Quitar</button></div>`; tapa = debo <= dada; }
     else if (falta) {
       tapa = debo <= falta;
-      h = `<div class="pi"><p><b>Déjale ${cj98(falta)}${dada ? ' más' : ''}</b><span>${queda ? `Le quedan ${queda}. ` : 'No le quedan. '}Así le alcanza la semana.${debo && tapa ? ` Ahí van las ${debo} que le debes.` : ''}${casa !== null && casa < falta ? ` En tu casa hay ${Math.max(0, casa)}.` : ''}</span></p>
+      h = `<div class="pi"><p><b>Déjale ${cj98(falta)}${dada ? ' más' : ''}</b><span>${por}${queda ? `Le quedan ${queda}. ` : 'No le quedan. '}Así le alcanza ${R.quedan > 1 ? 'la semana' : 'para la próxima'}.${debo && tapa ? ` Ahí van las ${debo} que le debes.` : ''}${casa !== null && casa < falta ? ` En tu casa hay ${Math.max(0, casa)}.` : ''}</span></p>
       <div>${S.cfg.tiposCaja.map(t => `<button type="button" onclick="poner109('${esc(t)}',${dada + falta})" aria-label="Le dejo ${falta} ${esc(falta === 1 ? t.toLowerCase() : pl(t))}">${caja108(...COL108(t))}<b>${falta} ${esc(falta === 1 ? t.toLowerCase() : pl(t))}</b></button>`).join('')}</div></div>`;
-    } else if (!x.dejo) h = `<div class="ok ya"><b>A ${nom} le alcanzan las cajas</b></div>`;
+    } else if (!dejo) h = `<div class="ok ya"><b>A ${nom} le alcanzan las cajas</b></div>`;
   }
   if (db) db.style.display = tapa ? 'none' : '';
   if (!h) { c?.remove(); return; }
@@ -52,7 +64,7 @@ function poner109(t, n) {
   calcC(); if (n) { try { sonar('ok'); } catch {} toast(`Anotado: le dejas ${n} ${n === 1 ? t.toLowerCase() : pl(t)}`); } if (typeof borrador108 === 'function') borrador108();
 }
 const _cc109 = calcC; calcC = function () { const r = _cc109.apply(this, arguments); try { rec109(); } catch (e) { console.error('v109', e); } return r; };
-const _ec109 = editCompra; editCompra = function () { REC109 = null; const r = _ec109.apply(this, arguments); try { rec109(); } catch (e) { console.error('v109', e); } return r; };
+const _ec109 = editCompra; editCompra = function () { const r = _ec109.apply(this, arguments); try { rec109(); } catch (e) { console.error('v109', e); } return r; };
 
 const _el109 = elegirProd; elegirProd = function () { const r = _el109.apply(this, arguments); try { rec109(); if ($('#rec108')) pinta108(); } catch (e) { console.error('v109', e); } return r; };
 
