@@ -90,22 +90,28 @@ function ponerLeo106() { const b = $('#sofia'); if (esSec() || !b || b.querySele
 const leoCard106 = () => `<section class="ch105"><button type="button" class="fig" onclick="hojaPregunta()" aria-label="Hablar con Leonidas">${leo105('grande')}</button><div><h2>Leonidas</h2><div class="pr">${['¿Cuánto me quedó?', '¿Qué me conviene mejorar?'].map(q => `<button type="button" onclick="hojaPregunta();preguntar101('${q}')">${q}</button>`).join('')}</div></div></section>`;
 function pintaDueno106() {   // solo cambia las piezas, sin rearmar toda la pantalla
   if (vista !== 'inicio' || !$('.p106')) return; const F = finanzas(), e = P105.entra;
-  $('.p106').classList.toggle('entra', e); [['.fl105', () => flujo105(F)], ['.se105', semana105], ['#pg105', pagos105]].forEach(([s, f]) => { const x = $('.p106 ' + s); if (x) x.outerHTML = f(); }); animar105(); P105.entra = false;
+  $('.p106').classList.toggle('entra', e); [['.se105', semana105], ['#pg105', pagos105]].forEach(([s, f]) => { const x = $('.p106 ' + s); if (x) x.outerHTML = f(); }); animar105(); P105.entra = false;
 }
 let vis106 = '';
-function armarDueno106(nueva) {
+function armarDueno106(nueva) {   // arriba queda "Tu plata" como siempre, con la cifra que va sumando; el diseño nuevo va debajo
   const app = $('#app'), hero = app.querySelector(':scope > .hero'), main = app.querySelector('main'); if (!hero || !main) return;
-  const acc = hero.querySelector('.acciones'), mas = hero.querySelector('.masBtn'), F = finanzas();
-  if (nueva) { P105.entra = true; P105.visto = {}; }
+  const F = finanzas(); if (nueva) { P105.entra = true; P105.visto = {}; }
   const p = document.createElement('div'); p.className = 'p105 p106' + (P105.entra ? ' entra' : '');
-  p.innerHTML = `<div class="top105"><div><p class="fecha">${esc(hero.querySelector('.fecha')?.textContent || '')}</p><h1>${saluda105()}, ${esc(S.cfg.nombre)}</h1></div></div>${flujo105(F)}<div class="ac106"></div><div class="gr105"><div class="nu106">${semana105()}${pagos105()}</div><div class="ya106">${leoCard106()}${cobros105(F)}${papeles105()}</div></div>`;
-  if (mas) p.querySelector('.top105').append(mas); if (acc) p.querySelector('.ac106').append(acc);
-  main.classList.add('ma106'); p.querySelector('.ya106').prepend(main); hero.remove(); app.prepend(p); animar105(); P105.entra = false;
+  p.innerHTML = `<div class="gr105"><div class="nu106">${semana105()}${pagos105()}</div><div class="ya106">${leoCard106()}${cobros105(F)}${papeles105()}</div></div>`;
+  main.classList.add('ma106'); p.querySelector('.ya106').prepend(main); hero.after(p); animar105(); P105.entra = false;
 }
+// La cifra sigue sumando aunque la pantalla se vuelva a armar a la mitad
+contar = function (el, hasta) {
+  const desde = SALDO_VISTO ?? 0; if (desde === hasta || quieto105()) { SALDO_VISTO = hasta; el.textContent = clp(hasta); return; }
+  const t0 = performance.now(), d = 1100;
+  const paso = t => { if (!el.isConnected) return; const p = Math.min(1, Math.max(0, (t - t0) / d)), n = Math.round(desde + (hasta - desde) * (1 - Math.pow(1 - p, 3))); SALDO_VISTO = p < 1 ? n : hasta; el.textContent = clp(SALDO_VISTO); if (p < 1) requestAnimationFrame(paso); };
+  requestAnimationFrame(paso);
+};
 const _ren106 = render;
 render = function () {
   if (esSec()) reservado106();
   document.body.classList.toggle('d105', esSec() || disenoNuevo());
+  if (vista === 'inicio' && vis106 !== vista) SALDO_VISTO = null;   // cada vez que entras a Inicio, la plata suma de nuevo
   _ren106.apply(this, arguments); if (esSec()) return;
   if (!disenoNuevo()) { vis106 = ''; return; }
   ponerLeo106(); const nueva = vis106 !== vista; vis106 = vista;
@@ -116,12 +122,10 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 body.ro88 #peso100,body.ro88 [onclick*="hojaPeso100"],body.ro88 [onclick*="pesocajas"]{display:none!important}
 .p105 .xl106{display:grid;grid-template-columns:54px 1fr;column-gap:14px;align-items:center;width:100%;padding:12px;margin:6px 0 12px;border-radius:20px;background:color-mix(in srgb,var(--ok) 13%,var(--card));transition:transform .15s}.xl106:active{transform:scale(.98)}.xl106 span{grid-row:span 2;width:54px;height:54px;border-radius:17px;background:var(--ok);color:#fff;display:grid;place-items:center}:root.oscuro .xl106 span{color:#06210F}.xl106 svg{width:27px;height:27px}.xl106 b{font-size:18px;align-self:end}.xl106 small{font-size:14px;color:var(--tx2);align-self:start}
 .do105.dos106{grid-template-columns:1fr 1fr}
-.p106 .top105 .masBtn{background:var(--card);color:var(--tx);width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.p106 .masBtn svg{width:22px;height:22px}
-.p106 .top105 .fecha{margin:0 0 2px;font-size:14px;color:var(--tx2)}.p106 .top105 h1{font-size:25px}@media(min-width:900px){.p106 .top105 h1{font-size:34px}}
-.ac106{margin:14px 0 0;background:var(--card);border-radius:24px;padding:16px 8px 14px}.p106 .acciones{margin:0}.p106 .accion{color:var(--tx);align-items:center;font-size:14px}.p106 .accion .c{background:color-mix(in srgb,var(--ac) 12%,var(--card));color:var(--ac)}.p106 .accion.prin .c{background:var(--ac);color:#fff}
+.p105.p106{padding-top:8px}
 :root.nuevo .p106 .ma106{padding:0;max-width:none;margin:0;min-width:0}.p106 .ma106>:first-child{margin-top:0}.p106 .ma106 .cj93,.p106 .ma106 .av93,.p106 .ma106 .libro{border-radius:24px}
 @media(max-width:899px){.p106 .nu106{order:2}}
-@media(min-width:900px){.ac106{padding:18px 20px 16px}.p106 .accion .c{width:60px;height:60px;transition:transform .2s}.p106 .accion:hover .c{transform:translateY(-3px)}.d105 #app>header{padding-top:24px}
+@media(min-width:900px){body.d105:not(.ro88) #app>.hero{max-width:1124px;margin:24px auto 8px;width:calc(100% - 56px);border-radius:32px;padding:20px 30px 28px}.d105 #app>.hero .saldo{font-size:64px}.d105 #app>.hero .acciones{max-width:640px}.d105 #app>header{padding-top:24px}
  :root.nuevo body.d105 nav button.recibir{order:-1;top:0;background:var(--ac);color:#fff;margin-bottom:12px}:root.nuevo body.d105 nav .lg105{order:-2}:root.nuevo body.d105 nav button.recibir .o{width:23px;height:23px;background:none;box-shadow:none}body.d105 nav button.recibir .o svg{width:23px;height:23px}:root.nuevo body.d105 nav button.recibir span{color:#fff;font-weight:600}:root.nuevo body.d105:not(.ro88) nav button.on{background:color-mix(in srgb,var(--ac) 14%,var(--card));color:var(--ac)}}
 </style>`);
 render();
