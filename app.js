@@ -54,7 +54,7 @@ const debeVenta = v => brutoVenta(v) - cobradoVenta(v);
 const fleteDe = x => x.fleteMonto != null ? num(x.fleteMonto) : flete(x.km);
 // kg de cada lote ya enviados
 function kgEnviadoLote(cid) { return suma(S.ventas, v => num((v.lotes || {})[cid])); }
-const kgQueda = c => Math.max(0, kgNeto(c) - kgEnviadoLote(c.id));
+const kgQueda = c => { const v = kgEnviadoLote(c.id), q = kgNeto(c) - v; return q <= 0 || (v > 0 && q < 0.3) ? 0 : q; }; // menos de 300 g de un lote ya vendido es decimal o balanza, no fruta
 const loteCod = c => 'L' + c.fecha.slice(2).replace(/-/g, '') + '-' + (c.n || 1);
 const enTemporada = x => x.fecha >= S.cfg.temporadaDesde;
 const delMes = (x, m) => x.fecha.slice(0, 7) === m;
