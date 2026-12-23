@@ -10,7 +10,7 @@ function donde102() {
   const lim = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 60);
   const k = vista.split('/')[0]; let n = { inicio: 'Inicio', comprar: 'Compras', vender: 'Ventas', caja: 'Caja', mas: 'Más' }[k] || lim(k);
   if (vista.includes('/')) n = lim(document.querySelector('main h1, h1')?.textContent) || n;
-  if ($('#chat101')) return 'Sofía'; if ($('#cua77')) return 'Cuaderno de vales';
+  if ($('#chat101')) return 'Chat con Leonidas'; if ($('#cua77')) return 'Cuaderno de vales';
   if ($('#sheet').classList.contains('on')) { const h = $('#sheetIn'), t = lim(h.querySelector('h1,h2,h3')?.textContent), q = lim(h.querySelector('.bol-quien')?.textContent), d = (h.querySelector('.bol-sub')?.textContent.match(/\d{2}-\d{2}-\d{4}/) || [])[0]; if (t && q) return `${t}, ${q}${d ? ', ' + d : ''}`.slice(0, 80); if (t) n = `${n}: ${t}`; }
   return n.slice(0, 80);
 }
