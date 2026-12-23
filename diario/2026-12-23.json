@@ -1,0 +1,38 @@
+{
+ "fecha": "2026-12-23",
+ "titular": "El dólar rebota a $1.017 y la lluvia amenaza la cosecha hasta Navidad",
+ "bajada": "El dólar recuperó la caída del lunes. En Chillán hay pronóstico de lluvia hoy, mañana y el viernes 25; el sábado vuelve el sol.",
+ "importante": [
+  "El dólar cerró ayer en $1.017,20, 1,3% más. El observado de hoy es $1.010,87.",
+  "Meteored da 90% de probabilidad de lluvia en Chillán el 23, 24 y 25 de diciembre.",
+  "Se esperan precios parecidos a los de la temporada pasada, cuando la IQF se pagó entre US$5.500 y US$6.000 la tonelada."
+ ],
+ "recomendacion": {
+  "accion": "Mantener",
+  "texto": "El dólar se recuperó, así que la planta ya no tiene la caída del lunes como excusa para ofrecer menos. Pero un día de alza no alcanza para subirle al productor. Lo urgente es la lluvia: coordina sacar lo maduro antes de que llueva, separa la fruta mojada y pregunta a la planta qué días recibe por Navidad."
+ },
+ "numeros": [
+  {"nombre": "Dólar observado (23-12)", "valor": "$1.010,87", "fuente": "Banco Central vía ValorDolar.cl"},
+  {"nombre": "Dólar cierre (22-12)", "valor": "$1.017,20 (+1,32%)", "fuente": "Infobae / Dow Jones"},
+  {"nombre": "Frambuesa IQF, temporada pasada", "valor": "US$5.500 a 6.000/ton", "fuente": "El Mercurio vía GDA"},
+  {"nombre": "Fresca al público en Maule (14 al 18-12)", "valor": "$6.333/kg", "fuente": "ODEPA"},
+  {"nombre": "Kosovo, pago al productor 2026", "valor": "€3,70/kg", "fuente": "FreshPlaza"},
+  {"nombre": "Kosovo, precio de exportación 2026", "valor": "€5,30/kg", "fuente": "FreshPlaza"}
+ ],
+ "noticias": [
+  {"seccion": "Chile y Ñuble", "titulo": "Alta demanda y menor oferta mundial impulsan a los berries", "resumen": "Se esperan precios parecidos a los de la temporada pasada: US$5.500 a US$6.000 la tonelada IQF.", "fuente": "El Mercurio vía GDA", "fecha": "26-10-2026", "url": "https://gda.com/detalle-de-la-noticia/?article=6214484"},
+  {"seccion": "Chile y Ñuble", "titulo": "SAG Ñuble: el calor podría juntar la fruta en menos días", "resumen": "Las plantas tendrían más trabajo de golpe y después menos fruta. Habla de la fruta en general.", "fuente": "La Fontana", "fecha": "09-11-2026", "url": "https://lafontana.cl/2026/11/09/temporada-fruticola-nuble-2026-2027-temperaturas/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Envíos de frutas procesadas al alza, destacan frambuesas y cerezas congeladas", "resumen": "De enero a agosto la frambuesa congelada subió 63% en valor y 23% en precio.", "fuente": "Portal Frutícola", "fecha": "06-10-2026", "url": "https://www.portalfruticola.com/noticias/2026/10/06/chile-frutas-procesadas/"},
+  {"seccion": "Mundo", "titulo": "Ucrania venderá más berries en 2026 gracias al precio de la frambuesa", "resumen": "En 2025/26 vendió 63.300 toneladas congeladas a Europa por €250,8 millones, 65% más plata.", "fuente": "FreshPlaza", "fecha": "16-12-2026", "url": "https://www.freshplaza.com/europe/article/9902894/"},
+  {"seccion": "Mundo", "titulo": "Kosovo cierra una temporada récord con buenos precios", "resumen": "Al productor le pagaron €3,70/kg en promedio y se exportó a €5,30/kg.", "fuente": "FreshPlaza", "fecha": "08-12-2026", "url": "https://www.freshplaza.com/north-america/article/9900430/kosovo-raspberry-sector-closes-record-season-with-strong-export-prices/"},
+  {"seccion": "Mundo", "titulo": "Ucrania exporta 26% más frambuesa congelada a Europa y 18% más cara", "resumen": "De junio a septiembre vendió a €4,38/kg; solo en septiembre, a €4,60/kg.", "fuente": "EastFruit", "fecha": "04-12-2026", "url": "https://east-fruit.com/en/news/ukrainian-frozen-raspberry-exports-to-the-eu-rise-26-prices-increase-18/"},
+  {"seccion": "Mundo", "titulo": "La producción mundial de frambuesa se estima en 685 mil toneladas", "resumen": "México lidera con 180 mil toneladas; Chile proyecta 30 mil.", "fuente": "Chilealimentos", "fecha": "16-11-2026", "url": "https://chilealimentos.com/frambuesas-produccion-mundial-se-estima-en-685-mil-toneladas-se-recupera-la-produccion-de-serbia-y-mexico-sigue-liderando/"},
+  {"seccion": "Dólar", "titulo": "Precio del dólar hoy en Chile: cierre del 22 de diciembre", "resumen": "Cerró en $1.017,20, un alza de 1,32% en el día.", "fuente": "Infobae", "fecha": "22-12-2026", "url": "https://www.infobae.com/noticias/2026/12/22/precio-del-dolar-hoy-en-chile-cotizacion-de-cierre-del-22-de-diciembre/"},
+  {"seccion": "Dólar", "titulo": "Dólar repunta con fuerza y roza los $1.020", "resumen": "Hubo más compras de dólares y se espera que Estados Unidos suba la tasa en enero.", "fuente": "BioBioChile", "fecha": "22-12-2026", "url": "https://www.biobiochile.cl/noticias/economia/actualidad-economica/2026/12/22/dolar-repunta-con-fuerza-y-roza-los-1-020-mientras-los-inversores-se-apuran-a-comprar-divisas.shtml"},
+  {"seccion": "Campo", "titulo": "Vuelven las precipitaciones a Maule y Ñuble este miércoles", "resumen": "Lluvia débil en Chillán, con viento de 25 a 40 km/h en la tarde.", "fuente": "Megatiempo", "fecha": "21-12-2026", "url": "https://www.megatiempo.cl/pronostico/15793-pronostico-lluvias-en-maule-nuble-miercoles-23-1ab.html"},
+  {"seccion": "Campo", "titulo": "Pronóstico de Chillán a 14 días", "resumen": "Lluvia el 23 (8,2 mm), el 24 (4,9 mm) y el 25 (9,7 mm); sol el 26.", "fuente": "Meteored", "fecha": "23-12-2026", "url": "https://www.meteored.cl/tiempo-en_Chillan-America+Sur-Chile-Biobio--1-18264.html"},
+  {"seccion": "Mercado fresco", "titulo": "Precios de frambuesa fresca, semana del 14 al 18 de diciembre", "resumen": "Al público: $6.333/kg en Maule, $6.320 en Santiago y $7.500 en Valparaíso.", "fuente": "ODEPA", "fecha": "18-12-2026", "url": "https://www.odepa.gob.cl/precios/mejores-alimentos-de-temporada"},
+  {"seccion": "Mercado fresco", "titulo": "La fibra, una oportunidad para vender más frambuesa y mora", "resumen": "El 30% de los hogares de Estados Unidos compró frambuesa en 2025; en el Reino Unido, el 49%.", "fuente": "FreshPlaza", "fecha": "22-12-2026", "url": "https://www.freshplaza.com/north-america/article/9905272/growing-awareness-of-fiber-offers-opportunities-to-increase-raspberry-and-blackberry-consumption/"}
+ ],
+ "nota": "No encontré precio de planta ni de productor en Ñuble, ni noticias nuevas de SAG, INDAP Ñuble, aranceles o licitaciones. Los pronósticos no coinciden en cuánta lluvia cae: Megatiempo dice débil y Meteored, moderada."
+}
