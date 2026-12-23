@@ -149,18 +149,27 @@ function hojaEntrar() {
   <label>Correo</label><input id="nbMail" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.cl">
   <button class="btn p ro-ok" onclick="mandarCodigo()">Mandar código</button>
   <div id="nbCod" style="display:none"><label>Código</label><input id="nbC" inputmode="numeric" autocomplete="one-time-code" placeholder="123456"><button class="btn p ro-ok" onclick="verificarCodigo()">Entrar</button></div>
-  <button class="btn ro-ok" onclick="cerrar()">Cancelar</button>`);
+  <p id="nbAviso" role="status"></p><button class="btn ro-ok" onclick="cerrar()">Cancelar</button>`);
+}
+// El motivo queda escrito en la hoja, para que se pueda leer con calma o mandar una captura
+function avisoEntrar(t, ok) { const a = $('#nbAviso'); if (!a) return toast(t); a.textContent = t; a.style.color = ok ? 'var(--ok)' : 'var(--bad)'; }
+function errEntrar(e) {
+  const m = String(e.message || '');
+  return /saving new user|no_autorizado|signups not allowed/i.test(m) ? 'Este correo no tiene acceso. Pídele a Sebastián que revise que esté bien escrito en Acceso de la secretaria.'
+    : /not authorized|sending|smtp/i.test(m) ? 'No se pudo mandar el correo con el código. Avísale a Sebastián. Detalle: ' + m
+    : /rate limit|too many|seconds/i.test(m) || e.status === 429 ? 'Ya pediste un código hace poco. Espera unos minutos y prueba de nuevo.'
+    : /fetch|network/i.test(m) ? 'No hay internet. Revisa la señal y prueba de nuevo.' : 'No se pudo mandar el código. Detalle: ' + m;
 }
 async function mandarCodigo() {
   const e = ($('#nbMail').value || '').trim().toLowerCase(); if (!/@/.test(e)) return toast('Escribe tu correo');
   const sb = await nbCliente(); const { error } = await sb.auth.signInWithOtp({ email: e, options: { shouldCreateUser: true } });
-  if (error) return toast('No se pudo mandar: ' + error.message);
-  NB.email = e; $('#nbCod').style.display = ''; toast('Revisa tu correo');
+  if (error) return avisoEntrar(errEntrar(error));
+  NB.email = e; $('#nbCod').style.display = ''; avisoEntrar('Te mandamos un código a ' + e + '. Si no lo ves, revisa el correo no deseado.', true);
 }
 async function verificarCodigo() {
   const c = ($('#nbC').value || '').trim(); if (c.length < 6) return toast('Escribe el código');
   const { error } = await NB.sb.auth.verifyOtp({ email: NB.email, token: c, type: 'email' });
-  if (error) return toast('Código incorrecto o vencido');
+  if (error) return avisoEntrar(/fetch|network/i.test(error.message || '') ? errEntrar(error) : 'El código no sirve o ya venció. Revisa que sea el último que llegó, o pide otro.');
   cerrar(); NB.error = ''; await nbIniciar(); render();
 }
 async function salirNube() { if (!confirm('¿Salir? Tendrás que entrar de nuevo con tu correo.')) return; await NB.sb.auth.signOut(); location.reload(); }
