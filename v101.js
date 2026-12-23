@@ -1,5 +1,5 @@
 'use strict';
-// v101: Sofía, la asistente de la app. Las preguntas de números las responde la app sola, al tiro y con las mismas cuentas de sus pantallas.
+// v101: Leonidas, el asistente de la app. Las preguntas de números las responde la app sola, al tiro y con las mismas cuentas de sus pantallas.
 // Las demás (por qué, qué me conviene, comparar) van a la IA con un resumen del negocio: nombres y montos, nunca RUT, teléfonos ni cuentas.
 const P101 = { L: [], ocup: false };
 const llano101 = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[¿?¡!.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -108,8 +108,8 @@ function porque101(q) {
 // ---------- El chat: globos, uno debajo del otro, y la caja para escribir abajo ----------
 const SUG101 = ['¿Cuánto me quedó?', '¿Cuánto gano por los gramos?', '¿Cuánto debo?', '¿Cuánto me deben?', '¿Quién me entrega más?', '¿Qué me conviene mejorar?'];
 // La conversación queda guardada en este teléfono, los últimos 40 mensajes
-// Quién contesta: Sofía para el dueño. v105 lo cambia por Leonidas para la secretaria.
-const A101 = { n: 'Sofía', con: 'Hola Sebastián. ¿Qué quieres saber de tu negocio?', ini: 'Hola, soy Sofía. Pregúntame lo que quieras de tu negocio.', sub: 'Tu asistente', av: 'S', yo: 'Sebastián', sug: SUG101, mas: '¿Qué me conviene mejorar?', rol: 'Eres Sofía, la asesora de Sebastián, que compra frambuesa a productores chicos en Coihueco, Chile, y la vende a plantas.' };
+// Quién contesta: Leonidas, para el dueño. v105 le cambia el trato para la secretaria.
+const A101 = { n: 'Leonidas', con: 'Hola Sebastián. ¿Qué quieres saber de tu negocio?', ini: 'Hola, soy Leonidas. Pregúntame lo que quieras de tu negocio.', sub: 'Tu asistente', av: 'S', yo: 'Sebastián', sug: SUG101, mas: '¿Qué me conviene mejorar?', rol: 'Eres Leonidas, el asesor de Sebastián, que compra frambuesa a productores chicos en Coihueco, Chile, y la vende a plantas.' };
 let MEM101 = 'fr-sofia-chat';
 try { P101.L = (JSON.parse(localStorage.getItem(MEM101)) || []).filter(x => x && x.q && (x.ia || x.err || (x.r && x.r.L))); } catch (e) {}
 function guarda101() { if (!P101.L.some(x => x.esp)) P101.L = P101.L.slice(-40); try { localStorage.setItem(MEM101, JSON.stringify(P101.L.filter(x => !x.esp).map(({ esp, ...x }) => x))); } catch (e) {} }
@@ -174,7 +174,7 @@ async function masIA101(i) {
   clearTimeout(l); x.esp = false; delete x.lento; delete x.plan; if (P101.L !== v) return; guarda101(); pintar101(P101.L.indexOf(x));
 }
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#chat101')) cerrar101(); });
-// ---------- Sofía: el círculo que se mueve con el dedo y se puede esconder en el borde ----------
+// ---------- Leonidas: el círculo que se mueve con el dedo y se puede esconder en el borde ----------
 const POS101 = { k: 'fr-sofia', lee() { try { return JSON.parse(localStorage.getItem(this.k)) || {}; } catch (e) { return {}; } }, pon(o) { try { localStorage.setItem(this.k, JSON.stringify({ ...this.lee(), ...o })); } catch (e) {} } };
 function ubicar101() {
   const b = $('#sofia'); if (!b) return; const o = POS101.lee(), izq = o.lado === 'izq', arr = 70, aba = innerHeight - 170;
