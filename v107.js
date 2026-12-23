@@ -10,11 +10,11 @@ Vender: Vender o Ventas, Registrar venta. Se le saca foto a la guía y la app la
 Cambió el precio de una planta: Ventas, Empresas, tocar la empresa, Cambió el precio.
 Pagar a productores: Caja, Día de pago (dice qué billetes poner en cada sobre). Sobres, Libro de pagos, Pagos hechos (ahí se corrige un pago o su foto) y Diferencias de pago también están en Caja.
 Plata: Caja tiene Entró plata, Salió plata, Traspaso, Boleta o factura (la lee con foto), Contar efectivo, Cuadrar banco, Billetes (Contar, Cambiar, Corregir uno), Te deben, Anotar que me deben, Mi sueldo, Deudas, Cuenta con BRASCO, Capital de inversión.
-Cajas vacías: Inicio, Cajas en la casa para contarlas; botón Cajas para anotar las que se dejan a un productor. Cierre de temporada: Más, Cajas.
+Al recibir fruta, apenas se elige el productor la app dice cuántas cajas vacías dejarle para la semana. Cajas vacías: Inicio, Cajas en la casa para contarlas; botón Cajas para anotar las que se dejan a un productor. Cierre de temporada: Más, Cajas.
 Combustible y quién lo paga: Caja, Combustible y fletes.
 Cuentas: Más, Cuánto gané, Plata e IVA, Cuadratura, Finanzas, Kilos y cajas por semana, Reportes.
 Archivos: Inicio, Papeles tiene Planilla Excel (kilos por persona y día con lote y guía), Cuadratura, Vales, Pagos, IVA.
-Respaldo: Caja, Respaldado hace. Desde ahí se vuelve a la copia de otro día y se da acceso a la secretaria. Modo oscuro: Más, Apariencia.`;
+Respaldo: Caja, Respaldado hace. Desde ahí se vuelve a la copia de otro día y se da acceso a la secretaria. Modo oscuro y volver al diseño anterior: Más, Apariencia.`;
 const GUIASEC107 = `Pantallas: Panel, Compras, Ventas, Cuadratura y Caja. En Panel se tocan plantas, caja y productores para ver el detalle; Fruta muestra los días; Productores, los vales y pagos de cada uno; Papeles tiene Planilla Excel, Cuadratura, Vales, Pagos e IVA. Al tocar una compra o venta sale su comprobante con fotos. Ella solo mira: no puede anotar ni cambiar nada, eso lo hace Sebastián.`;
 
 // ---------- Todo lo que hay anotado ----------

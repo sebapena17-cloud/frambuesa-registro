@@ -98,8 +98,9 @@ function pinta108() {
   document.querySelectorAll('#cj108 .cxt > div').forEach(d => { const i = d.querySelector('input'); if (!i) return; if (!d.querySelector('svg')) d.insertAdjacentHTML('afterbegin', caja108(...COL108(i.dataset.t))); d.classList.toggle('no', !num(i.value)); });
   const db = $('#deboBox'); if (db && db.parentNode !== $('#b-vac')) $('#b-vac h4').after(db);
   const w = (k, t) => { const e = $('#' + k); if (e.textContent !== t) { e.textContent = t; } };
+  const k2 = x => (Math.round(x * 100) / 100).toLocaleString('es-CL', { maximumFractionDigits: 2 }) + ' kg'; // la resta tiene que dar exacta en el papel
   const c = F.cxt || cxtDe(F), cc = Object.entries(c).filter(x => num(x[1]));
-  w('v1', n ? (cc.length > 1 ? cc.map(([t, k]) => `${num(k)} ${pl(t).toLowerCase()}`).join(' y ') : String(n)) : ''); w('v2', br ? kg(br) : ''); w('v3', n ? '−' + kg(pc) : ''); w('v4', br && neto > 0 ? kg(neto) + (des ? ` −${des}%` : '') : '');
+  w('v1', n ? (cc.length > 1 ? cc.map(([t, k]) => `${num(k)} ${pl(t).toLowerCase()}`).join(' y ') : String(n)) : ''); w('v2', br ? k2(br) : ''); w('v3', n ? '−' + k2(pc) : ''); w('v4', br && neto > 0 ? k2(neto) + (des ? ` −${des}%` : '') : '');
   w('v5', br && neto > 0 && num(F.precio) ? clp(totalCompra(F)) : num(F.precio) ? '' : 'Por definir');
   const d = String(F.fecha || '').split('-'); w('v6', `Día ${+d[2] || ''}   Mes ${+d[1] || ''}   Año ${(d[0] || '').slice(2)}`);
   // Avisos que importan, a la vista
