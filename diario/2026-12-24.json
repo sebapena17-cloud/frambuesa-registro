@@ -1,0 +1,38 @@
+{
+ "fecha": "2026-12-24",
+ "titular": "Navidad con lluvia en Chillán: hoy es el día para sacar la fruta madura",
+ "bajada": "Mañana se esperan 8,7 mm y desde el sábado vuelve el sol, con 30 °C el domingo. El dólar observado sube a $1.017.",
+ "importante": [
+  "Mañana es el día de más lluvia en Chillán: 90% de probabilidad y 8,7 mm. Hoy hay 80%, con menos agua.",
+  "Desde el sábado 26 vuelve el sol y el domingo se esperan 30 °C.",
+  "El dólar observado de hoy es $1.017,05, unos $6 más que ayer."
+ ],
+ "recomendacion": {
+  "accion": "Mantener",
+  "texto": "El dólar está firme y afuera la frambuesa sigue cara, así que no hay motivo para aceptar que la planta te baje el precio. Tampoco hay un dato nuevo que justifique pagarle más al productor. Lo urgente es la fruta: saca hoy lo maduro, separa la mojada después de la lluvia y pregunta a la planta qué días recibe, porque con el calor del domingo puede madurar mucha junta."
+ },
+ "numeros": [
+  {"nombre": "Dólar observado (24-12)", "valor": "$1.017,05", "fuente": "Banco Central vía DivisaChile"},
+  {"nombre": "Dólar cierre (23-12)", "valor": "$1.013,29 (-0,37%)", "fuente": "Infobae / Dow Jones"},
+  {"nombre": "Frambuesa IQF mexicana en Texas (19-11)", "valor": "US$5.952/ton", "fuente": "Expana vía UkrAgroConsult"},
+  {"nombre": "Congelada de Ucrania a Europa, 2025/26", "valor": "€3,96/kg", "fuente": "FreshPlaza"},
+  {"nombre": "Fresca al público en Maule (14 al 18-12)", "valor": "$6.333/kg", "fuente": "ODEPA"}
+ ],
+ "noticias": [
+  {"seccion": "Chile y Ñuble", "titulo": "Investigaciones buscan nuevas respuestas a las plagas de la fruta", "resumen": "El INIA Quilamapu vigila con trampas la mosca de alas manchadas en Maule y Ñuble desde 2022.", "fuente": "La Discusión", "fecha": "21-12-2026", "url": "https://ladiscusion.cl/investigaciones-buscan-nuevas-respuestas-al-desafio-de-las-plagas-en-la-fruticultura-chilena/"},
+  {"seccion": "Chile y Ñuble", "titulo": "INDAP Ñuble acerca a los agricultores a compradores de afuera", "resumen": "La gira visitó la planta Socradex para ver cómo vender frambuesa orgánica de usuarios de INDAP.", "fuente": "Portal Agro Chile", "fecha": "06-11-2026", "url": "https://www.portalagrochile.cl/2026/11/06/indap-nuble-abre-las-puertas-del-mundo-a-la-agricultura-familiar-campesina-y-nuevas-oportunidades-de-exportacion-marcan-historica-semana-comercial/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Envíos de frutas procesadas al alza, destacan frambuesas y cerezas congeladas", "resumen": "De enero a agosto la frambuesa congelada subió 63% en valor y 23% en precio.", "fuente": "Portal Frutícola", "fecha": "06-10-2026", "url": "https://www.portalfruticola.com/noticias/2026/10/06/chile-frutas-procesadas/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Cambios en la oferta de frambuesa congelada de exportación", "resumen": "ODEPA ve señales de recuperación; la mayoría de las plantas de congelado están en Maule y Ñuble.", "fuente": "ODEPA", "fecha": "20-07-2026", "url": "https://www.odepa.gob.cl/publicaciones/articulos/cambios-en-la-oferta-de-frambuesa-congelada-de-exportacion"},
+  {"seccion": "Mundo", "titulo": "Ucrania venderá más berries en 2026 gracias al precio de la frambuesa", "resumen": "Vendió 63.300 toneladas congeladas a Europa a €3,96/kg promedio. La cosecha polaca cayó 24,4%.", "fuente": "FreshPlaza", "fecha": "16-12-2026", "url": "https://www.freshplaza.com/europe/article/9902894/"},
+  {"seccion": "Mundo", "titulo": "Los precios de la fruta congelada van por caminos distintos", "resumen": "La frambuesa IQF mexicana estaba a unos US$5.952 la tonelada en Texas; la serbia quedó muy cara para Norteamérica.", "fuente": "UkrAgroConsult", "fecha": "08-12-2026", "url": "https://ukragroconsult.com/en/news/global-frozen-berry-and-fruit-markets-show-divergent-price-trends/"},
+  {"seccion": "Mundo", "titulo": "Canadá retira frambuesas congeladas por posible norovirus", "resumen": "Afecta a un lote de la marca Alasko; la nota no dice de qué país venía la fruta.", "fuente": "FreshPlaza", "fecha": "16-09-2026", "url": "https://www.freshplaza.com/north-america/article/9873428/canada-recalls-frozen-raspberries-over-possible-norovirus-contamination/"},
+  {"seccion": "Mundo", "titulo": "Panorama mundial de la frambuesa", "resumen": "Marruecos exportó 19% más congelada (15.452 toneladas) y 7% menos fresca.", "fuente": "FreshPlaza", "fecha": "21-08-2026", "url": "https://www.freshplaza.com/north-america/article/9864848/global-market-overview-raspberries/"},
+  {"seccion": "Dólar", "titulo": "Dólar hoy en Chile: cierre del 23 de diciembre", "resumen": "Infobae lo da en $1.013,29, 0,37% menos que el día anterior.", "fuente": "Infobae", "fecha": "23-12-2026", "url": "https://www.infobae.com/noticias/2026/12/23/dolar-hoy-en-chile-cotizacion-de-cierre-del-23-de-diciembre/"},
+  {"seccion": "Dólar", "titulo": "Valor del dólar observado, día por día", "resumen": "Hoy $1.017,05; ayer $1.010,87; el martes $1.005,62.", "fuente": "DivisaChile", "fecha": "24-12-2026", "url": "https://divisachile.cl/dolar/2026"},
+  {"seccion": "Campo", "titulo": "Pronóstico de Chillán a 14 días", "resumen": "Lluvia hoy (2,4 mm) y mañana (8,7 mm); sol el 26 y 30 °C el 27.", "fuente": "Meteored", "fecha": "24-12-2026", "url": "https://www.meteored.cl/tiempo-en_Chillan-America+Sur-Chile-Biobio--1-18264.html"},
+  {"seccion": "Campo", "titulo": "El tiempo para Navidad y Año Nuevo", "resumen": "El frente llega el 25 hasta el sur del Maule, con chubascos más débiles entre Linares y Biobío.", "fuente": "24 Horas", "fecha": "21-12-2026", "url": "https://www.24horas.cl/el-tiempo/pronostico-navidad-ano-nuevo-calor-lluvia-santiago"},
+  {"seccion": "Mercado fresco", "titulo": "Precios de frambuesa fresca, semana del 14 al 18 de diciembre", "resumen": "Al público: $6.333/kg en Maule, $6.320 en Santiago y $7.500 en Valparaíso.", "fuente": "ODEPA", "fecha": "18-12-2026", "url": "https://www.odepa.gob.cl/precios/mejores-alimentos-de-temporada"},
+  {"seccion": "Mercado fresco", "titulo": "La fibra, una oportunidad para vender más frambuesa y mora", "resumen": "El 30% de los hogares de Estados Unidos compró frambuesa en 2025; en el Reino Unido, el 49%.", "fuente": "FreshPlaza", "fecha": "22-12-2026", "url": "https://www.freshplaza.com/north-america/article/9905272/growing-awareness-of-fiber-offers-opportunities-to-increase-raspberry-and-blackberry-consumption/"}
+ ],
+ "nota": "Hoy hay pocas noticias nuevas de frambuesa, así que varias son de contexto y llevan su fecha real. No encontré precio de planta ni de productor en Ñuble, ni novedades de aranceles para fruta congelada o licitaciones. Las fuentes no coinciden en el cierre del dólar de ayer: conviene guiarse por el observado."
+}
