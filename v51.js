@@ -42,7 +42,8 @@ function boletaVenta(v) {
     ${m.kgs && pv ? `<div class="bol-sec">Ganancia</div>${filaB('Pagaste a productores', clp(m.pKg) + '/kg')}${filaB('Te pagan', clp(pv) + '/kg')}${filaB(d >= 0 ? 'Ganas por kilo' : 'Pierdes por kilo', clp(Math.abs(d)), d >= 0 ? 'bien' : 'mal')}` : ''}
     ${L ? `<div class="bol-sec">De qué fruta es</div>${L}` : ''}
     <div class="bol-sec">Cobro</div>
-    ${pagosTxt(v.cobros) || '<div class="bf"><span>Sin pagos todavía</span><b></b></div>'}
+    ${pagosTxt((v.cobros || []).filter(x => x.medio !== 'retencion')) || '<div class="bf"><span>Sin pagos todavía</span><b></b></div>'}
+    ${(v.cobros || []).filter(x => x.medio === 'retencion').map(x => filaB('IVA que la planta le paga al SII', clp(num(x.monto)))).join('')}
     ${filaB(deb > 1 ? 'Te deben' : 'Estado', deb > 1 ? clp(deb) : 'Pagado', deb > 1 ? 'mal' : 'bien')}
     ${v.nota ? `<div class="bol-nota">${esc(v.nota)}</div>` : ''}
   </article>`;
