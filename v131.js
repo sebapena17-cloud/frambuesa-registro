@@ -106,7 +106,7 @@ function contra131() {
     return con && con / kg >= .6 ? { f: v.fecha, ia: Math.round(s / con), pl: a.res.iqf } : null;
   }).filter(Boolean).sort((a, b) => a.f < b.f ? 1 : -1);
 }
-const aj131 = () => { const C = contra131(); return C.length >= 3 ? Math.round(C.reduce((s, c) => s + c.pl - c.ia, 0) / C.length) : 0; };
+const aj131 = () => 0;   // la corrección ahora sale solo de la caja mezclada (v132)
 const _rh131 = revHTML; revHTML = function (r) {
   if (!r || r.v !== 131) return _rh131.apply(this, arguments); if (r.es_frambuesa === false) return _rh131.apply(this, arguments);
   const aj = aj131(), b = Math.max(0, Math.min(100, r.buena_pct + aj)), lo = Math.max(0, b - r.an), hi = Math.min(100, b + r.an);
@@ -114,15 +114,14 @@ const _rh131 = revHTML; revHTML = function (r) {
    <div class="rv-mini m131"><div><span>Block</span><b>${pct(r.block_pct)}</b></div><div><span>Descarte</span><b>${pct(r.descarte_pct)}</b></div></div>
    ${r.defectos.slice().sort((a, c) => c.pct - a.pct).map(d => `<div class="an-f"><span>${esc(d.nombre)}</span><b>${pct(d.pct)}</b></div>`).join('')}
    ${r.consejo ? `<div class="rv-con">Para el productor: ${esc(r.consejo)}</div>` : ''}
-   <div class="rv-pie">${r.faltan ? 'Alcanzó a mirar solo la mitad de la foto. ' : ''}${r.floja ? 'La foto no estaba buena. ' : ''}${r.sombra ? 'Le pegaba sol a una parte: hazle sombra a toda la bandeja y sale más exacto. ' : ''}${aj ? 'Corregido con los análisis de la planta. ' : contra131().length ? '' : 'Todavía no se ha comparado con la planta. '}Solo ve la fruta de arriba.</div>`;
+   <div class="rv-pie">${r.faltan ? 'Alcanzó a mirar solo la mitad de la foto. ' : ''}${r.floja ? 'La foto no estaba buena. ' : ''}${r.sombra ? 'Le pegaba sol a una parte: hazle sombra a toda la bandeja y sale más exacto. ' : ''}Solo ve la fruta de arriba.</div>`;
 };
-const _pr131 = pintarRev; pintarRev = function () { const r = _pr131.apply(this, arguments), p = $('#revRes>p.sub'); if (p && F && !F.revIA) p.textContent = 'Da vuelta un poco de fruta, haz sombra a toda la bandeja y acércate hasta que llene la foto.'; return r; };
+const _pr131 = pintarRev; pintarRev = function () { const r = _pr131.apply(this, arguments), p = $('#revRes>p.sub'); if (p && F && !F.revIA) p.textContent = 'Elige una caja sin mirar cuál, da vuelta un poco de fruta y hazle sombra. Acércate hasta que llene la foto.'; return r; };
 // La planta también entrega análisis de otras frutas: no cuentan para la frambuesa
 const _cv131 = comoVaHTML; comoVaHTML = function () { const T = S.analisis; try { S.analisis = T.filter(esFram131); return _cv131.apply(this, arguments); } finally { S.analisis = T; } };
 const _ha131 = hojaAnalisis; hojaAnalisis = function () {
-  const r = _ha131.apply(this, arguments), C = contra131(), hay = S.compras.some(c => c.revIA), otra = S.analisis.filter(a => !esFram131(a)).length; if (!hay && !otra) return r;
-  const h = `<div class="card c57 cp131"><div class="c57-t">¿Le acierta la IA?</div>${C.length ? C.map(c => `<div><small>${fec(c.f)}</small><span>IA <b>${c.ia}%</b></span><span>Planta <b>${pct(c.pl)}</b></span></div>`).join('') + `<p class="sub">${C.length < 3 ? `Con ${3 - C.length} más la app corrige sola la diferencia.` : 'La app ya corrige la diferencia.'}</p>` : '<p class="sub">Todavía no hay una carga con las dos cosas. Sube el análisis de la planta de una carga con foto de la fruta.</p>'}${otra ? `<p class="sub">${otra === 1 ? 'Hay 1 análisis que es' : `Hay ${otra} análisis que son`} de otra fruta y no se cuenta aquí.</p>` : ''}</div>`;
-  const L = document.querySelectorAll('#sheetIn .c57'), t = L[L.length - 1] || document.querySelector('#sheetIn .row55'); if (t) t.insertAdjacentHTML('afterend', h); return r;
+  const r = _ha131.apply(this, arguments), n = S.analisis.filter(a => !esFram131(a)).length; if (!n) return r;
+  const L = document.querySelectorAll('#sheetIn .c57'), t = L[L.length - 1] || document.querySelector('#sheetIn .row55'); if (t) t.insertAdjacentHTML('afterend', `<p class="sub">${n === 1 ? 'Hay 1 análisis que es' : `Hay ${n} análisis que son`} de otra fruta y no se cuenta aquí.</p>`); return r;
 };
 document.head.insertAdjacentHTML('beforeend', `<style>
 .ra131{margin:12px 0 10px}.ra131 small{display:block;font-size:14px;color:var(--tx2)}.ra131 b{display:block;font-size:30px;line-height:1.15;letter-spacing:-.02em}.ra131 i{display:block;position:relative;height:10px;margin-top:8px;border-radius:5px;background:color-mix(in srgb,var(--tx) 12%,transparent)}.ra131 u{position:absolute;top:0;bottom:0;border-radius:5px;background:currentColor}
