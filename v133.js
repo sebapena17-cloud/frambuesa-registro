@@ -66,7 +66,7 @@ function gano133(v) {
   cargasDeVenta(v).forEach(k => { const kt = suma(comprasDe(k), kgNeto), kv = suma(Object.entries(v.lotes || {}).filter(([i]) => (S.compras.find(c => c.id === i) || {}).cargaId === k.id), e => num(e[1])); if (kt) tata += (fullDe(k) - fleteDe(k)) * Math.min(1, kv / kt); });
   if (num(v.km) || v.fleteFull != null) tata += fullDe(v) - fleteDe(v);
   const kf = kgFacturados(v), kp = num(v.kgRec), g = Math.round(q.gan);
-  return { g, tata: Math.round(tata), solo: Math.round(q.gan - tata), kg: q.kg, menos: q.debe > 1 && kp && kf - kp > .3 ? { kp, g: Math.round(q.gan - (kf - kp) * num(v.precio)) } : null, fruta: q.fruta };
+  return { g, tata: Math.round(tata), pagado: Math.round((q.flB || 0) + (q.flE || 0)), solo: Math.round(q.gan - tata), kg: q.kg, menos: q.debe > 1 && kp && kf - kp > .3 ? { kp, g: Math.round(q.gan - (kf - kp) * num(v.precio)) } : null, fruta: q.fruta };
 }
 const sg133 = n => (n < 0 ? '−' : '') + clp(Math.abs(n));
 const lin133 = r => `${r.tata > 0 ? `<div class="lg133"><span>Petróleo que puso tu tata</span><b>${clp(r.tata)}</b></div><div class="lg133"><span>Si lo pagaras tú</span><b class="${r.solo < 0 ? 'mal' : 'bien'}">${sg133(r.solo)}</b></div>` : ''}${r.menos ? `<div class="lg133"><span>Si te pagan los ${kg98(r.menos.kp)} que pesó la planta</span><b class="${r.menos.g < 0 ? 'mal' : 'bien'}">${sg133(r.menos.g)}</b></div>` : ''}`;
