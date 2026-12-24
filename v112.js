@@ -20,9 +20,10 @@ function tDias(j) {
   const med = L => { const s = L.slice().sort((a, b) => a - b), n = s.length; return n ? (s[(n - 1) >> 1] + s[n >> 1]) / 2 : 0; };
   const E = m => j.hourly['et0_fao_evapotranspiration_' + m] || [], hay = x => x !== null && x !== undefined, seca = j.hourly.time.map((_, i) => med(T_MOD.map(m => E(m)[i]).filter(hay)));
   const fechas = [...new Set(j.hourly.time.map(t => t.slice(0, 10)))].slice(1);
+  const ix = (d, h) => H[`${d}T${String(h).padStart(2, '0')}:00`];
   const sale = fechas.map(f => {
     const M = T_MOD.map((m, i) => {
-      const P = j.hourly['precipitation_' + m] || [], ix = (d, h) => H[`${d}T${String(h).padStart(2, '0')}:00`], hs = (d, a, b) => Array.from({ length: b - a + 1 }, (_, k) => P[ix(d, a + k)]);
+      const P = j.hourly['precipitation_' + m] || [], hs = (d, a, b) => Array.from({ length: b - a + 1 }, (_, k) => P[ix(d, a + k)]);
       const no = [...hs(tMas(f, -1), 21, 23), ...hs(f, 0, 6)], ma = hs(f, 7, 13), ta = hs(f, 14, 20);   // cada valor es la lluvia de la hora anterior
       if ([...no, ...ma, ...ta].some(x => !hay(x))) return null;
       const s = L => L.reduce((a, b) => a + b, 0), hor = [...Array.from({ length: 24 }, (_, h) => ix(tMas(f, -1), h)), ...Array.from({ length: 15 }, (_, h) => ix(f, h))];
@@ -32,7 +33,8 @@ function tDias(j) {
     if (M.length < 3) return null;
     const mal = M.filter(x => x.k === 3).length, medio = M.filter(x => x.k === 2).length, llu = M.filter(x => x.no + x.ma >= .3).length, tar = M.filter(x => x.ta >= 1).length, n = M.length;
     const v = mal / n >= .5 ? 'no' : mal / n >= .3 || (mal + medio) / n >= .5 ? 'duda' : tar / n >= .5 ? 'tarde' : 'si', hrs = M.map(x => x.hr).filter(x => x >= 0), D = M.map(x => x.d).filter(x => x !== null), ds = D.length >= n / 2 ? Math.ceil(med(D)) : null, ha = D.length >= n / 2 ? Math.floor(med(M.map(x => x.h).filter(x => x !== null))) : null;
-    return { f, v, n, mal, medio, tar, poca: llu / n >= .5 && (v === 'si' || v === 'tarde'), desde: ds, hasta: ha, quien: M.map(x => [x.i, x.k, x.ta >= 1 ? 1 : 0]), no: med(M.map(x => x.no)), ma: med(M.map(x => x.ma)), ta: med(M.map(x => x.ta)), hora: hrs.length ? 13 + Math.round(med(hrs)) : null };
+    const bl = Array.from({ length: 8 }, (_, b) => { const S = M.map((x) => [1, 2, 3].reduce((t, k) => { const h = 21 + b * 3 + k; return t + ((j.hourly['precipitation_' + T_MOD[x.i]] || [])[ix(h > 23 ? f : tMas(f, -1), h % 24)] || 0); }, 0)); return [S.filter(q => q >= .3).length, Math.round(med(S) * 10) / 10]; });
+    return { f, bl, v, n, mal, medio, tar, poca: llu / n >= .5 && (v === 'si' || v === 'tarde'), desde: ds, hasta: ha, quien: M.map(x => [x.i, x.k, x.ta >= 1 ? 1 : 0]), no: med(M.map(x => x.no)), ma: med(M.map(x => x.ma)), ta: med(M.map(x => x.ta)), hora: hrs.length ? 13 + Math.round(med(hrs)) : null };
   }).filter(Boolean);
   sale.forEach((d, i) => { const a = sale[i - 1]; d.viene = !!a && a.v === 'no' && d.v !== 'no'; });   // primer día después de la lluvia
   return sale;
@@ -41,7 +43,7 @@ const tPaso = (D, desde) => (D.find(d => d.f >= desde && (d.v === 'si' || d.v ==
 // Qué decirle: t es el título, c lo que tiene que hacer
 function tTexto(d, D, hoy) {
   const cu = d.f === hoy ? 'Hoy' : d.f === tMas(hoy, 1) ? 'Mañana ' + tNom(d.f) : 'El ' + tNom(d.f), p = tPaso(D, tMas(d.f, 1)), mm = Math.round(d.no + d.ma), hs = d.desde > 8 ? ` desde las ${d.desde}` : '', fin = d.hasta && d.hasta < 14 ? ` Que terminen antes de las ${d.hasta}, que ahí llueve.` : '';
-  if (d.v === 'no') return { t: `${cu} ${d.ma >= 1 ? 'llueve y daña la fruta' : 'la fruta amanece mojada'}`, c: `${mm >= 1 ? `Caen unos ${mm} mm.` : 'No alcanza a secarse.'} Avisa que no cosechen. ${p ? `Pasa el ${tNom(p)}.` : 'Todavía no se ve un día seco.'}` };
+  if (d.v === 'no') return { t: `${cu} ${d.ma >= 1 ? 'llueve y daña la fruta' : 'la fruta amanece mojada'}`, c: `${mm >= 1 ? `Caen unos ${mm} mm${d.no > d.ma * 3 ? ' en la noche. En la mañana casi no llueve, pero la fruta queda mojada' : d.ma > d.no * 3 ? ' en la mañana' : ' entre la noche y la mañana'}.` : 'No alcanza a secarse.'} Avisa que no cosechen. ${p ? `Pasa el ${tNom(p)}.` : 'Todavía no se ve un día seco.'}` };
   if (d.v === 'duda') return { t: `${cu} la fruta puede quedar mojada`, c: `${d.mal + d.medio} de ${d.n} pronósticos lo dicen. Llama en la mañana y pregunta cómo amaneció, antes de que cosechen.` };
   if (d.v === 'tarde') return { t: `${cu} llueve en la tarde`, c: `Que cosechen${hs || ' temprano'} y retira antes de las ${d.hora || 14}.` };
   if (d.poca && !d.viene) return { t: `${cu} llueve poquito, se puede cosechar`, c: hs ? `No alcanza a dañar. Que partan${hs}, con la fruta seca.${fin}` : `No alcanza a dañar la fruta.${fin}` };
