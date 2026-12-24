@@ -34,7 +34,7 @@ const HB122 = [21, 0, 3, 6, 9, 12, 15, 18];
 function horas122(d) {
   if (!d.bl) return ''; const h = new Date().getHours(), ya = i => d.f < HOY() || (d.f === HOY() && (i === 0 || HB122[i] + 3 <= h));
   const moj = d.bl.map((b, i) => i).filter(i => d.bl[i][0] / d.n >= .5), fu = moj.filter(i => !ya(i)), hh = i => (HB122[i] + 3) % 24;
-  const t = !moj.length ? 'Sin lluvia a ninguna hora' : !fu.length ? 'La lluvia era en la noche o temprano. De ahora en adelante, seco' : `Lluvia más probable desde las ${HB122[fu[0]]} hasta las ${hh(fu[fu.length - 1])}`;
+  const t = !moj.length ? (d.no + d.ma + d.ta >= .1 ? 'Casi nada de lluvia' : 'Sin lluvia a ninguna hora') : !fu.length ? 'La lluvia era en la noche o temprano. De ahora en adelante, seco' : `Lluvia más probable desde las ${HB122[fu[0]]} hasta las ${hh(fu[fu.length - 1])}`;
   return `<div class="ho122"><b>${t}</b><div>${d.bl.map(([n, mm], i) => `<span class="${ya(i) ? 'ya' : ''}"><em>${mm >= .1 && n / d.n >= .5 ? mm.toLocaleString('es-CL', { maximumFractionDigits: mm < 1 ? 1 : 0 }) : ''}</em><i><u style="height:${n ? Math.max(8, Math.round(n / d.n * 100)) : 0}%"></u></i><small>${HB122[i]}</small></span>`).join('')}</div><p>Barra más alta, más pronósticos dicen lluvia. Arriba, los milímetros. Abajo, la hora.</p></div>`;
 }
 const calor122 = f => { const m = max122[f]; return m >= CAL122 ? `<div class="ca122"><b>${m}° de máxima</b><span>Que cosechen temprano y dejen las cajas a la sombra. Retira lo antes que puedas.</span></div>` : ''; };
