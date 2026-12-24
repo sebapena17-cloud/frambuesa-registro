@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Frambuesa">
+<meta name="theme-color" content="#F1F4EE">
+<title>Mi Frambuesa</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#141012;--card:#1f191c;--card2:#2a2226;--tx:#f6eef1;--tx2:#b9a8b0;--ac:#e0245e;--ac2:#ff5c8a;--ok:#3ccf8e;--warn:#ffb020;--bad:#ff4d4d;--line:#3a2f34;--r:18px}
+:root.claro{--bg:#f7f2f4;--card:#fff;--card2:#f1e8ec;--tx:#1d1418;--tx2:#6b5a62;--line:#e3d6dc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:500 17px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(86px + env(safe-area-inset-bottom))}
+header{padding:18px 18px 6px}
+h1{font-size:30px;font-weight:900;margin:0;letter-spacing:-.5px}
+h2{font-size:21px;font-weight:850;margin:22px 18px 8px}
+.sub{color:var(--tx2);font-size:15px;margin:4px 0 0}
+main{padding:0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:10px 0}
+.big{font-size:38px;font-weight:900;letter-spacing:-1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.k b{display:block;font-size:24px;font-weight:900}
+.k span{color:var(--tx2);font-size:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--card2);color:var(--tx);font:800 18px system-ui;padding:12px;margin:8px 0;cursor:pointer}
+.btn.p{background:var(--ac);color:#fff}
+.btn.s{min-height:46px;font-size:16px;margin:0}
+.btn.wa{background:#1fa855;color:#fff}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:8px 0;cursor:pointer}
+.item .t{font-weight:800}
+.item .d{color:var(--tx2);font-size:14px}
+.item .m{font-weight:900;text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--card2);color:var(--tx2)}
+.tag.ok{background:#3ccf8e22;color:var(--ok)}.tag.bad{background:#ff4d4d22;color:var(--bad)}.tag.warn{background:#ffb02022;color:var(--warn)}
+.al{border-left:5px solid var(--warn);background:var(--card);border-radius:12px;padding:12px 14px;margin:8px 0;font-size:15px}
+.al.bad{border-color:var(--bad)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--tx2);font:800 12px system-ui;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-height:56px}
+nav button.on{color:var(--ac2)}
+nav svg{width:26px;height:26px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:99px;padding:10px 16px;font:800 15px system-ui}
+.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+#sheet{position:fixed;inset:0;background:#000a;display:none;z-index:9;align-items:flex-end}
+#sheet.on{display:flex}
+#sheet .in{background:var(--bg);width:100%;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+#sheet h3{margin:0 0 4px;font-size:23px;font-weight:900}
+label{display:block;font-weight:800;font-size:15px;margin:14px 0 6px}
+label small{color:var(--tx2);font-weight:600}
+input,select,textarea{width:100%;font:600 18px system-ui;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;min-height:52px}
+textarea{min-height:80px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-height:48px;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;font:800 15px system-ui;padding:8px}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.calc{background:var(--card2);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px}
+.calc b{font-size:19px}
+.chk{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:6px 0}
+.chk input{width:24px;height:24px;min-height:0}
+.empty{color:var(--tx2);text-align:center;padding:24px 10px}
+.bar{height:12px;background:var(--card2);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:800;display:none;z-index:20}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:8px 4px;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:800}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav id="nav"></nav>
+<div id="sheet"><div class="in" id="sheetIn"></div></div>
+<div id="toast"></div>
+<script src="app.js"></script>
+<script src="v2.js"></script>
+<script src="v3.js"></script>
+<script src="v4.js"></script>
+<script src="v5.js"></script>
+<script src="v6.js"></script>
+<script src="v7.js"></script>
+<script src="v8.js"></script>
+<script src="v9.js"></script>
+<script src="v10.js"></script>
+<script src="v11.js"></script>
+<script src="v12.js"></script>
+<script src="v13.js"></script>
+<script src="v14.js"></script>
+<script src="v15.js"></script>
+<script src="v16.js"></script>
+<script src="v17.js"></script>
+<script src="v18.js"></script>
+<script src="v19.js"></script>
+<script src="v20.js"></script>
+<script src="v21.js"></script>
+<script src="v22.js"></script>
+<script src="v23.js"></script>
+<script src="v24.js"></script>
+<script src="v25.js"></script>
+<script src="v26.js"></script>
+<script src="v27.js"></script>
+<script src="v28.js"></script>
+<script src="v29.js"></script>
+<script src="v30.js"></script>
+<script src="v31.js"></script>
+<script src="v32.js"></script>
+<script src="v33.js"></script>
+<script src="v34.js"></script>
+<script src="v35.js"></script>
+<script src="v36.js"></script>
+<script src="v37.js"></script>
+<script src="v38.js"></script>
+<script src="v39.js"></script>
+<script src="v40.js"></script>
+<script src="v41.js"></script>
+<script src="v42.js"></script>
+<script src="v43.js"></script>
+<script src="v44.js"></script>
+<script src="v45.js"></script>
+<script src="v46.js"></script>
+<script src="v47.js"></script>
+<script src="v48.js"></script>
+<script src="v49.js"></script>
+<script src="v50.js"></script>
+<script src="v51.js"></script>
+<script src="v52.js"></script>
+<script src="v53.js"></script>
+<script src="v54.js"></script>
+<script src="v55.js"></script>
+<script src="v56.js"></script>
+<script src="v57.js"></script>
+<script src="v58.js"></script>
+<script src="v59.js"></script>
+<script src="v60.js"></script>
+<script src="v61.js"></script>
+<script src="v62.js"></script>
+<script src="v63.js"></script>
+<script src="v64.js"></script>
+<script src="v65.js"></script>
+<script src="v66.js"></script>
+<script src="v67.js"></script>
+<script src="v68.js"></script>
+<script src="v69.js"></script>
+<script src="v70.js"></script>
+<script src="v71.js"></script>
+<script src="v72.js"></script>
+<script src="v73.js"></script>
+<script src="v74.js"></script>
+<script src="v75.js"></script>
+<script src="v76.js"></script>
+<script src="v77.js"></script>
+<script src="v78.js"></script>
+<script src="v79.js"></script>
+<script src="v80.js"></script>
+<script src="v81.js"></script>
+<script src="v82.js"></script>
+<script src="v83.js"></script>
+<script src="v84.js"></script>
+<script src="v85.js"></script>
+<script src="v86.js"></script>
+<script src="v87.js"></script>
+<script src="v88.js"></script>
+<script src="v89.js"></script>
+<script src="v90.js"></script>
+<script src="v91.js"></script>
+<script src="v92.js"></script>
+<script src="v93.js"></script>
+<script src="v94.js"></script>
+<script src="v95.js"></script>
+<script src="v96.js"></script>
+<script src="v97.js"></script>
+<script src="v98.js"></script>
+<script src="v99.js"></script>
+<script src="v100.js"></script>
+<script src="v101.js"></script><script src="v102.js"></script><script src="v103.js"></script><script src="v104.js"></script><script src="v105.js"></script><script src="v106.js"></script><script src="v107.js"></script><script src="v108.js"></script><script src="v109.js"></script><script src="v110.js"></script><script src="v111.js"></script><script src="v112.js"></script><script src="v113.js"></script><script src="v114.js"></script><script src="v115.js"></script><script src="v116.js"></script><script src="v117.js"></script><script src="v118.js"></script><script src="v119.js"></script><script src="v120.js"></script><script src="v121.js"></script><script src="v122.js"></script><script src="v123.js"></script><script src="v124.js"></script><script src="v125.js"></script><script src="v126.js"></script><script src="v127.js"></script><script src="v128.js"></script><script src="v129.js"></script><script src="v130.js"></script><script src="v131.js"></script><script src="v132.js"></script><script src="v133.js"></script><script src="v134.js"></script><script src="v135.js"></script><script src="v136.js"></script><script src="v137.js"></script><script src="v138.js"></script><script src="v139.js"></script><script src="v140.js"></script><script src="v141.js"></script>
+</body>
+</html>
