@@ -1,7 +1,7 @@
 'use strict';
 // v112: el tiempo de Coihueco en Inicio, qué hacer con la cosecha, avisarles a los productores y notificación si cambia.
 // ---- Núcleo del tiempo: el mismo código en la app (v112.js) y en la función frambuesa-tiempo. Si cambia uno, cambia el otro. ----
-// Compara 9 pronósticos para Coihueco. Medido contra el aeropuerto de Chillán, sep a dic 2026: los 9 juntos acertaron 90 % de las mañanas el día antes; los 6 primeros, 88 %. Cosechan en la mañana y se retira en la tarde: manda cuánta agua cae y si la fruta alcanza a secarse.
+// Compara 9 pronósticos para Coihueco. Medido un año (dic 2025 a dic 2026, 322 días) contra la estación El Kayser de Coihueco: uno solo acierta entre 85 y 91 % de los días si llueve; con 6 de los 9 de acuerdo, 91 %. Con más de 5 mm, 6 de 9 pillan 58 de 61 días y 4 de 9 los pillan todos: por eso 6 es no y 4 es dudoso. Cosechan en la mañana y se retira en la tarde: manda cuánta agua cae y si la fruta alcanza a secarse.
 const T_MOD = ['ecmwf_ifs', 'gfs_seamless', 'icon_seamless', 'meteofrance_seamless', 'gem_seamless', 'ukmo_seamless', 'jma_seamless', 'cma_grapes_global', 'ecmwf_aifs025_single'];
 const T_URL = 'https://api.open-meteo.com/v1/forecast?latitude=-36.63&longitude=-71.83&hourly=precipitation,et0_fao_evapotranspiration&timezone=America%2FSantiago&past_days=1&forecast_days=7&models=' + T_MOD.join(','), T_URL6 = T_URL.replace(T_MOD.join(','), T_MOD.slice(0, 6).join(','));   // si falla la consulta grande, los 6 de antes
 const T_DIA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -32,7 +32,7 @@ function tDias(j) {
     }).filter(Boolean);
     if (M.length < 3) return null;
     const mal = M.filter(x => x.k === 3).length, medio = M.filter(x => x.k === 2).length, llu = M.filter(x => x.no + x.ma >= .3).length, tar = M.filter(x => x.ta >= 1).length, n = M.length;
-    const v = mal / n >= .5 ? 'no' : mal / n >= .3 || (mal + medio) / n >= .5 ? 'duda' : tar / n >= .5 ? 'tarde' : 'si', hrs = M.map(x => x.hr).filter(x => x >= 0), D = M.map(x => x.d).filter(x => x !== null), ds = D.length >= n / 2 ? Math.ceil(med(D)) : null, ha = D.length >= n / 2 ? Math.floor(med(M.map(x => x.h).filter(x => x !== null))) : null;
+    const v = mal / n >= .6 ? 'no' : mal / n >= .4 || (mal + medio) / n >= .5 ? 'duda' : tar / n >= .5 ? 'tarde' : 'si', hrs = M.map(x => x.hr).filter(x => x >= 0), D = M.map(x => x.d).filter(x => x !== null), ds = D.length >= n / 2 ? Math.ceil(med(D)) : null, ha = D.length >= n / 2 ? Math.floor(med(M.map(x => x.h).filter(x => x !== null))) : null;
     const bl = Array.from({ length: 8 }, (_, b) => { const S = M.map((x) => [1, 2, 3].reduce((t, k) => { const h = 21 + b * 3 + k; return t + ((j.hourly['precipitation_' + T_MOD[x.i]] || [])[ix(h > 23 ? f : tMas(f, -1), h % 24)] || 0); }, 0)); return [S.filter(q => q >= .3).length, Math.round(med(S) * 10) / 10]; });
     return { f, bl, v, n, mal, medio, tar, poca: llu / n >= .5 && (v === 'si' || v === 'tarde'), desde: ds, hasta: ha, quien: M.map(x => [x.i, x.k, x.ta >= 1 ? 1 : 0]), no: med(M.map(x => x.no)), ma: med(M.map(x => x.ma)), ta: med(M.map(x => x.ta)), hora: hrs.length ? 13 + Math.round(med(hrs)) : null };
   }).filter(Boolean);
