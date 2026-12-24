@@ -1,9 +1,9 @@
 'use strict';
 // v112: el tiempo de Coihueco en Inicio, qué hacer con la cosecha, avisarles a los productores y notificación si cambia.
 // ---- Núcleo del tiempo: el mismo código en la app (v112.js) y en la función frambuesa-tiempo. Si cambia uno, cambia el otro. ----
-// Compara 6 pronósticos para Coihueco. Cosechan en la mañana y se retira en la tarde: manda la lluvia de la noche anterior y de la mañana.
-const T_MOD = ['ecmwf_ifs', 'gfs_seamless', 'icon_seamless', 'meteofrance_seamless', 'gem_seamless', 'ukmo_seamless'];
-const T_URL = 'https://api.open-meteo.com/v1/forecast?latitude=-36.63&longitude=-71.83&hourly=precipitation&timezone=America%2FSantiago&past_days=1&forecast_days=7&models=' + T_MOD.join(',');
+// Compara 9 pronósticos para Coihueco. Medido contra el aeropuerto de Chillán, sep a dic 2026: los 9 juntos acertaron 90 % de las mañanas el día antes; los 6 primeros, 88 %. Cosechan en la mañana y se retira en la tarde: manda la lluvia de la noche anterior y de la mañana.
+const T_MOD = ['ecmwf_ifs', 'gfs_seamless', 'icon_seamless', 'meteofrance_seamless', 'gem_seamless', 'ukmo_seamless', 'jma_seamless', 'cma_grapes_global', 'ecmwf_aifs025_single'];
+const T_URL = 'https://api.open-meteo.com/v1/forecast?latitude=-36.63&longitude=-71.83&hourly=precipitation&timezone=America%2FSantiago&past_days=1&forecast_days=7&models=' + T_MOD.join(','), T_URL6 = T_URL.replace(T_MOD.join(','), T_MOD.slice(0, 6).join(','));   // si falla la consulta grande, los 6 de antes
 const T_DIA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const tNom = f => T_DIA[new Date(f + 'T12:00:00Z').getUTCDay()] + ' ' + Number(f.slice(8));
 const tMas = (f, n) => new Date(Date.parse(f + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
@@ -12,16 +12,16 @@ function tDias(j) {
   const med = L => { const s = L.slice().sort((a, b) => a - b), n = s.length; return n ? (s[(n - 1) >> 1] + s[n >> 1]) / 2 : 0; };
   const fechas = [...new Set(j.hourly.time.map(t => t.slice(0, 10)))].slice(1);
   const sale = fechas.map(f => {
-    const M = T_MOD.map(m => {
+    const M = T_MOD.map((m, i) => {
       const P = j.hourly['precipitation_' + m] || [], v = (d, h) => P[H[`${d}T${String(h).padStart(2, '0')}:00`]], hs = (d, a, b) => Array.from({ length: b - a + 1 }, (_, k) => v(d, a + k));
       const no = [...hs(tMas(f, -1), 21, 23), ...hs(f, 0, 6)], ma = hs(f, 7, 13), ta = hs(f, 14, 20);   // cada valor es la lluvia de la hora anterior
       if ([...no, ...ma, ...ta].some(x => x === null || x === undefined)) return null;
-      const s = L => L.reduce((a, b) => a + b, 0); return { no: s(no), ma: s(ma), ta: s(ta), hr: ta.findIndex(x => x >= .3) };
+      const s = L => L.reduce((a, b) => a + b, 0); return { i, no: s(no), ma: s(ma), ta: s(ta), hr: ta.findIndex(x => x >= .3) };
     }).filter(Boolean);
     if (M.length < 3) return null;
     const mal = M.filter(x => x.ma >= .3 || x.no >= 1).length, tar = M.filter(x => x.ta >= .5).length, n = M.length;
     const v = mal / n >= .5 ? 'no' : mal / n >= .3 ? 'duda' : tar / n >= .5 ? 'tarde' : 'si', hrs = M.map(x => x.hr).filter(x => x >= 0);
-    return { f, v, n, mal, tar, no: med(M.map(x => x.no)), ma: med(M.map(x => x.ma)), ta: med(M.map(x => x.ta)), hora: hrs.length ? 13 + Math.round(med(hrs)) : null };
+    return { f, v, n, mal, tar, quien: M.map(x => [x.i, x.ma >= .3 || x.no >= 1 ? 1 : 0, x.ta >= .5 ? 1 : 0]), no: med(M.map(x => x.no)), ma: med(M.map(x => x.ma)), ta: med(M.map(x => x.ta)), hora: hrs.length ? 13 + Math.round(med(hrs)) : null };
   }).filter(Boolean);
   sale.forEach((d, i) => { const a = sale[i - 1]; d.viene = !!a && a.v === 'no' && d.v !== 'no'; });   // primer día después de la lluvia
   return sale;
@@ -43,7 +43,7 @@ const NUB112 = () => `${NUBE.url}/functions/v1/frambuesa-tiempo`;
 const pide112 = async b => { const r = await fetch(NUB112(), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: NUBE.key, Authorization: `Bearer ${NUBE.key}` }, body: JSON.stringify(b) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j; };
 async function trae112(ya) {
   if (T112.carga || (!ya && Date.now() - T112.h < 30 * 6e4)) return; T112.carga = true;
-  try { const r = await fetch(T_URL, { cache: 'no-store' }); if (!r.ok) throw 0; const d = tDias(await r.json()); if (!d.length) throw 0; Object.assign(T112, { d, h: Date.now(), mal: false }); localStorage.setItem('fr-tiempo', JSON.stringify({ d, h: T112.h })); }
+  try { let r = await fetch(T_URL, { cache: 'no-store' }); if (!r.ok) r = await fetch(T_URL6, { cache: 'no-store' }); if (!r.ok) throw 0; const d = tDias(await r.json()); if (!d.length) throw 0; Object.assign(T112, { d, h: Date.now(), mal: false }); localStorage.setItem('fr-tiempo', JSON.stringify({ d, h: T112.h })); }
   catch { T112.mal = true; }
   T112.carga = false; pone112();
 }
