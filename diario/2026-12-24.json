@@ -1,15 +1,15 @@
 {
  "fecha": "2026-12-24",
- "titular": "Navidad con lluvia en Chillán: hoy es el día para sacar la fruta madura",
- "bajada": "Mañana se esperan 8,7 mm y desde el sábado vuelve el sol, con 30 °C el domingo. El dólar observado sube a $1.017.",
+ "titular": "Hoy y mañana no conviene cosechar: el sábado vuelve el sol",
+ "bajada": "La fruta recibió mucha lluvia anoche y mañana llueve de nuevo. En la app, el próximo día bueno es el sábado 26, desde las 10. El dólar observado sube a $1.017.",
  "importante": [
-  "Mañana es el día de más lluvia en Chillán: 90% de probabilidad y 8,7 mm. Hoy hay 80%, con menos agua.",
+  "Corregido a mediodía: esta edición decía que hoy era el día para sacar fruta, y no es así. Manda la sección Clima de la app.",
   "Desde el sábado 26 vuelve el sol y el domingo se esperan 30 °C.",
   "El dólar observado de hoy es $1.017,05, unos $6 más que ayer."
  ],
  "recomendacion": {
   "accion": "Mantener",
-  "texto": "El dólar está firme y afuera la frambuesa sigue cara, así que no hay motivo para aceptar que la planta te baje el precio. Tampoco hay un dato nuevo que justifique pagarle más al productor. Lo urgente es la fruta: saca hoy lo maduro, separa la mojada después de la lluvia y pregunta a la planta qué días recibe, porque con el calor del domingo puede madurar mucha junta."
+  "texto": "El dólar está firme y afuera la frambuesa sigue cara, así que no hay motivo para aceptar que la planta te baje el precio. Tampoco hay un dato nuevo que justifique pagarle más al productor. Lo urgente es la fruta: espera al sábado, aparta la pasada y la blanda, y pregunta a la planta qué días recibe, porque con el calor del domingo puede madurar mucha junta."
  },
  "numeros": [
   {"nombre": "Dólar observado (24-12)", "valor": "$1.017,05", "fuente": "Banco Central vía DivisaChile"},
