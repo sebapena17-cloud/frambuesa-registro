@@ -40,7 +40,7 @@ async function verFoto(k) {
 // ---------- Lectura del vale con IA ----------
 const IAKEY = 'frambuesa-ia';
 const iaKey = () => localStorage.getItem(IAKEY) || '';
-const MODELOS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.0-flash'];
+const MODELOS = ['gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-flash-lite-latest'];
 const promptVale = () => `Lees vales de compra de frambuesa en Chile. La foto es la copia de un vale de talonario escrito a mano (puede ser una copia con papel calco, tenue o torcida).
 Responde SOLO un JSON con esta forma:
 {"n_vale":string|null,"fecha":"YYYY-MM-DD"|null,"productor":string|null,"rut":string|null,"cajas":number|null,"pesadas":[{"kg":number,"cajas":number|null}],"kilos_brutos":number|null,"kilos_netos":number|null,"precio_kg":number|null,"total":number|null,"notas":string|null}
