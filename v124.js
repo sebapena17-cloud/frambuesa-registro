@@ -20,7 +20,7 @@ calor122trae = async function () {
 const pon124 = () => { if (Object.keys(C124).length) max122 = Object.fromEntries(Object.entries(C124).map(([f, c]) => [f, c.m])); }; pon124();
 // 0 bien, 1 ojo, 2 malo
 function not124(d) {
-  const c = C124[d.f], v = d.v0 || d.v, R = [['Lluvia', `${(d.no + d.ma).toLocaleString('es-CL', { maximumFractionDigits: d.no + d.ma < 1 ? 1 : 0 })} mm`, v === 'no' ? 2 : v === 'si' ? 0 : 1]];
+  const c = C124[d.f], v = d.v0 || d.v, R = [['Hasta las 14', `${(d.no + d.ma).toLocaleString('es-CL', { maximumFractionDigits: d.no + d.ma < 1 ? 1 : 0 })} mm`, v === 'no' ? 2 : v === 'si' ? 0 : 1]];
   if (c) R.push(['Humedad', `${c.w} h mojada`, c.w >= 12 ? 2 : c.w >= 8 ? 1 : 0], ['Calor', `${c.m}°`, c.m >= CAL122 ? 2 : c.m >= 30 ? 1 : 0], ['Viento', `${c.v} km/h`, c.v >= 50 ? 1 : 0]);
   return R;
 }
