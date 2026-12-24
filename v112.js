@@ -30,7 +30,7 @@ function tDias(j) {
   const sale = fechas.map(f => {
     const M = T_MOD.map((m, i) => {
       const P = j.hourly['precipitation_' + m] || [], hs = (d, a, b) => Array.from({ length: b - a + 1 }, (_, k) => P[ix(d, a + k)]);
-      const no = [...hs(tMas(f, -1), 21, 23), ...hs(f, 0, 6)], ma = hs(f, 7, 13), ta = hs(f, 14, 20);   // cada valor es la lluvia de la hora anterior
+      const no = [...hs(tMas(f, -1), 21, 23), ...hs(f, 0, 6)], ma = hs(f, 7, 13), ta = hs(f, 14, 18);   // cada valor es la lluvia de la hora anterior
       if ([...no, ...ma, ...ta].some(x => !hay(x))) return null;
       const s = L => L.reduce((a, b) => a + b, 0), hor = [...Array.from({ length: 24 }, (_, h) => ix(tMas(f, -1), h)), ...Array.from({ length: 15 }, (_, h) => ix(f, h))];
       const c = tClase(hor.map(q => [P[q] || 0, hay(E(m)[q]) ? E(m)[q] : seca[q] || 0]), s(no) + s(ma));
@@ -109,7 +109,7 @@ function msj112(p, d) {
   if (d.v === 'duda') return `Hola ${nom}, ${cu} la fruta puede quedar mojada con la lluvia. Espéreme antes de cosechar, yo le confirmo en la mañana.`;
   if (d.v === 'tarde' && d.va && d.va[1] < 14) return `Hola ${nom}, ${cu} se puede cosechar solo de ${d.va[0]} a ${d.va[1]}, porque después llueve. Guarde la fruta bajo techo y yo paso apenas termine.`;
   if (d.v === 'tarde') return `Hola ${nom}, ${cu} anuncian lluvia en la tarde. Coseche ${d.desde > 8 ? `desde las ${d.desde}` : 'temprano'} y yo paso antes de las ${d.hora || 14}.`;
-  return `Hola ${nom}, ${cu} ${d.poca && !d.viene ? 'llueve poquito, pero ' : ''}se puede cosechar.${d.desde > 8 ? ` Parta desde las ${d.desde}, cuando la fruta esté seca.` : ''}${d.viene ? ' Aparte la blanda o con moho.' : ''}${d.hasta && d.hasta < 14 ? ` Termine antes de las ${d.hasta}.` : ''} Yo paso en la tarde a buscarla.`;
+  return `Hola ${nom}, ${cu} ${d.poca && !d.viene ? 'llueve poquito, pero ' : ''}se puede cosechar.${d.desde > 8 ? ` Parta desde las ${d.desde}, cuando la fruta esté seca.` : ''}${d.viene ? ' Aparte la blanda o con moho.' : ''}${d.hasta && d.hasta < 14 ? ` Termine antes de las ${d.hasta}.` : ''} Yo paso en la tarde a buscarla, a más tardar a las 6.`;
 }
 function avisa112(f) {
   const d = f ? dias112().find(x => x.f === f) : foco112(); if (!d) return;
