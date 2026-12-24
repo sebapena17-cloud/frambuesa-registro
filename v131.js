@@ -1,19 +1,35 @@
 'use strict';
 // v131: revisión de la fruta con una sola foto, mejor mirada. La foto original se corta en 4 partes y la IA mira cada una de cerca.
 // Se muestra un rango, se avisa si la foto salió oscura o movida, y se compara con el análisis de la planta cuando la carga tiene las dos cosas.
-const PROMPT131 = `Eres analista de calidad de frambuesa para congelado IQF en Chile (como una planta tipo Vitafood).
-Te paso 2 partes de una MISMA foto de frambuesa recién cosechada, vista de cerca. Revisa cada parte por separado y con cuidado, fruta por fruta. Mira SOLO lo que se ve y clasifica como lo haría la planta:
-- buena (IQF): entera, firme, roja pareja, sin cáliz pegado, sin daño.
-- block: sobre madura (oscura, hundida, brillante de jugo), rota o aplastada, inmadura (verde o rosada), con cáliz pegado, con drupéolos blancos, muy chica.
-- descarte: podrida, con moho o pelusa, con insectos o larvas; también hojas, palos o basura.
-No confundas la sombra, el brillo de la luz ni la fruta cortada por el borde de la foto con daño. Si no se alcanza a ver bien una fruta, no la cuentes.
-Responde solo JSON: {"partes": [exactamente 2, en el mismo orden de las fotos: {"es_frambuesa": true|false, "frutas": cuántas frutas se alcanzan a ver bien, "block": cuántas de esas van a block, "descarte": cuántas de esas van a descarte (si son muchas, estima la cantidad),
-"defectos": [{"nombre": uno de "Sobre madurez", "Rota o aplastada", "Inmadura", "Con cáliz", "Drupéolos blancos", "Moho o pudrición", "Insectos", "Hojas o basura", "n": cuántas frutas}] cada fruta mala cuenta una sola vez, en su defecto principal, así que la suma de n es igual a block + descarte,
-"marcas": [{"t": "block"|"descarte", "d": nombre del defecto, "b": [ymin, xmin, ymax, xmax] en escala 0 a 1000 sobre ESA parte}] solo la fruta mala de la que estés seguro (máximo 15 por parte), con el cuadro ajustado a esa fruta}],
-"consejo": una frase corta y concreta para el productor, en español de Chile}`;
+// Pauta: la hoja de análisis de Vitafood (sus mismos defectos) y las definiciones visuales del USDA para frambuesa de proceso
+const PROMPT131 = `Eres analista de recepción de frambuesa para congelado en una planta chilena. La PRIMERA imagen es la lámina de ejemplos: frutas ya clasificadas, para que compares. No la cuentes. Las 4 imágenes siguientes son las partes de una MISMA bandeja recién cosechada. Recorre cada parte por separado, de arriba a abajo, fruta por fruta, y clasifica SOLO por lo que se ve.
+
+BUENA (IQF): entera, bien formada, con los granitos llenos y brillantes. El rojo puede ser claro o medio. El hoyo del centro, vacío y limpio, es NORMAL: no es cáliz ni daño. Los pelitos finos son normales: no son moho.
+
+BLOCK, por su defecto principal:
+- "Sobre madurez": claramente más oscura que las vecinas con la misma luz, color vino, morado o azulado, casi siempre opaca; o hundida, desinflada o soltando jugo. Es el defecto que más castiga la planta y el que más se pasa por alto: cuéntala aunque esté entera.
+- "Rota o aplastada": partida, desarmada, o con más de un cuarto de los granitos reventados.
+- "Inmadura": con una zona clara naranja, rosada pálida, amarilla o verdosa. Roja clara pareja es buena.
+- "Con cáliz": se ven hojitas verdes o el palito pegado, o el centro blanco lleno.
+- "Drupéolos blancos": granitos blancos o beige sin color, por sol. El reflejo de la luz no cuenta.
+- "Muy chica": menos de la mitad del tamaño de las demás, o deforme con pocos granitos.
+
+DESCARTE:
+- "Moho o pudrición": pelusa gris o blanca que tapa los granitos, o zona café podrida.
+- "Insectos": insecto, larva o huevos a la vista.
+- "Hojas o basura": hojas, palos, tierra u otra cosa que no es fruta.
+
+CUIDADO CON LA LUZ: puede haber mitad sol y mitad sombra. En la sombra toda la fruta se ve más oscura y al sol más clara o quemada: compara cada fruta solo con las vecinas que tienen la misma luz. Si no alcanzas a distinguir una fruta, no la cuentes. No inventes defectos y tampoco los perdones.
+
+Cómo contar: divide cada parte en una cuadrícula de 3 por 3 y mira cada zona por separado. En cada zona cuenta las frutas que se ven bien y después cuántas de esas tienen cada defecto. Cada fruta va en un solo defecto.
+
+Responde solo JSON: {"partes": [exactamente 4, una por cada parte de la bandeja y en su orden, sin la lámina: {"es_frambuesa": true|false, "zonas": [9 listas, de izquierda a derecha y de arriba a abajo, cada una con 10 números en este orden: frutas que se ven, Sobre madurez, Rota o aplastada, Inmadura, Con cáliz, Drupéolos blancos, Muy chica, Moho o pudrición, Insectos, Hojas o basura], "marcas": [{"d": nombre del defecto, "b": [ymin, xmin, ymax, xmax] en escala 0 a 1000 sobre ESA parte}] las frutas malas más claras, máximo 12 por parte, con el cuadro ajustado a esa fruta}], "consejo": una frase corta y concreta para el productor, en español de Chile}`;
+const DESC131 = ['Moho o pudrición', 'Insectos', 'Hojas o basura'], VALE131 = ['Sobre madurez', 'Rota o aplastada', 'Inmadura', 'Con cáliz', 'Drupéolos blancos', 'Muy chica', ...DESC131];
+// Suma las 9 zonas de una parte
+const suma131 = p => { const Z = (p.zonas || []).filter(z => Array.isArray(z) && z.length === 10 && z.every(n => Number(n) >= 0)), t = k => Z.reduce((a, z) => a + Number(z[k]), 0); if (Z.length < 6 && p.es_frambuesa !== false) throw new Error('lenta'); return { ...p, zonas: undefined, frutas: t(0), defectos: VALE131.map((nombre, k) => ({ nombre, n: t(k + 1) })).filter(d => d.n) }; };
 
 const img131 = file => new Promise((ok, mal) => { const i = new Image(), u = URL.createObjectURL(file); i.onload = () => ok([i, u]); i.onerror = () => { URL.revokeObjectURL(u); mal(new Error('No se pudo abrir la foto')); }; i.src = u; });
-function corte131(i, x, y, w, h, max, q) { const e = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * e); c.height = Math.round(h * e); c.getContext('2d').drawImage(i, x, y, w, h, 0, 0, c.width, c.height); const d = c.toDataURL('image/jpeg', q); c.width = c.height = 0; return d; }
+function corte131(i, x, y, w, h, max, q) { const e = Math.min(max / Math.max(w, h), 2), c = document.createElement('canvas'); c.width = Math.round(w * e); c.height = Math.round(h * e); c.getContext('2d').drawImage(i, x, y, w, h, 0, 0, c.width, c.height); const d = c.toDataURL('image/jpeg', q); c.width = c.height = 0; return d; }
 // Luz y nitidez, medidas en el teléfono antes de gastar tiempo en la IA
 function calidad131(i) {
   const W = 480, H = Math.max(1, Math.round(W * i.height / i.width)), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0, W, H);
@@ -23,44 +39,61 @@ function calidad131(i) {
 }
 const mala131 = q => q.luz < 32 ? 'oscura' : q.nit < NIT131 ? 'movida' : '';
 const NIT131 = 2;
+// Busca dónde está la fruta (la mancha roja más grande) para no gastar la mirada en el piso, y mira si le pega sol a la mitad
+function fruta131(i) {
+  const N = 48, E = N * 6 / Math.max(i.width, i.height), gw = Math.max(4, Math.round(i.width * E / 6)), gh = Math.max(4, Math.round(i.height * E / 6)), W = gw * 6, H = gh * 6, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0, W, H);
+  const p = g.getImageData(0, 0, W, H).data, R = new Float32Array(gw * gh), L = new Float32Array(gw * gh);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = (y * W + x) * 4, a = p[k], b = p[k + 1], d = p[k + 2], n = (y / 6 | 0) * gw + (x / 6 | 0); L[n] += a / 36; if (a > 35 && a > b * 1.6 && a > d * 1.1) R[n] += 1 / 36; }
+  const V = new Uint8Array(gw * gh); let M = [];
+  for (let n = 0; n < V.length; n++) { if (V[n] || R[n] < .5) continue; const q = [n], C = []; V[n] = 1; while (q.length) { const m = q.pop(), x = m % gw, y = m / gw | 0; C.push(m); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy, k = Y * gw + X; if (X >= 0 && Y >= 0 && X < gw && Y < gh && !V[k] && R[k] >= .5) { V[k] = 1; q.push(k); } } } if (C.length > M.length) M = C; }
+  if (M.length < gw * gh * .03) return { x: 0, y: 0, w: i.width, h: i.height, todo: true };
+  const xs = M.map(m => m % gw).sort((a, b) => a - b), ys = M.map(m => m / gw | 0).sort((a, b) => a - b), e = M.length * .01 | 0, x0 = Math.max(0, xs[e] - 1), x1 = Math.min(gw, xs[xs.length - 1 - e] + 2), y0 = Math.max(0, ys[e] - 1), y1 = Math.min(gh, ys[ys.length - 1 - e] + 2);
+  const l = M.map(m => L[m]).sort((a, b) => a - b), q = f => l[Math.min(l.length - 1, l.length * f | 0)];
+  return { x: x0 / gw * i.width, y: y0 / gh * i.height, w: (x1 - x0) / gw * i.width, h: (y1 - y0) / gh * i.height, sombra: q(.8) / Math.max(1, q(.2)) > 1.8 };
+}
 
 // Junta las partes: promedio según la fruta que se ve en cada una, y rango según cuánto cambian entre ellas
 function junta131(P, faltan) {
-  const V = P.map(p => { const f = Math.round(n56(p.frutas) || 0), de = Math.min(f, Math.max(0, Math.round(n56(p.descarte) || 0))), bl = Math.min(f - de, Math.max(0, Math.round(n56(p.block) || 0))); return { p, f, bl, de }; }).filter(x => x.p.es_frambuesa !== false && x.f > 0); if (!V.length) return { es_frambuesa: false };
+  const V = P.map(p => { const f = Math.round(n56(p.frutas) || 0), D = (p.defectos || []).filter(d => VALE131.includes(d.nombre) && n56(d.n) > 0), su = q => D.filter(d => DESC131.includes(d.nombre) === q).reduce((a, d) => a + n56(d.n), 0), de = Math.min(f, su(true)), bl = Math.min(f - de, su(false)); return { p: { ...p, defectos: D }, f, bl, de }; }).filter(x => x.p.es_frambuesa !== false && x.f > 0); if (!V.length) return { es_frambuesa: false };
+  // Las partes cubren lo mismo de bandeja: pesan igual aunque la IA haya contado distinto en cada una
+  if (V.every(x => x.f >= 30)) { const m = V.reduce((a, x) => a + x.f, 0) / V.length; V.forEach(x => { const k = m / x.f; x.f *= k; x.bl *= k; x.de *= k; x.p.defectos = x.p.defectos.map(d => ({ ...d, n: n56(d.n) * k })); }); }
   const sum = k => V.reduce((a, x) => a + x[k], 0), tot = sum('f'), bl = Math.round(sum('bl') / tot * 100), de = Math.round(sum('de') / tot * 100), b = Math.max(0, 100 - bl - de), D = {};
   const sd = Math.sqrt(V.reduce((a, x) => a + x.f * ((1 - (x.bl + x.de) / x.f) * 100 - b) ** 2, 0) / tot), an = Math.min(20, Math.max(5, sd) * (faltan ? 1.5 : 1));
   V.forEach(x => (x.p.defectos || []).forEach(d => { D[d.nombre] = (D[d.nombre] || 0) + Math.max(0, n56(d.n) || 0); }));
   const sD = Object.values(D).reduce((a, x) => a + x, 0) || 1;   // los defectos se ajustan para sumar lo mismo que block y descarte
-  return { es_frambuesa: true, v: 131, frutas_aprox: tot, buena_pct: b, block_pct: bl, descarte_pct: de, an: Math.round(an), faltan: faltan || 0,
-    defectos: Object.entries(D).map(([nombre, x]) => ({ nombre, pct: Math.round(x / sD * (bl + de)) })).filter(d => d.pct > 0), marcas: V.flatMap(({ p }) => (p.marcas || []).filter(m => Array.isArray(m.b) && m.b.length === 4).map(m => ({ t: m.t, d: m.d, b: [p.oy + m.b[0] / 2, p.ox + m.b[1] / 2, p.oy + m.b[2] / 2, p.ox + m.b[3] / 2].map(z => Math.round(Number(z))) }))) };
+  return { es_frambuesa: true, v: 131, frutas_aprox: Math.round(tot), buena_pct: b, block_pct: bl, descarte_pct: de, an: Math.round(an), faltan: faltan || 0,
+    defectos: Object.entries(D).map(([nombre, x]) => ({ nombre, pct: Math.round(x / sD * (bl + de)) })).filter(d => d.pct > 0), marcas: V.flatMap(({ p }) => (p.marcas || []).filter(m => VALE131.includes(m.d) && Array.isArray(m.b) && m.b.length === 4).map(m => ({ t: DESC131.includes(m.d) ? 'descarte' : 'block', d: m.d, b: [p.oy + m.b[0] * p.sy, p.ox + m.b[1] * p.sx, p.oy + m.b[2] * p.sy, p.ox + m.b[3] * p.sx].map(z => Math.round(Number(z))) }))) };
 }
 let ARCH131 = null;
 // Llamada corta: el modelo piensa poco y, si uno no contesta, la nube pasa al siguiente
+// Siempre el mismo modelo, porque cada uno es más o menos exigente; si está lleno, uno parecido, y si no, se espera y se repite
 async function ia131(partes) {
-  if (iaKey()) return llamarGemini(partes); let r; try { r = await fetch(IA_NUBE, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: IA_ANON, Authorization: 'Bearer ' + IA_ANON }, body: JSON.stringify({ partes, json: true, rapido: true }) }); } catch (e) { throw new Error('sin_senal'); }
+  if (iaKey()) return llamarGemini(partes); let u;
+  for (const [m, seg] of [['gemini-3.6-flash', 0], ['gemini-3.8-flash', 0], ['gemini-3.6-flash', 20], ['gemini-3.8-flash', 0]]) { if (seg) await new Promise(r => setTimeout(r, seg * 1000)); try { return await pide131(partes, m); } catch (e) { u = e; if (e.message === 'sin_senal') throw e; } }
+  throw u;
+}
+async function pide131(partes, modelo) {
+  let r; try { r = await fetch(IA_NUBE, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: IA_ANON, Authorization: 'Bearer ' + IA_ANON }, body: JSON.stringify({ partes, json: true, fino: true, lamina: true, modelo, nivel: 'low' }) }); } catch (e) { throw new Error('sin_senal'); }
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error === 'limite' ? 'limite' : 'ocupada'); return j.texto || '';
 }
 revisarFruta = async function (file, igual) {
   if (!file || !F) return; const yo = F, caja = () => F === yo ? $('#revRes') : null, t0 = Date.now(); let i, u;
   try { [i, u] = await img131(file); } catch (e) { return toast(e.message); }
-  const mal = igual ? '' : mala131(calidad131(i));
+  const Z = fruta131(i), mal = igual ? '' : Math.max(Z.w, Z.h) < 700 ? 'muy lejos' : mala131(calidad131(i));
   if (mal) {
     URL.revokeObjectURL(u); ARCH131 = file; const c = caja(); if (!c) return;
-    c.innerHTML = `<div class="ma131"><b>La foto salió ${mal}</b><p>${mal === 'oscura' ? 'Busca más luz y saca otra.' : 'Afirma el teléfono, toca la fruta para enfocar y saca otra.'}</p><button type="button" onclick="revisarFruta(ARCH131,true)">Usar esta igual</button></div>`; try { sonar('error'); } catch { } return;
+    c.innerHTML = `<div class="ma131"><b>La foto salió ${mal}</b><p>${mal === 'muy lejos' ? 'Acércate hasta que la bandeja llene la foto, o elige la foto original en vez de una captura.' : mal === 'oscura' ? 'Busca más luz y saca otra.' : 'Afirma el teléfono, toca la fruta para enfocar y saca otra.'}</p><button type="button" onclick="revisarFruta(ARCH131,true)">Usar esta igual</button></div>`; try { sonar('error'); } catch { } return;
   }
   const tic = () => { const c = caja(); if (c) c.innerHTML = `<div class="rv-esp"><span class="rv-sp"></span><div><b>Mirando la fruta de cerca, ${Math.round((Date.now() - t0) / 1000)} s</b><small>Puedes seguir llenando la compra.</small></div></div>`; };
   tic(); const iv = setInterval(tic, 1000);
   try {
-    const W = i.width, H = i.height, w = W / 2, h = H / 2, d = corte131(i, 0, 0, W, H, 1280, .75), Q = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => ({ ox: a * 500, oy: b * 500, d: corte131(i, a * w, b * h, w, h, 1400, .82) })); URL.revokeObjectURL(u);
+    const W = i.width, H = i.height, w = Z.w / 2, h = Z.h / 2, d = corte131(i, 0, 0, W, H, Math.min(1600, Math.max(W, H)), .75), Q = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => { const x = Z.x + a * w, y = Z.y + b * h; return { ox: x / W * 1000, oy: y / H * 1000, sx: w / W, sy: h / H, d: corte131(i, x, y, w, h, 1400, .85) }; }); URL.revokeObjectURL(u);
     const k = 'f' + id(); await fotoGuardar(k, d); (yo.fotos ||= []).push({ id: k, tipo: 'Fruta', ts: new Date().toISOString() }); if (F === yo) repintarFotos();
-    const mira = async par => { const t = await Promise.race([ia131([{ text: PROMPT131 }, ...par.map(q => ({ inline_data: { mime_type: 'image/jpeg', data: q.d.split(',')[1] } }))]), new Promise((_, no) => setTimeout(() => no(new Error('lenta')), 80000))]); const r = JSON.parse(String(t).replace(/^```json\s*|```$/g, '') || '{}'), L = (r.partes || []).slice(0, 2); if (L.length !== 2) throw new Error('lenta'); return { c: r.consejo || '', P: L.map((p, n) => ({ ...p, ox: par[n].ox, oy: par[n].oy })) }; };
-    // La segunda mitad tiene hasta 15 segundos más que la primera: es mejor media foto a tiempo que quedarse esperando
-    const T = [mira(Q.slice(0, 2)), mira(Q.slice(2))], corta = Promise.any(T).then(() => new Promise((_, no) => setTimeout(() => no(new Error('lenta')), 15000)), () => { throw new Error('lenta'); }); corta.catch(() => { });
-    const R = await Promise.allSettled(T.map(t => Promise.race([t, corta]))), ok = R.filter(x => x.status === 'fulfilled').map(x => x.value); if (!ok.length) throw R[0].reason;
-    const r = junta131(ok.flatMap(x => x.P), 4 - ok.length * 2), malo = x => Math.max(...x.P.map(p => ((n56(p.block) || 0) + (n56(p.descarte) || 0)) / Math.max(1, n56(p.frutas) || 1))), peor = ok.slice().sort((a, b) => malo(b) - malo(a))[0];
-    r.consejo = peor.c; r.fotoId = k; r.ts = new Date().toISOString(); if (igual) r.floja = 1; yo.revIA = r;
+    const mira = async par => { const t = await Promise.race([ia131([{ text: PROMPT131 }, ...par.map(q => ({ inline_data: { mime_type: 'image/jpeg', data: q.d.split(',')[1] } }))]), new Promise((_, no) => setTimeout(() => no(new Error('lenta')), 110000))]); const r = JSON.parse(String(t).replace(/^```json\s*|```$/g, '') || '{}'), L = (r.partes || []).slice(0, 4); if (L.length !== 4) throw new Error('lenta'); return { c: r.consejo || '', P: L.map((p, n) => ({ ...suma131(p), ox: par[n].ox, oy: par[n].oy, sx: par[n].sx, sy: par[n].sy })) }; };
+    const x = await mira(Q), r = junta131(x.P, 0);
+    r.consejo = x.c; r.fotoId = k; r.ts = new Date().toISOString(); if (igual) r.floja = 1; if (Z.sombra) { r.sombra = 1; r.an = Math.max(8, r.an || 0); } yo.revIA = r;
     try { sonar(r.es_frambuesa !== false && r.buena_pct >= 60 ? 'ok' : 'error'); } catch { } if (F !== yo) { if (S.compras.includes(yo)) guardar(); toast('La revisión de la fruta quedó lista'); }
-  } catch (e) { toast(e.message === 'lenta' ? 'La IA se demoró mucho. La foto quedó guardada, prueba de nuevo en un rato.' : e instanceof SyntaxError ? 'La IA respondió mal. Prueba de nuevo.' : msgError(e)); } finally { clearInterval(iv); }
+  } catch (e) { toast(e.message === 'lenta' ? 'La IA se demoró mucho. La foto quedó guardada, prueba de nuevo en un rato.' : e instanceof SyntaxError ? 'La IA respondió mal. Prueba de nuevo.' : ['limite', 'ocupada'].includes(e.message) ? 'La IA está llena por ahora. La foto quedó guardada: guarda el vale igual y prueba más rato.' : msgError(e)); } finally { clearInterval(iv); }
   if (F === yo) pintarRev();
 };
 
@@ -81,9 +114,9 @@ const _rh131 = revHTML; revHTML = function (r) {
    <div class="rv-mini m131"><div><span>Block</span><b>${pct(r.block_pct)}</b></div><div><span>Descarte</span><b>${pct(r.descarte_pct)}</b></div></div>
    ${r.defectos.slice().sort((a, c) => c.pct - a.pct).map(d => `<div class="an-f"><span>${esc(d.nombre)}</span><b>${pct(d.pct)}</b></div>`).join('')}
    ${r.consejo ? `<div class="rv-con">Para el productor: ${esc(r.consejo)}</div>` : ''}
-   <div class="rv-pie">${r.faltan ? 'Alcanzó a mirar solo la mitad de la foto. ' : ''}${r.floja ? 'La foto no estaba buena. ' : ''}${aj ? 'Corregido con los análisis de la planta. ' : contra131().length ? '' : 'Todavía no se ha comparado con la planta. '}Solo ve la fruta de arriba.</div>`;
+   <div class="rv-pie">${r.faltan ? 'Alcanzó a mirar solo la mitad de la foto. ' : ''}${r.floja ? 'La foto no estaba buena. ' : ''}${r.sombra ? 'Le pegaba sol a una parte: hazle sombra a toda la bandeja y sale más exacto. ' : ''}${aj ? 'Corregido con los análisis de la planta. ' : contra131().length ? '' : 'Todavía no se ha comparado con la planta. '}Solo ve la fruta de arriba.</div>`;
 };
-const _pr131 = pintarRev; pintarRev = function () { const r = _pr131.apply(this, arguments), p = $('#revRes>p.sub'); if (p && F && !F.revIA) p.textContent = 'Da vuelta un poco de fruta en la bandeja y saca una foto desde arriba, de cerca y con luz.'; return r; };
+const _pr131 = pintarRev; pintarRev = function () { const r = _pr131.apply(this, arguments), p = $('#revRes>p.sub'); if (p && F && !F.revIA) p.textContent = 'Da vuelta un poco de fruta, haz sombra a toda la bandeja y acércate hasta que llene la foto.'; return r; };
 // La planta también entrega análisis de otras frutas: no cuentan para la frambuesa
 const _cv131 = comoVaHTML; comoVaHTML = function () { const T = S.analisis; try { S.analisis = T.filter(esFram131); return _cv131.apply(this, arguments); } finally { S.analisis = T; } };
 const _ha131 = hojaAnalisis; hojaAnalisis = function () {
