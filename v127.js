@@ -1,18 +1,7 @@
 'use strict';
 // v127: Clima tiene su pantalla. En Inicio queda una tarjeta corta que se toca; adentro el día se recorre con el dedo, hora por hora, y se ve por qué no conviene cosechar.
 let CL127 = null, HS127 = null, AN127 = 0;   // día elegido, hora elegida, animación
-// d.mj[h] = cuántos pronósticos dejan la fruta mojada a las h, con la misma película de agua de tClase
-const _td127 = tDias; tDias = function (j) {
-  const D = _td127.apply(this, arguments), T = {}, H = j.hourly; H.time.forEach((t, i) => { T[t] = i; });
-  const ok = x => x !== null && x !== undefined, med = L => { const s = L.filter(ok).sort((a, b) => a - b), n = s.length; return n ? (s[(n - 1) >> 1] + s[n >> 1]) / 2 : 0; }, ev = H.time.map((_, i) => med(T_MOD.map(m => (H['et0_fao_evapotranspiration_' + m] || [])[i])));
-  D.forEach(d => {
-    const c = Array(24).fill(0), a = T[`${tMas(d.f, -1)}T00:00`]; if (a === undefined) return;
-    T_MOD.forEach(m => { const P = H['precipitation_' + m] || [], E = H['et0_fao_evapotranspiration_' + m] || []; if (!ok(P[a + 30])) return; let w = 0; for (let k = 0; k < 48; k++) { const i = a + k; w = Math.max(0, Math.min(.6, w + (P[i] || 0)) - (ok(E[i]) ? E[i] : ev[i] || 0)); if (k >= 24 && w > .05) c[k - 24]++; } });
-    d.mj = c;
-  });
-  return D;
-};
-const moj127 = (d, h) => !!d.mj && d.mj[h] / d.n >= .5, llu127 = x => !!x && x[0] / x[2] >= .5 && x[1] >= .1;
+const moj127 = (d, h) => !!d.sec && d.sec[h] / d.n < .5, llu127 = x => !!x && x[0] / x[2] >= .5 && x[1] >= .1;
 // "de 9 a 21, más fuerte de 11 a 15". Vacío si no queda lluvia ese día
 function tx127(d) {
   const a = d.f === HOY() ? new Date().getHours() : 0, L = (d.hr || []).map((x, h) => [x, h]).filter(([x, h]) => h >= a && llu127(x)), F = L.filter(([x]) => x[1] >= 1);
@@ -27,7 +16,7 @@ const barras127 = (V, max, cls) => V.map((x, i) => `<i class="${cls(x, i)}"><u s
 
 // Tarjeta de Inicio
 const _ca127 = card112; card112 = function () {
-  aplica122(); const D = dias112(), d = foco112(); if (!d || !d.hr || !d.mj) return _ca127.apply(this, arguments);
+  aplica122(); const D = dias112(), d = foco112(); if (!d || !d.hr || !d.sec) return _ca127.apply(this, arguments);
   const t = tx127(d), M = d.hr.map(x => x ? x[1] : 0), vieja = Date.now() - T112.h > 3 * 36e5;
   return `<section class="cj93 ti112 c127 ${d.v}"><button type="button" class="ab127" onclick="abre127('${d.f}')"><span class="ti-h">${ico112(d.v === 'si' && d.poca ? 'duda' : d.v)}<span><b class="ti-t">${tTexto(d, D, HOY()).t}</b><em>${vieja ? 'Pronóstico viejo, revisa tu internet' : tl127(d)}</em></span></span>
    ${t ? `<span class="mi127">${barras127(M, Math.max(2, ...M), () => '')}</span><span class="ej127"><small>0</small><small>6</small><small>12</small><small>18</small><small>24</small></span>` : ''}<span class="ve127">Ver el clima<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>${tira127(D, d.f)}</section>`;
@@ -39,11 +28,12 @@ hojaDia112 = f => { cerrar(); abre127(f); };
 // La hora que más importa: la lluvia más fuerte antes de las 21; si no llueve, las 10
 function hora127(d) { let b = 10, m = 0; d.hr.forEach((x, h) => { if (x && h >= 7 && h < 21 && llu127(x) && x[1] > m) { m = x[1]; b = h; } }); return b; }
 function porque127(d) {
-  const mm = d.no + d.ma, hm = [7, 8, 9, 10, 11, 12, 13].filter(h => moj127(d, h)).length, G = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12c20 27 28 40 28 52a28 28 0 0 1-56 0c0-12 8-25 28-52z" fill="#4A90E2"/></svg>', SOL = '<svg viewBox="0 0 40 40" aria-hidden="true">' + IC112.sol + '</svg>';
+  const mm = d.no + d.ma, G = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12c20 27 28 40 28 52a28 28 0 0 1-56 0c0-12 8-25 28-52z" fill="#4A90E2"/></svg>', SOL = '<svg viewBox="0 0 40 40" aria-hidden="true">' + IC112.sol + '</svg>';
   const CJ = ok => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 40h72l-7 42H21z" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"/><path d="M32 54v15M50 54v15M68 54v15" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle cx="76" cy="28" r="20" fill="${ok ? 'var(--ok)' : 'var(--bad)'}"/><path d="${ok ? 'M67 28l7 7 12-13' : 'M69 21l14 14M83 21L69 35'}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const P = d.visto && d.visto !== 'seca' ? ['Por qué esperar', [G, D122[d.visto], 'dice el productor']] : d.v === 'no' || d.v === 'duda' ? [d.v === 'no' ? 'Por qué no cosechar' : 'Por qué esperar', [G, `${MM126(mm)} mm`, 'antes de las 14']] : d.v === 'tarde' ? ['Por qué cosechar temprano', [G, `Desde las ${d.hora || 14}`, 'empieza a llover']] : d.visto === 'seca' ? ['Por qué se puede', [SOL, 'Seca', 'dice el productor']] : ['Por qué se puede', [mm >= .3 ? G : SOL, mm >= .3 ? 'Poquita' : 'Sin lluvia', mm >= .3 ? `${MM126(mm)} mm y se seca` : 'antes de las 14']];
+  const va = d.va || [0, 0], esp = d.visto && d.visto !== 'seca';
+  const P = esp ? ['Por qué esperar', [G, D122[d.visto], 'dice el productor']] : d.v === 'no' ? ['Por qué no', [G, `${MM126(mm)} mm`, 'antes de las 14']] : d.visto === 'seca' ? ['Por qué sí', [SOL, 'Seca', 'dice el productor']] : ['Por qué sí', [mm >= .3 && va[1] >= 14 ? G : SOL, mm >= .3 && va[1] >= 14 ? 'Poquita' : 'Sin lluvia', mm >= .3 && va[1] >= 14 ? `${MM126(mm)} mm y se seca` : `de ${va[0]} a ${va[1]}`]];
   const mal = d.v === 'no' || d.v === 'duda' || (d.visto && d.visto !== 'seca');
-  const L = [P[1], mal ? [fru127(1), hm ? `${hm} de 7 horas` : 'Puede mojarse', hm ? 'mojada en la cosecha' : 'mientras cosechan'] : [fru127(0), 'Fruta seca', d.desde > 8 ? `desde las ${d.desde}` : 'desde temprano'], mal || d.v === 'tarde' ? [CJ(0), 'Block', d.v === 'tarde' ? 'si se moja' : 'o la rechazan'] : [CJ(1), 'La reciben', 'en la planta']];
+  const L = [P[1], mal ? [fru127(1), esp ? 'Mojada' : d.por === 'dano' ? 'Se ablanda' : va[1] > va[0] ? `Seca de ${va[0]} a ${va[1]}` : 'No se seca', esp ? 'que esperen' : d.por === 'dano' ? 'aunque se seque' : 'necesitan 4 horas'] : [fru127(0), 'Fruta seca', d.desde > 8 ? `desde las ${d.desde}` : 'desde temprano'], mal ? [CJ(0), 'Block', 'o la rechazan'] : [CJ(1), 'La reciben', 'en la planta']];
   return `<section class="cj93 pq127"><h2>${P[0]}</h2><div>${L.map(([s, a, b]) => `<span>${s}<b>${a}</b><small>${b}</small></span>`).join('<i></i>')}</div></section>`;
 }
 function cayo127() {
@@ -57,22 +47,22 @@ function cayo127() {
 }
 const lee127 = (V, i) => `${i < 24 ? 'Ayer' : 'Hoy'} de ${i % 24} a ${i % 24 + 1}, <b>${MM126(+V[i])} mm</b>`;
 function cuerpo127() {
-  aplica122(); const D = dias112(); let d = D.find(x => x.f === CL127) || foco112(); if (!d || !d.hr || !d.mj) return `<div id="cl127">${T112.mal ? '<p class="empty">No pude leer el pronóstico. Revisa tu internet.</p><button type="button" class="btn" onclick="trae112(true)">Probar de nuevo</button>' : '<p class="empty">Buscando el pronóstico…</p>'}</div>`;
+  aplica122(); const D = dias112(); let d = D.find(x => x.f === CL127) || foco112(); if (!d || !d.hr || !d.sec) return `<div id="cl127">${T112.mal ? '<p class="empty">No pude leer el pronóstico. Revisa tu internet.</p><button type="button" class="btn" onclick="trae112(true)">Probar de nuevo</button>' : '<p class="empty">Buscando el pronóstico…</p>'}</div>`;
   CL127 = d.f; if (HS127 === null) HS127 = hora127(d); const x = tTexto(d, D, HOY()), M = d.hr.map(q => q ? q[1] : 0), mx = Math.max(2, ...M), vieja = Date.now() - T112.h > 3 * 36e5, hm = new Date(T112.h).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
-  const Q = d.quien.map(([i, k, ta]) => ({ n: Q121[i], a: AC125[i], m: k > 1 || ta, t: k === 3 ? 'Mojada' : k === 2 ? 'A medias' : ta ? 'En la tarde' : k ? 'Poquita' : 'Seca' })).sort((a, b) => b.a - a.a);
+  const Q = d.quien.map(([i, , , h]) => ({ n: Q121[i], a: AC125[i], m: (h || 0) < 4, t: h === 8 ? 'Todas' : `${h || 0} h` })).sort((a, b) => b.a - a.a);
   return `<div id="cl127">${tira127(D, d.f)}
-  <section class="cj93 ti112 g127 ${d.v}"><b class="ti-t">${x.t}</b><p class="qh127">${x.c}</p>
+  <section class="cj93 ti112 g127 ${d.v}">${decide128(d, x)}
    <div class="es127" id="es127"></div>
    <div class="li127" id="li127" role="slider" tabindex="0" aria-label="Hora del día" aria-valuemin="0" aria-valuemax="23"><div class="fa127"><span>Cosechan</span><span>Retiras</span></div><div class="ba127">${barras127(M, mx, (q, h) => d.hr[h] && d.hr[h][0] / d.hr[h][2] >= 1 / 3 && !llu127(d.hr[h]) ? 'qz' : '')}</div><div class="hu127">${M.map((_, h) => `<i class="${moj127(d, h) ? 'm' : ''}"></i>`).join('')}</div></div>
    <div class="ej127"><small>0</small><small>6</small><small>12</small><small>18</small><small>24</small></div>
    <div class="le127"><span><i class="a"></i>Lluvia</span><span><i class="m"></i>Fruta mojada</span><span><i class="s"></i>Fruta seca</span></div>
    <strong class="to127">${tl127(d)}</strong></section>
   ${porque127(d)}
-  <button type="button" class="btn p" onclick="avisa112('${d.f}')">Avisar a los productores</button>
+  ${quien128(d)}
   <section class="cj93">${cua124(d)}</section>
   ${cayo127()}
   ${pre122() ? `<section class="cj93">${pre122().replace('productor?', 'productor hoy?')}</section>` : ''}
-  <section class="cj93 qu127"><h2>Quién lo dice</h2>${barra121(d)}<div class="en127"><small>Aciertos en un año</small><small>Fruta</small></div>${Q.map(q => `<div><span>${q.n}</span><i><u style="width:${q.a}%"></u></i><em>${q.a}%</em><b class="${q.m ? 'm' : ''}">${q.t}</b></div>`).join('')}</section>
+  <section class="cj93 qu127"><h2>Quién lo dice</h2>${barra121(d)}<div class="en127"><small>Aciertos en un año</small><small>Horas secas de 7 a 15</small></div>${Q.map(q => `<div><span>${q.n}</span><i><u style="width:${q.a}%"></u></i><em>${q.a}%</em><b class="${q.m ? 'm' : ''}">${q.t}</b></div>`).join('')}</section>
   ${T112.push ? '' : '<button type="button" class="btn" onclick="activa112(this)">Avísame si va a llover</button>'}
   <p class="ti-f ${vieja ? 'mal' : ''}">${vieja ? 'Pronóstico viejo, de las' : 'Actualizado a las'} ${hm}. Datos de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></div>`;
 }
@@ -117,5 +107,5 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .me127{margin-top:16px}.me127>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:16px}.me127 .ba127{height:64px;padding-top:8px;touch-action:pan-y;cursor:pointer;border-bottom:2px solid var(--line)}.me127 .ba127 i{padding:0 .5px}.me127 .ba127 i.hoy{box-shadow:inset 1px 0 var(--tx2)}
 .qu127>div:not(.ac121){display:grid;grid-template-columns:1fr 56px 38px 82px;align-items:center;gap:8px;min-height:42px;border-top:1px solid var(--line);font-size:15px;line-height:1.2}.qu127 .en127{display:flex!important;justify-content:space-between;border:0!important;min-height:30px!important}.en127 small{font-size:13px;color:var(--tx2)}.qu127>div:not(.ac121)>i{height:7px;border-radius:4px;background:color-mix(in srgb,var(--tx) 10%,transparent);overflow:hidden}.qu127>div:not(.ac121)>i>u{display:block;height:100%;background:var(--tx2)}.qu127 em{font-style:normal;font-size:14px;color:var(--tx2)}.qu127>div:not(.ac121)>b{text-align:right;color:#D81B60}.qu127>div>b.m{color:#3B7FD0!important}
 </style>`);
-if (!T112.d || !T112.d[0] || !T112.d[0].mj) T112.h = 0;
+if (!T112.d || !T112.d[0] || !T112.d[0].sec) T112.h = 0;
 render(); trae112();
