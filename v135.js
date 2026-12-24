@@ -15,7 +15,7 @@ function pesos135() {
 // Lo que sabe el equipo
 function peso135T() {
   const L = pesos135(), p = S.cfg.pesa135; if (!L.length) return '';
-  return `PESO, CUENTA EXACTA, kilos con cajas (fecha; pesó él; pesó la planta; diferencia): ${L.slice(0, 12).map(x => `${dm98(x.v.fecha)}; ${coma135(x.mio)}; ${coma135(x.pl)}; ${mas135(x.dif)}${x.casa ? `; la carga completa en su casa pesó ${coma135(x.casa)}` : ''}`).join(' | ')}. SUMA: ${mas135(suma(L, x => x.dif))} kilos en ${L.length} cargas. La planta paga los kilos que pesa ella. Causa todavía sin probar. Posibles: el descuento del pallet o la pesa de la planta, una caja sin anotar o anotada dos veces al pesar por tandas, cajas mezcladas con las del tata, su propia pesa. El redondeo a kilos cerrados y el agua que pierde la fruta explican cerca de 1 kilo, no 4. ${p ? `Probó su pesa el ${dm98(p.f)}: con ${coma135(p.real)} kilos marcó ${coma135(p.marca)}.` : 'Todavía no prueba su pesa con un peso conocido.'}`;
+  return `PESO, CUENTA EXACTA, kilos con cajas (fecha; pesó él; pesó la planta; diferencia): ${L.slice(0, 12).map(x => `${dm98(x.v.fecha)}; ${coma135(x.mio)}; ${coma135(x.pl)}; ${mas135(x.dif)}${x.casa ? `; la carga completa en su casa pesó ${coma135(x.casa)}` : ''}`).join(' | ')}. SUMA: ${mas135(suma(L, x => x.dif))} kilos en ${L.length} cargas. La planta paga los kilos que pesa ella. Causa todavía sin probar. Posibles: el descuento del pallet o la pesa de la planta, una caja sin anotar o anotada dos veces al pesar por tandas, cajas mezcladas con las del tata, su propia pesa. El redondeo a kilos cerrados y el agua que pierde la fruta explican cerca de 1 kilo, no 4. ${p ? `Probó su pesa el ${dm98(p.f)}: con ${coma135(p.real)} kilos marcó ${coma135(p.marca)}. ${p.carga === 'bien' ? 'Con unos 20 kilos encima también subió justo.' : p.carga === 'mal' ? 'Con carga encima NO subió justo: su pesa falla con peso.' : p.real < 10 ? 'Es poco peso: falta probarla con carga.' : ''}` : 'Todavía no prueba su pesa con un peso conocido.'}`;
 }
 // ---------- Pesar la carga completa antes de salir ----------
 const suma135 = k => suma(comprasDe(k), c => num(c.bruto));
@@ -32,9 +32,13 @@ function ponCasa135(i, b) {
 // ---------- Probar la pesa ----------
 function pesaTxt135() {
   const p = S.cfg.pesa135; if (!p) return ''; const e = p.marca - p.real, pc = Math.abs(e / p.real * 100);
-  return pc <= 1 ? `<p class="av135 bien">Tu pesa está buena. Con ${coma135(p.real)} kg marcó ${coma135(p.marca)}.</p>` : `<p class="av135 mal">Tu pesa marca ${coma135(pc)}% de ${e > 0 ? 'más' : 'menos'}. Arréglala o cámbiala antes de comprar con ella.</p>`;
+  // Con 1 o 2 kilos casi cualquier pesa marca bien: falta ver si sube lo mismo cuando ya tiene carga encima
+  if (pc <= 1 && p.real < 10 && !p.carga) return `<p class="av135 bien">Con ${coma135(p.real)} kg marca bien.</p><p>Falta probarla con peso. Deja unos 20 kg de fruta en la pesa, mira cuánto marca y pon encima lo mismo que usaste.</p><p><b>¿Subió ${coma135(p.real)} kg justos?</b></p><div class="dos135"><button type="button" class="btn" onclick="cargaPesa135(true,this)">Sí</button><button type="button" class="btn" onclick="cargaPesa135(false,this)">No</button></div>`;
+  if (p.carga === 'mal') return '<p class="av135 mal">Con carga tu pesa no marca bien. Arréglala o cámbiala antes de comprar con ella.</p>';
+  return pc <= 1 ? `<p class="av135 bien">Tu pesa está buena. Con ${coma135(p.real)} kg marcó ${coma135(p.marca)}${p.carga ? ', y con carga encima también subió justo' : ''}.</p>` : `<p class="av135 mal">Tu pesa marca ${coma135(pc)}% de ${e > 0 ? 'más' : 'menos'}. Arréglala o cámbiala antes de comprar con ella.</p>`;
 }
-const prueba135 = () => `<div class="pz135"><p>Usa algo que sepas cuánto pesa, como un bidón con 20 litros de agua, que son 20 kg más el bidón vacío.</p><div class="dos135"><label>Pesa de verdad<input class="re" inputmode="decimal" placeholder="20"></label><label>Marca tu pesa<input class="ma" inputmode="decimal" placeholder="20"></label></div><button type="button" class="btn" onclick="ponPesa135(this)">Comprobar</button><div class="rs135">${pesaTxt135()}</div></div>`;
+function cargaPesa135(ok, b) { S.cfg.pesa135.carga = ok ? 'bien' : 'mal'; guardar(); try { sonar('ok'); } catch { } b.closest('.rs135').innerHTML = pesaTxt135(); }
+const prueba135 = () => `<div class="pz135"><p>Usa algo que sepas cuánto pesa, como mancuernas, discos o un saco sellado.</p><div class="dos135"><label>Pesa de verdad<input class="re" inputmode="decimal" placeholder="20"></label><label>Marca tu pesa<input class="ma" inputmode="decimal" placeholder="20"></label></div><button type="button" class="btn" onclick="ponPesa135(this)">Comprobar</button><div class="rs135" aria-live="polite">${pesaTxt135()}</div></div>`;
 function ponPesa135(b) {
   const c = b.closest('.pz135'), v = q => num(c.querySelector(q).value.replace(',', '.')), re = v('.re'), ma = v('.ma');
   if (!(re > 0 && ma > 0)) { try { sonar('error'); } catch { } return toast('Escribe los dos pesos'); }
@@ -73,7 +77,7 @@ cerrarCarga = (_c => function (kid) {
 // En Recibir: si la pesa no se ha probado esta semana, se puede probar ahí mismo
 armar108 = (_a => function () {
   const r = _a.apply(this, arguments), rom = document.querySelector('#rec108 .rom108'), p = S.cfg.pesa135; if (!rom || esSec() || !F._nuevo || document.querySelector('#rec108 .pz135')) return r;
-  if (!p || p.f < masDias(HOY(), -7) || Math.abs(p.marca / p.real - 1) > .01) rom.insertAdjacentHTML('afterend', `<details class="pa135 re135"><summary><span>${p && p.f >= masDias(HOY(), -7) ? 'Tu pesa está marcando mal' : 'Prueba tu pesa antes de empezar'}</span></summary>${prueba135()}</details>`); return r;
+  if (!p || p.f < masDias(HOY(), -7) || Math.abs(p.marca / p.real - 1) > .01 || p.carga === 'mal' || (p.real < 10 && !p.carga)) rom.insertAdjacentHTML('afterend', `<details class="pa135 re135"><summary><span>${p && p.f >= masDias(HOY(), -7) ? (p.real < 10 && !p.carga && Math.abs(p.marca / p.real - 1) <= .01 ? 'Falta probar tu pesa con carga' : 'Tu pesa está marcando mal') : 'Prueba tu pesa antes de empezar'}</span></summary>${prueba135()}</details>`); return r;
 })(armar108);
 // El peso de la caja: la verde la descuentan distinto, y esa ganancia se compara con lo que falta en la pesa de la planta
 peso100 = function (L) {
