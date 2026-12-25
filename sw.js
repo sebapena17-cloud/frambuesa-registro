@@ -1,4 +1,4 @@
-const VERSION='frambuesa-v191';const BASE=['./','index.html','fruta108.jpg','icon-192.png','icon-512.png','apple-touch-icon.png','manifest.json','icon.svg'];
+const VERSION='frambuesa-v192';const BASE=['./','index.html','fruta108.jpg','icon-192.png','icon-512.png','apple-touch-icon.png','manifest.json','icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(BASE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // La página: se espera la red 4 segundos; con mala señal parte con la copia guardada y la nueva queda lista para la próxima

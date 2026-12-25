@@ -10220,7 +10220,7 @@ function local101(pregunta) {
   if (/gramo|peso de (la|las|mi|mis) caja|peso de caja|\btara\b|descuent/.test(q)) {
     const r = peso100(C), ve = suma(C, c => num(cxtDe(c).Verde) * num(c.precio)) * (0.32 - num(S.cfg.taraPlanta)), nv = suma(C, c => num(cxtDe(c).Verde));
     return { t: `${verbo100(r)} por el peso de la caja${de}, ${t}`, n: clp(Math.abs(r.p)), L: [['Cajas', r.n], ['Kilos a tu favor', kg(r.kg)], ['Le descuentas al productor', g100(S.cfg.taraBandeja)], ['Te descuenta la planta', g100(S.cfg.taraPlanta)]],
-      nota: 'Ya está dentro de tu ganancia.' + (nv && ve > 0 ? ` Ojo: por las ${nv} verdes la planta parece descontar 320 g. Si se confirma, serían ${clp(Math.round(r.p - ve))}.` : '') };
+      nota: '' };
   }
   if (/me (deben|debe|falta que|tienen que pagar)|por cobrar/.test(q)) { const f = finanzas(); return { t: 'Te deben las plantas', n: clp(f.totCobrar), L: f.cobrar.map(x => [`${comp(x.v.compId).nombre.trim()}, vence ${dm98(x.vence)}`, clp(x.monto)]), nota: f.cobrar.length ? '' : 'Nadie te debe por fruta.' }; }
   if (/\bdebo\b|por pagar|tengo que pagar|pagarle|falta pagar/.test(q)) { const f = finanzas(), L = f.pagar.filter(x => !p || x.pid === p.id); return { t: 'Debes' + (p ? ' a ' + p.nombre.trim() : ' a los productores'), n: clp(suma(L, x => x.monto)), L: p ? [] : L.map(x => [prod(x.pid).nombre.trim(), clp(x.monto)]), nota: L.length ? '' : 'Estás al día.' }; }
@@ -10242,7 +10242,7 @@ function datos101() {
   const A = [`Hoy ${HOY()}. Temporada desde ${S.cfg.temporadaDesde}. Montos en pesos chilenos.`,
     `GANANCIA temporada ${P(g.tot)}: plantas pagan sin IVA ${P(g.neto)}, fruta ${P(g.fruta)}, combustible propio ${P(g.comb)}, otros gastos ${P(g.otros)}.`,
     `POR KILO: Sebastián paga ${P(x.c)} al productor y la planta le paga ${P(x.v)}. Diferencia ${P(x.v - x.c)} por kilo antes de gastos. Subir esa diferencia o mover más kilos es lo que más cambia su ganancia.`,
-    `PESO DE CAJA: Sebastián ${r.p < 0 ? 'PIERDE' : 'GANA'} ${P(Math.abs(r.p))} con esto en ${r.n} cajas (${n(Math.abs(r.kg))} kg), ya incluidos en la ganancia. Él descuenta ${Math.round(S.cfg.taraBandeja * 1000)} gramos por caja al productor y la planta le descuenta solo ${Math.round(S.cfg.taraPlanta * 1000)} gramos a él. ${r.p > 0 ? 'No es una pérdida. El riesgo es que un productor pese la caja y reclame.' : ''} En cajas verdes descuenta 320, comprobado con sus hojas. Parte de esto se pierde porque la planta pesa menos que él.`,
+    `PESO DE CAJA: Sebastián ${r.p < 0 ? 'PIERDE' : 'GANA'} ${P(Math.abs(r.p))} con esto en ${r.n} cajas (${n(Math.abs(r.kg))} kg) en la temporada. Es una parte de su ganancia: si pregunta cuánto gana con las cajas, dale este número y no le digas que ya está incluido. Él descuenta ${Math.round(S.cfg.taraBandeja * 1000)} gramos por caja al productor y la planta le descuenta solo ${Math.round(S.cfg.taraPlanta * 1000)} gramos a él. ${r.p > 0 ? 'No es una pérdida. El riesgo es que un productor pese la caja y reclame.' : ''} En cajas verdes descuenta 320, comprobado con sus hojas. Parte de esto se pierde porque la planta pesa menos que él.`,
     `PLATA: efectivo ${P(s.efectivo)}, banco ${P(s.banco)}. Le deben las plantas ${P(f.totCobrar)}${f.cobrar[0] ? ` (es normal: pagan a plazo, lo primero vence el ${f.cobrar[0].vence}, vencido hoy ${P(f.vencido)})` : ''}. Debe a productores ${P(f.totPagar)}.`,
     `CAJAS en su casa: ${st.n ?? 'sin contar'}. Etapa: ${etapa98().e}. ${etapa98().t}`,
     'SEMANAS (lunes: kg comprados, kg vendidos, cajas compradas): ' + semanas98().slice(-8).map(w => `${w.k}: ${n(w.kgC)}, ${n(w.kg)}, ${w.cjC}`).join(' | '),
@@ -12864,6 +12864,7 @@ function lunes134() {
 const REGLAS134 = `REGLAS
 - Español de Chile, simple y cercano, le hablas de tú. Sin emojis, paréntesis, títulos ni garabatos. Le aburre leer: frases cortas.
 - Escribe los números con cifras, nunca con letras: $7.225, 36 kilos. Salen de los DATOS, copiados tal cual. Nunca inventes. Si algo no está anotado, dilo.
+- Contesta exactamente lo que pregunta, en la primera frase y con el número en la unidad que pidió: por caja, por kilo o por 100 kilos. Si pide una parte de la ganancia, da esa parte sola. Nunca contestes que eso ya está incluido, ni lo retes por preguntar.
 - Una propuesta dice qué hacer, con quién, cuándo y cuánta plata mueve. Nada de consejos generales ni de no hacer nada porque la ganancia es chica: si es chica, hay que mejorarla.
 - No propongas pedirle más precio a la planta si no hay más volumen asegurado u otra oferta real, confirmada.
 - Compara por la plata que queda al final, no por el precio por kilo. El pago del lunes lo cubre el préstamo de su abuelo: no lo pongas como problema ni como error.
@@ -13154,13 +13155,17 @@ function presta136() {
   return { debe: Math.round(debe), viene: Math.round(viene) };
 }
 const dia136 = c => num(c.diasPago) ? ({ 7: 'cada semana', 15: 'cada quincena', 30: 'a 30 días' }[num(c.diasPago)] || `a ${num(c.diasPago)} días`) : '';
+function cajaKg147() {   // kilos extra por kilo comprado, con cajas azules
+  const C = S.compras.filter(c => enTemporada(c) && num(c.bandejas) && kgNeto(c) > 0), n = suma(C, c => num(c.bandejas)), kc = n ? suma(C, kgNeto) / n : 2.1; return (num(S.cfg.taraBandeja) - azul135()) / kc;
+}
 function plantas136() {
   const casa = S.cfg.casa, K = S.cfg.km136 ||= {};
   return S.compradores.filter(c => S.ventas.some(v => v.compId === c.id) && c.ubic).map(c => {
     const V = S.ventas.filter(v => v.compId === c.id && num(v.precio)).sort((a, b) => b.fecha.localeCompare(a.fecha)); let nuevo = null; try { nuevo = histPrecios(c).slice(-1)[0]; } catch { }
     const ult = num(V[0]?.precio), precio = nuevo && V[0] && nuevo.fecha > V[0].fecha && num(c.precio) ? num(c.precio) : ult || num(c.precio);
     let kc = 0, kp = 0, n = 0; V.forEach(v => { const q = compraDeVenta(v).kgs, r = num(v.kgRec), f = num(v.kgFact); if (!q || !r) return; kc += q; kp += f ? Math.min(f, r) : r; n++; });
-    const fac = n >= 3 && kc ? Math.min(1, kp / kc) : 1, fijo = casa ? kmFijo('casa', 'e:' + c.id) : null, g = K[c.id], km = fijo ?? (g && casa && g.u === String([casa, c.ubic]) ? g.km : null);
+    // Con pocas cargas pesadas se usa lo más bajo entre lo que pasó y lo que darían las cajas si las dos pesas marcan igual
+    const md = kc ? kp / kc : 0, es = 1 + cajaKg147(), fac = n >= 3 ? md : md ? Math.min(md, es) : 1, fijo = casa ? kmFijo('casa', 'e:' + c.id) : null, g = K[c.id], km = fijo ?? (g && casa && g.u === String([casa, c.ubic]) ? g.km : null);
     return { c, nom: c.nombre.trim(), precio, ult, n, fac, real: precio * fac, km };
   }).sort((a, b) => (a.km ?? 999) - (b.km ?? 999)).slice(0, 2);
 }
@@ -13178,7 +13183,7 @@ function compara136(kid) {
   return { a, b, kg, dif, kms, pet, justo, gana, abierta: !!k, prueba: a.n < 3 || b.n < 3, desde: b.real > a.real && pet != null ? Math.ceil(pet / (b.real - a.real)) : null };
 }
 const tit136 = x => x.justo ? `Casi empatan. ${x.a.nom} queda más cerca` : `${x.gana.nom} te deja ${clp(Math.abs(x.dif))} más`;
-const col136 = (p, x) => `<div class="${x.gana === p ? 'si' : ''}"><b>${esc(p.nom)}</b><strong>${clp(Math.round(p.real))}</strong><small>${p.fac < .995 ? `por kilo. Paga ${clp(p.precio)}, pero te cuenta ${coma135(p.fac * 100)} de cada 100 kilos` : 'por kilo'}</small><span>${p.km != null ? `${coma135(p.km)} km de tu casa` : 'Sin distancia'}</span><span>${p.c.mira ? 'La ven sin análisis' : 'Hace análisis'}</span><span>${dia136(p.c) ? `Paga ${dia136(p.c)}` : 'Falta saber cuándo paga'}</span></div>`;
+const col136 = (p, x) => `<div class="${x.gana === p ? 'si' : ''}"><b>${esc(p.nom)}</b><strong>${clp(Math.round(p.real))}</strong><small>${Math.abs(p.fac - 1) > .005 ? `por kilo. Paga ${clp(p.precio)}${p.fac < 1 ? ', pero' : ' y'} te cuenta ${coma135(p.fac * 100)} por cada 100 kilos que compras` : 'por kilo'}</small><span>${p.km != null ? `${coma135(p.km)} km de tu casa` : 'Sin distancia'}</span><span>${p.c.mira ? 'La ven sin análisis' : 'Hace análisis'}</span><span>${dia136(p.c) ? `Paga ${dia136(p.c)}` : 'Falta saber cuándo paga'}</span></div>`;
 const cuando136 = p => dia136(p.c) ? '' : `<div class="cu136"><p>¿Cada cuánto paga ${esc(p.nom)}?</p><div>${[[7, 'Semanal'], [15, 'Quincenal'], [30, 'Mensual']].map(([d, t]) => `<button type="button" class="btn" onclick="paga136('${p.c.id}',${d},this)">${t}</button>`).join('')}</div></div>`;
 function paga136(i, d) { const c = comp(i); c.diasPago = String(d); c._mod = new Date().toISOString(); guardar(); try { sonar('ok'); } catch { } toast('Anotado'); hojaPlantas136(); }
 function hojaPlantas136() {
@@ -13192,7 +13197,7 @@ function hojaPlantas136() {
 }
 // Lo que sabe el equipo
 function plantas136T() {
-  const x = compara136(); if (!x) return ''; const { a, b } = x, alto = a.precio > b.precio ? a : b, t = p => `${p.nom}: ${p.km != null ? `a ${coma135(p.km)} km de su casa` : 'distancia sin anotar'}; ${p.c.mira ? 've la fruta sin hacer análisis' : 'hace análisis de calidad'}; ${dia136(p.c) ? 'paga ' + dia136(p.c) : 'no está anotado cuándo paga'}; precio anunciado ${clp(p.precio)}${p.ult && p.ult !== p.precio ? `, la última vez ${clp(p.ult)}` : ''}; ${p.n >= 3 ? `cuenta ${coma135(p.fac * 100)} de cada 100 kilos; PLATA FINAL ${clp(Math.round(p.real))} por kilo comprado` : `PLATA FINAL ${clp(Math.round(p.real))} por kilo, con solo ${p.n} carga pesada, falta comprobarlo`}`;
+  const x = compara136(); if (!x) return ''; const { a, b } = x, alto = a.precio > b.precio ? a : b, t = p => `${p.nom}: ${p.km != null ? `a ${coma135(p.km)} km de su casa` : 'distancia sin anotar'}; ${p.c.mira ? 've la fruta sin hacer análisis' : 'hace análisis de calidad'}; ${dia136(p.c) ? 'paga ' + dia136(p.c) : 'no está anotado cuándo paga'}; precio anunciado ${clp(p.precio)}${p.ult && p.ult !== p.precio ? `, la última vez ${clp(p.ult)}` : ''}; ${p.n >= 3 ? `cuenta ${coma135(p.fac * 100)} de cada 100 kilos; PLATA FINAL ${clp(Math.round(p.real))} por kilo comprado` : `cuenta ${coma135(p.fac * 100)} por cada 100 kilos que él compra, por el descuento de cajas; PLATA FINAL ${clp(Math.round(p.real))} por kilo comprado, con solo ${p.n} carga pesada, falta comprobarlo`}`;
   return `A QUÉ PLANTA CONVIENE, CUENTA EXACTA sin IVA, úsala tal cual: con ${kg98(x.kg)}, ${x.justo ? `CASI EMPATAN en plata final y ${a.nom} queda más cerca. ${alto.nom} anuncia más precio, pero no digas que deja más plata: la diferencia es de ${clp(Math.abs(x.dif))} en toda la carga` : `${x.gana.nom} deja ${clp(Math.abs(x.dif))} más`}, antes del petróleo.${x.kms != null ? ` Ir a ${b.nom} son ${coma135(x.kms)} km más entre ida y vuelta, ${clp(x.pet)} de petróleo que hoy pone el tata.` : ''} ${t(a)}. ${t(b)}.`;
 }
 // A la vista: en Inicio y al cerrar la carga
@@ -14044,10 +14049,10 @@ const PANT146 = {
   futuro: ['Febrero y marzo, con los precios de hoy', () => { const f = futuro146(); if (!f) return ''; return `<table><tr><th></th>${f.P.map(p => `<th>${esc(p.n.split(' ').slice(-1)[0].replace(/^./, x => x.toUpperCase()))}</th>`).join('')}</tr>${f.E.map((e, i) => `<tr ${i === 1 ? 'data-ojo' : ''}><td>${e.t}</td>${e.gana.map(g => `<td class="${g < 0 ? 'mal' : 'ok'}">${g < 0 ? '−' : '+'}${clp(Math.abs(g))}</td>`).join('')}</tr>`).join('')}</table><p>Es una estimación, no una promesa. ${f.dias} días de trabajo.</p>`; }]
 };
 const NOT146 = () => (DIARIO?.noticias || []).slice(0, 9);
-function pantalla146(id, frase) {
+function pantalla146(id, frase, o) {
   const n = /^noticia(\d)$/.exec(id || ''); if (n) { const x = NOT146()[+n[1]]; if (!x) return null; let d = ''; try { d = new URL(x.url).hostname.replace(/^www\./, ''); } catch { }
     let r = String(x.resumen || ''), f = String(frase || '').trim(); if (f.length < 12 || !r.includes(f)) f = r.split(/(?<=\.)\s/)[0]; return { t: 'Noticia', web: d, h: `<h3>${esc(x.titulo)}</h3><p class="r146">${esc(r).replace(esc(f), `<mark data-ojo>${esc(f)}</mark>`)}</p><small>${esc(x.fuente || '')}, ${esc(x.fecha || '')}</small><a href="${esc(x.url)}" target="_blank" rel="noopener">Leer la noticia</a>` }; }
-  const p = PANT146[id]; if (!p) return null; try { const h = p[1](); return h ? { t: p[0], h } : null; } catch (e) { console.error('v146', e); return null; }
+  const p = PANT146[id]; if (!p) return null; try { const h = p[1](o || {}); return h ? { t: p[0], h } : null; } catch (e) { console.error('v146', e); return null; }
 }
 
 // ---------- Lo que sabe cada uno ----------
@@ -14058,10 +14063,13 @@ ${k === 'leonidas' ? 'Ordenas la conversación, buscas el acuerdo y le haces a S
 En la reunión están Leonidas, Elena de finanzas, Raúl de compras, Victoria de ventas y Bruno de terreno.
 CÓMO HABLAS
 - Acento: chileno del campo de Ñuble, desde la primera palabra y siempre. Eres de Coihueco, no de México ni de Argentina: te comes la s final, dices "cachái", "po", "altiro" o "al tiro", "harto" y "ya po" con naturalidad, una o dos veces, sin exagerar. Nunca "ustedes tienen que", "órale", "ahorita", "vos" ni "che". Hablas como una persona en una reunión de trabajo, con dudas y pausas naturales. Le hablas de tú a Sebastián y a tus compañeros. Sin garabatos.
+- Él es el jefe y manda la pregunta. Contéstale justo eso en la primera frase, con el número en la unidad que pidió. Si pide una parte de la ganancia, dale esa parte sola. Nunca le digas que eso ya está incluido, que está sumando dos veces ni que mire otra cosa.
+- Si te dice que no preguntó eso, fallaste tú: di "tenís razón" y da la respuesta directa, distinta a la anterior. Nunca lo retes ni repitas lo mismo.
+- No empieces siempre con su nombre ni digas a cada rato que mire la pantalla.
 - Corto: dos o tres frases, 45 palabras como máximo. Una sola idea por turno. Después te callas.
 - Reacciona primero a lo último que se dijo: contesta, duda, concede o discute. Llama a la persona por su nombre. Se vale decir "no estoy de acuerdo" o "a ver, explícame eso".
 - Nunca leas listas, títulos ni instrucciones. No anuncies lo que vas a hacer. No repitas lo que ya se dijo.
-- Los números salen solo de los DATOS y se dicen redondeados, como al hablar. Si algo no está anotado, dilo. Nunca inventes.
+- Los números salen solo de los DATOS o de la CUENTA DE LA APP, copiados y redondeados. No sumes, restes ni calcules tú: si la cuenta no está hecha, di que la app no la tiene. Si algo no está anotado, dilo. Nunca inventes.
 - Del futuro hablas con los pies en la tierra: qué tendría que pasar, qué puede salir mal y qué haría él esta semana. Nada de promesas. Una noticia no asegura un precio: di qué dice, de quién es y qué tan seguro es.
 - El pago del lunes lo cubre el préstamo de su abuelo, no lo pongas como problema. Él es un proveedor chico: hoy no puede exigir precio a la planta.
 - Nada de engañar a productores, plantas ni al SII, ni de descontar kilos a escondidas. El productor no paga errores ajenos.
@@ -14098,7 +14106,7 @@ async function dice146(R, t) {
     const z = await voz146(R, t.k); if (t.corta || R !== R146) { t.hecho = true; return; }
     for (let i = 0; z.turno && i < 60; i++) await new Promise(r => setTimeout(r, 100)); if (!z.lista) continue;
     Object.assign(t, { pcm: [], txt: '', hecho: false, cayo: false }); z.turno = t; const d = z.visto ? z.visto : Math.max(0, R.acta.length - 14);
-    z.w.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: `${R.acta.length > d ? `LO QUE SE DIJO\n${acta146(R, d)}\n\n` : ''}${t.antes ? `JUSTO ANTES, ${nom146(t.antes.k)} está diciendo: ${t.antes.txt}\n\n` : ''}Te toca hablar. ${t.que}${t.pant ? ` Estás mostrando en la pantalla: ${t.pant.t}${t.pant.web ? `, de ${t.pant.web}` : ''}. Menciónalo con naturalidad.` : ''}` }] }], turnComplete: true } })); z.visto = R.acta.length;
+    z.w.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: `${R.acta.length > d ? `LO QUE SE DIJO\n${acta146(R, d)}\n\n` : ''}${t.antes ? `JUSTO ANTES, ${nom146(t.antes.k)} está diciendo: ${t.antes.txt}\n\n` : ''}${t.preg ? `LO QUE SEBASTIÁN QUIERE SABER: ${t.preg}\n` : ''}${t.cta ? `CUENTA DE LA APP, PARA CONTESTARLE: ${t.cta} Di estos números tal cual y ningún otro. No calcules nada.\n` : ''}Te toca hablar. ${t.que}${t.pant ? ` Estás mostrando en la pantalla: ${t.pant.t}${t.pant.web ? `, de ${t.pant.web}` : ''}. Menciónalo con naturalidad.` : ''}` }] }], turnComplete: true } })); z.visto = R.acta.length;
     for (let i = 0; !t.hecho && !t.pcm.length && i < 150; i++) await new Promise(r => setTimeout(r, 100)); if (t.corta || t.pcm.length) return;
     if (z.turno === t) z.turno = null; try { z.w.close(1000); } catch { }
   }
@@ -14112,22 +14120,27 @@ EQUIPO: leonidas dirige y cierra; elena finanzas; raul compras y productores; vi
 LO ÚLTIMO QUE SE HABLÓ
 ${acta146(R, -12) || 'Recién empieza la reunión.'}
 ${R.cortado ? `Sebastián interrumpió a ${nom146(R.cortado)}.` : ''}
+${R.parte ? `Recién dijo a medias: "${R.parte}". Lo que viene ahora es la continuación.` : ''}
 ${audio ? 'Escucha el AUDIO. Primero decide "hay_voz": true solo si una persona dice palabras que se entienden. Motor, viento, golpes, música, silencio o la voz de alguien del equipo repitiendo lo último es false, y entonces "dijo" y "turnos" van vacíos. Si hay voz es Sebastián, en español de Chile: escribe tal cual lo que se oye. Nunca copies en "dijo" algo de LO ÚLTIMO QUE SE HABLÓ.' : `SEBASTIÁN DICE: ${texto}`}
 PANTALLAS
 ${opc}
 CÓMO ARMAS LA CONVERSACIÓN
-- Si es una pregunta de fondo: 5 o 6 turnos. Parte quien más sabe del tema. Otro lo interroga o le discute. El primero responde. Un tercero trae otro punto de vista. Cierra leonidas con un acuerdo concreto y una pregunta corta para Sebastián.
+- Lo primero es entender qué quiere saber. En "pregunta" escríbelo en una línea, con la unidad que pidió: por caja, por kilo, por 100 kilos. Junta lo que viene diciendo en sus últimas intervenciones.
+- Si pide un número o un dato puntual: "tipo" es "dato" y va 1 turno, máximo 2. Contesta quien lo sabe, directo. Nada de debate.
+- Si reclama, repite la pregunta o dice que no es eso: "tipo" es "dato", 1 solo turno, y habla alguien distinto al último que contestó mal.
+${audio ? '- Si la frase quedó a medias, como "si yo le llevo 100 kilos a El Huerto", pon "a_medias" true y "turnos" vacío.\n' : ''}- Si pregunta por el descuento de cajas, los gramos o cuánto les gana en el peso: muestra cajas. Si pregunta cuánto gana con cierta cantidad de kilos: muestra cuenta. En los dos llena "kilos", 100 si no dijo, y "planta" si la nombró. El primer turno es de elena.
+- Si es una pregunta de fondo, de por qué, qué hacer o el futuro: "tipo" es "fondo" y van 4 a 6 turnos. Parte quien más sabe del tema. Otro lo interroga o le discute. El primero responde. Un tercero trae otro punto de vista. Cierra leonidas con un acuerdo concreto y una pregunta corta para Sebastián.
 - Si es algo chico, un sí o una aclaración: 1 a 3 turnos. Si nombra a alguien, esa persona parte. Si saluda, contesta leonidas y alguien más.
 - Nunca dos turnos seguidos de la misma persona. Que haya desacuerdo de verdad, no todos diciendo lo mismo.
 - "que" le dice qué punto tocar y a quién contesta, máximo 25 palabras. No le escribas el diálogo, no describas interrupciones y no inventes hechos ni números: cada uno tiene los datos.
 - "muestra" solo cuando ayuda, en 1 a 3 turnos, con el nombre exacto de la lista, y tiene que ser lo mismo de lo que habla ese turno. Si pregunta por noticias, el primer turno muestra la noticia que más le importa a su negocio. Si se habla del futuro usa futuro. Si una noticia viene al caso úsala y copia en "frase" el pedazo exacto del resumen que importa.
 - Si Sebastián se despide o pide terminar: un turno de leonidas y "fin" true.
-JSON: {"hay_voz":true,"dijo":"lo que dijo Sebastián","turnos":[{"k":"elena","que":"...","muestra":"","frase":""}],"fin":false}`;
+JSON: {"hay_voz":true,"dijo":"lo que dijo Sebastián","a_medias":false,"pregunta":"","tipo":"dato, fondo o charla","kilos":0,"planta":"","turnos":[{"k":"elena","que":"...","muestra":"","frase":""}],"fin":false}`;
   const pide = () => nube146({ partes: [{ text: p }, ...(audio ? [{ inline_data: { mime_type: 'audio/wav', data: audio } }] : [])], json: true, rapido: true, nivel: 'low', modelo: 'gemini-3.5-flash-lite' }, 30000);
   // Si la primera consulta se demora, a los 3 segundos y medio va otra y gana la que llegue antes
   let ya = false; const a = pide(); a.then(() => ya = true, () => { }); const b = (async () => { for (let i = 0; i < 35; i++) { if (ya) return a; await new Promise(r => setTimeout(r, 100)); } return pide(); })();
   const j = await Promise.any([a, b]).catch(e => { throw e.errors?.[1] || e; }), o = json134(j.texto);
-  const T = (Array.isArray(o.turnos) ? o.turnos : []).filter(t => QUI146.includes(t?.k)).filter((t, i, L) => !i || L[i - 1].k !== t.k).slice(0, 6); if (o.fin === true && !T.length) T.push({ k: 'leonidas', que: 'Sebastián terminó la reunión. Despídete en una frase corta y recuérdale lo primero que tiene que hacer.' }); return { dijo: audio && (o.hay_voz === false || eco146(R, o.dijo)) ? '' : String(o.dijo || (audio ? '' : texto)).trim().slice(0, 900), T, fin: o.fin === true };
+  const T = (Array.isArray(o.turnos) ? o.turnos : []).filter(t => QUI146.includes(t?.k)).filter((t, i, L) => !i || L[i - 1].k !== t.k).slice(0, 6); if (o.tipo === 'dato') T.splice(2); if (!T.length && !audio) T.push({ k: 'leonidas', que: 'Contesta directo lo que dijo Sebastián.' }); if (o.fin === true && !T.length) T.push({ k: 'leonidas', que: 'Sebastián terminó la reunión. Despídete en una frase corta y recuérdale lo primero que tiene que hacer.' }); return { dijo: audio && (o.hay_voz === false || eco146(R, o.dijo)) ? '' : String(o.dijo || (audio ? '' : texto)).trim().slice(0, 900), T, fin: o.fin === true, medias: o.a_medias === true && !o.fin, preg: String(o.pregunta || '').slice(0, 240), cta: T.some(t => t.muestra === 'cajas' || t.muestra === 'cuenta') ? { kilos: num(o.kilos), planta: String(o.planta || ''), que: T.find(t => t.muestra === 'cajas' || t.muestra === 'cuenta').muestra } : null };
 }
 // ¿Es lo mismo que ya se dijo? Entonces es eco del parlante o la IA inventó con puro ruido
 function eco146(R, d) {
@@ -14136,7 +14149,7 @@ function eco146(R, d) {
 }
 // ---------- Tocar el sonido ----------
 // Si habla de una noticia, muestra esa misma, y a la voz le llega el título en vez del número
-const nuevo146 = t => { const N = NOT146(), q = String(t.que || 'Da tu opinión.').slice(0, 300), n = /noticia ?(\d)/i.exec(q), m = n && N[+n[1]] ? 'noticia' + n[1] : t.muestra, x = /^noticia(\d)$/.exec(m || ''), pant = m ? pantalla146(m, t.frase) : null; return { k: t.k, que: q.replace(/(la )?noticia ?(\d)/gi, (a, b, d) => N[+d] ? `la noticia "${N[+d].titulo}"` : 'la noticia') + (pant?.web && x ? ` La noticia que muestras dice: ${N[+x[1]].resumen} Es de ${N[+x[1]].fuente}, ${N[+x[1]].fecha}. Di en una frase qué significa para su negocio.` : ''), pant, pcm: [], txt: '', pos: 0, hecho: false }; };
+const nuevo146 = (t, i, L, R) => { const N = NOT146(), q = String(t.que || 'Da tu opinión.').slice(0, 300), n = /noticia ?(\d)/i.exec(q), m = n && N[+n[1]] ? 'noticia' + n[1] : t.muestra, x = /^noticia(\d)$/.exec(m || ''), ct = R?.cta, pant = m ? pantalla146(m, t.frase, ct) : null; return { k: t.k, preg: R?.preg || '', cta: ct ? cuentaVoz147(ct, R?.preg) : '', que: q.replace(/(la )?noticia ?(\d)/gi, (a, b, d) => N[+d] ? `la noticia "${N[+d].titulo}"` : 'la noticia') + (pant?.web && x ? ` La noticia que muestras dice: ${N[+x[1]].resumen} Es de ${N[+x[1]].fuente}, ${N[+x[1]].fecha}. Di en una frase qué significa para su negocio.` : ''), pant, pcm: [], txt: '', pos: 0, hecho: false }; };
 const dur146 = t => t.pcm.reduce((a, b) => a + b.length, 0) / 24000;
 async function toca146(R, t) {
   const x = R.ctx; for (let i = 0; !t.pcm.length && !t.hecho && i < 300; i++) { if (t.corta || R !== R146) return; await new Promise(r => setTimeout(r, 60)); } if (!t.pcm.length) return;
@@ -14152,7 +14165,7 @@ async function toca146(R, t) {
 // Lo que alcanzó a escucharse, para que el acta no tenga cosas que el jefe no oyó
 const oido146 = t => { const s = t.txt.replace(/\s+/g, ' ').trim(); if (!t.corta) return s; const d = t.hecho ? dur146(t) : Math.max(dur146(t), s.length / 15), n = Math.floor(s.length * Math.min(1, (t.oido || 0) / Math.max(.1, d))); return n > 8 ? s.slice(0, n).replace(/\s\S*$/, '') + '…' : ''; };
 async function ronda146(R, T, fin) {
-  const ron = R.ron = {}, L = T.map(nuevo146); R.cola = L; if (!L.length) return espera146(R);
+  const ron = R.ron = {}, L = T.map((t, i, A) => nuevo146(t, i, A, R)); R.cola = L; { let h = ''; L.forEach(t => { if (!t.pant) return; if (t.pant.h === h) t.pant = null; else h = t.pant.h; }); } if (!L.length) return espera146(R);
   let prep = null; const pide = i => { const t = L[i]; t.antes = i && !L[i - 1].anotado ? L[i - 1] : null; t.p = dice146(R, t).catch(e => { t.hecho = true; t.fallo = e.message; }); };
   R.estado = 'piensa'; pide(0); let bien = 0;
   for (let i = 0; i < L.length; i++) {
@@ -14170,6 +14183,10 @@ async function oye146(R, o) {   // llega algo del jefe, hablado o escrito
   let m; try { m = await mesa146(R, o); } catch (e) { R.proc = false; if (R !== R146) return; if (R.pausa) { R.pausa = false; return pinta146(); } return falla146(R, e.message); }
   R.proc = false; if (R !== R146) return;
   if (!m.dijo) { R.falsas = (R.falsas || 0) + 1; if (R.pausa) { R.pausa = false; if (R.falsas >= 2) R.solo = true; } else if (!seguia) espera146(R); return pinta146(); }   // era ruido: siguen donde iban
+  // Frase a medias: se espera el resto antes de contestar
+  clearTimeout(R.tm); if (R.parte) { m.dijo = `${R.parte} ${m.dijo}`; R.parte = ''; }
+  if (m.medias && !o.texto) { corta146(R); R.parte = m.dijo; R.estado = 'escucha'; pinta146(); R.tm = setTimeout(function f() { if (R !== R146 || !R.parte) return; if (R.oyendo || R.proc) return R.tm = setTimeout(f, 1500); const t = R.parte; R.parte = ''; oye146(R, { texto: t }); }, 5000); return; }
+  R.preg = m.preg || m.dijo; R.cta = m.cta;
   if (!o.texto) { corta146(R); R.cortado = h || ''; for (let i = 0; R.habla && i < 20; i++) await new Promise(r => setTimeout(r, 50)); } R.acta.push({ k: 'yo', t: m.dijo }); R.tuyo = m.dijo; pinta146(); ronda146(R, m.T, m.fin);
 }
 // ---------- Micrófono ----------
@@ -14188,15 +14205,15 @@ async function micro146(R) {
     if (!buf && !hab) piso = piso * .97 + Math.min(r, .03) * .03; const um = hab ? Math.max(.05, piso * 7) : Math.max(.011, piso * 2.6), si = r > (buf ? um * .55 : um); pre.push(baja146(d, x.sampleRate)); if (!buf && pre.length > 12) pre.shift();
     if (!buf) { voz = si ? voz + l : Math.max(0, voz - l); if (voz > (hab ? 330 : 170)) { buf = pre.slice(); pre = []; sil = 0; tot = voz; R.oyendo = true; if (R.habla) R.pausa = true; pinta146(); } return; }   // al hablar encima, el equipo se calla al tiro
     buf.push(pre.pop()); pre = []; if (si) { sil = 0; tot += l; } else sil += l;
-    if (sil > 950 || buf.length * l > 45000) { const L = buf, ok = tot > 300; buf = null; voz = sil = 0; R.oyendo = false; if (ok) oye146(R, { audio: wav146(L) }); else { R.pausa = false; pinta146(); } tot = 0; }
+    if (sil > 1400 || buf.length * l > 45000) { const L = buf, ok = tot > 300; buf = null; voz = sil = 0; R.oyendo = false; if (ok) oye146(R, { audio: wav146(L) }); else { R.pausa = false; pinta146(); } tot = 0; }
   };
 }
 // ---------- La sala ----------
 const IC146 = { mic: '<path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zM5 11a7 7 0 0 0 14 0M12 18v3"/>', no: '<path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zM5 11a7 7 0 0 0 14 0M12 18v3M4 3l16 18"/>', mano: '<path d="M7 5v14M17 5v14"/>', txt: '<path d="M4 6h16v10H9l-5 4z"/>', fin: '<path d="M6 6l12 12M18 6L6 18"/>' }, ic146 = k => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC146[k]}</svg>`;
 const boca146 = k => cara134(k).replace(/<\/svg>\s*$/, '<ellipse class="bo146" cx="60" cy="80" rx="7.500" ry="6" fill="#5B1F1B"/></svg>');
-const TEMAS146 = ['¿Por qué gano tan poco?', '¿Qué pasa si me va bien en febrero?', '¿A qué planta me conviene ir?', '¿Qué dicen las noticias de hoy?'];
+const TEMAS146 = ['¿Por qué gano tan poco?', '¿Cuánto gano por las cajas en 100 kilos?', '¿Qué pasa si me va bien en febrero?', '¿A qué planta me conviene ir?', '¿Qué dicen las noticias de hoy?'];
 function hojaReunion(tema) {
-  if (esSec()) return; $('#reu146')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div id="reu146" role="dialog" aria-modal="true" aria-label="Reunión con tu equipo"><div class="pre146"><button type="button" class="x146" aria-label="Cerrar" onclick="sale146()">${ic146('fin')}</button><div class="fi146">${QUI146.map(k => `<span>${cara134(k)}</span>`).join('')}</div><h2>Tu equipo está listo</h2><p>Háblales como en una reunión. Si quieres interrumpir, habla no más.</p><button type="button" class="en146" onclick="entra146('')">Entrar a la reunión</button><h3>O parte con un tema</h3>${[...(tema ? [tema] : []), ...TEMAS146].slice(0, 4).map(t => `<button type="button" class="te146" onclick="entra146(this.textContent)">${esc(t)}</button>`).join('')}<small>Son voces de inteligencia artificial y se pueden equivocar. Lo que hablas se manda a Google para que te entiendan.</small></div></div>`); document.documentElement.style.overflow = 'hidden';
+  if (esSec()) return; $('#reu146')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div id="reu146" role="dialog" aria-modal="true" aria-label="Reunión con tu equipo"><div class="pre146"><button type="button" class="x146" aria-label="Cerrar" onclick="sale146()">${ic146('fin')}</button><div class="fi146">${QUI146.map(k => `<span>${cara134(k)}</span>`).join('')}</div><h2>Tu equipo está listo</h2><p>Háblales como en una reunión. Si quieres interrumpir, habla no más.</p><button type="button" class="en146" onclick="entra146('')">Entrar a la reunión</button><h3>O parte con un tema</h3>${[...(tema ? [tema] : []), ...TEMAS146].slice(0, 5).map(t => `<button type="button" class="te146" onclick="entra146(this.textContent)">${esc(t)}</button>`).join('')}<small>Son voces de inteligencia artificial y se pueden equivocar. Lo que hablas se manda a Google para que te entiendan.</small></div></div>`); document.documentElement.style.overflow = 'hidden';
   if (!DIARIO || DIARIO.fecha !== HOY()) cargarDiario().catch(() => { });
 }
 function sale146() { $('#reu146')?.remove(); document.documentElement.style.overflow = $('#sala134') ? 'hidden' : ''; }
@@ -14216,7 +14233,7 @@ function pinta146() {
   const R = R146, c = $('#reu146'); if (!R || !c || !$('#me146')) return; const p = R.pant, e = $('#pa146'), id = p ? p.k + p.t + p.h.length : '';
   c.classList.toggle('con', !!p); if (e.dataset.i !== id) { e.dataset.i = id; e.hidden = !p; if (p) { e.innerHTML = `<div class="ca146"><b>${nom146(p.k)} muestra</b><button type="button" aria-label="Quitar" onclick="R146.pant=null;pinta146()">${ic146('fin')}</button></div><div class="ve146">${p.web ? `<div class="na146"><i></i><i></i><i></i><span>${esc(p.web)}</span></div>` : `<h3 class="tt146">${esc(p.t)}</h3>`}<div class="cu146">${p.h}</div><div class="ra146"><svg viewBox="0 0 20 22" width="20" height="22"><path d="M2 1l15 11-7 1-4 7z" fill="${p.k === 'leonidas' ? '#A8124A' : EQ134[p.k].ropa}" stroke="#fff" stroke-width="1.5"/></svg><b style="background:${p.k === 'leonidas' ? '#A8124A' : EQ134[p.k].ropa}">${nom146(p.k)}</b></div></div>`; apunta146(); } }
   const h = R.habla && !R.pausa ? R.habla.k : R.oyendo ? 'yo' : ''; c.querySelectorAll('.ti146').forEach(t => { t.classList.toggle('on', t.dataset.k === h); t.classList.toggle('pi', t.dataset.k === R.espera); });
-  const tx = R.aviso || (R.oyendo ? 'Te escucho' : R.proc ? 'Entendiendo lo que dijiste' : R.pausa ? '' : R.habla ? '' : R.espera ? `${nom146(R.espera)} va a hablar` : R.estado === 'entra' ? 'Conectando' : R.estado === 'piensa' ? 'Se están poniendo de acuerdo' : R.sinMic ? 'Sin micrófono. Dale permiso o escríbeles.' : R.mudo ? 'Tu micrófono está apagado' : 'Te toca, habla'); if (!R.habla || R.pausa || R.aviso) $('#le146').innerHTML = `<p class="es146">${tx}</p>`;
+  const tx = R.aviso || (R.oyendo ? 'Te escucho' : R.proc ? 'Entendiendo lo que dijiste' : R.pausa ? '' : R.habla ? '' : R.espera ? `${nom146(R.espera)} va a hablar` : R.estado === 'entra' ? 'Conectando' : R.estado === 'piensa' ? 'Se están poniendo de acuerdo' : R.sinMic ? 'Sin micrófono. Dale permiso o escríbeles.' : R.mudo ? 'Tu micrófono está apagado' : R.parte ? 'Te sigo escuchando' : 'Te toca, habla'); if (!R.habla || R.pausa || R.aviso) $('#le146').innerHTML = `<p class="es146">${tx}</p>`;
   $('#mu146').innerHTML = `${ic146(R.mudo || R.sinMic ? 'no' : 'mic')}<small>${R.mudo ? 'Activar' : 'Silenciar'}</small>`; $('#mu146').className = R.mudo ? 'ap' : ''; const s = !!R.habla; $('#in146').innerHTML = `${ic146(s ? 'mano' : 'mic')}<small>${s ? R.solo ? 'Toca y habla' : 'Interrumpir' : R.mudo ? 'Hablar' : 'Te escucho'}</small>`; $('#in146').className = 'gr' + (s ? '' : ' es');
 }
 function apunta146() { setTimeout(() => { const v = $('#pa146 .ve146'), o = v?.querySelector('[data-ojo]'), r = v?.querySelector('.ra146'); if (!r) return; if (!o) { r.remove(); return; } const c = v.querySelector('.cu146'); o.classList.add('ojo146'); c.scrollTop = Math.max(0, o.offsetTop - 60); const a = v.getBoundingClientRect(), b = o.getBoundingClientRect(); r.style.transform = `translate(${Math.min(a.width - 90, b.left - a.left + b.width * .55)}px,${Math.min(a.height - 34, b.bottom - a.top - 6)}px)`; r.classList.add('ya'); }, 500); }
@@ -14272,6 +14289,48 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 render();
 
 //# sourceURL=v146.js
+</script><script>
+'use strict';
+// v147: cuánto dejan las cajas, en la unidad que se pregunte. Al productor se le descuenta más por caja que lo que descuenta la planta,
+// así que por cada 100 kilos que él compra la planta cuenta unos kilos más. Aquí está esa cuenta, sola, para la pantalla, la reunión y el chat.
+function cuenta147(o) {
+  const P = plantas136().filter(p => p.precio > 0); if (!P.length) return null; const K = Math.min(20000, num(o?.kilos) || 100), q = llano101(o?.planta || '');
+  const p = (q && P.find(x => llano101(x.nom).split(' ').some(w => w.length > 4 && w !== 'agricola' && q.includes(w)))) || P.reduce((a, b) => b.real > a.real ? b : a), C = S.compras.filter(c => enTemporada(c) && num(c.bandejas) && kgNeto(c) > 0), nb = suma(C, c => num(c.bandejas)), kc = nb ? suma(C, kgNeto) / nb : 2.1;
+  const yo = num(S.cfg.taraBandeja), ella = azul135(), cajas = Math.max(1, Math.round(K / kc)), ex = cajas * (yo - ella), pesa = K * p.fac - K - ex, prom = grupo133()?.prom || 0, r = Math.round;
+  return { p, K, kc, yo, ella, cajas, ex, exP: r(ex * p.precio), xc: r((yo - ella) * p.precio), xv: r((yo - VERDE135) * p.precio), base: r(K * p.precio), como: r(p.precio * (1 + ex / K)), pesa, pesaP: r(pesa * p.precio), total: r(K * p.real), fruta: r(K * prom), prom: r(prom), gana: r(K * (p.real - prom)), T: peso100(C), otra: P.find(x => x !== p) };
+}
+const g147 = k => `${Math.round(k * 1000)} gramos`, porK147 = c => Math.round(c.exP / c.K);
+function cuenta147T(o) {
+  const c = cuenta147(o); if (!c) return ''; return `${o?.que === 'cuenta' ? `POR ${kg98(c.K)} QUE LLEVA A ${c.p.nom.toUpperCase()} GANA ${sg133(c.gana)}: recibe ${clp(c.total)} y la fruta le cuesta ${clp(c.fruta)}. De eso, las cajas ponen ${clp(c.exP)}. ` : ''}CON EL DESCUENTO DE CAJAS GANA ${clp(c.exP)} POR CADA ${kg98(c.K)} que compra y lleva a ${c.p.nom}. Son ${c.cajas} cajas azules: él descuenta ${g147(c.yo)} y la planta ${g147(c.ella)}, le quedan ${coma135(c.ex)} kilos a favor, a ${clp(c.p.precio)}. Por caja azul gana ${clp(c.xc)}, por caja verde ${clp(c.xv)}, y por kilo comprado ${clp(porK147(c))}. Es como si ${c.p.nom} le pagara ${clp(c.como)} en vez de ${clp(c.p.precio)}, si las dos pesas marcan igual.${Math.abs(c.pesa) > .2 ? ` En lo ya pesado la planta marcó ${c.pesa < 0 ? 'menos' : 'más'}: por ${kg98(c.K)} serían ${coma135(Math.abs(c.pesa))} kilos, ${clp(Math.abs(c.pesaP))}, y contando eso le quedan ${clp(Math.round(c.p.real))} por kilo.` : ''}${c.p.n < 3 ? ` Con ${c.p.nom} hay solo ${c.p.n} carga pesada.` : ''} En la temporada lleva ${clp(c.T.p)} por cajas, ${coma135(c.T.kg)} kilos en ${c.T.n} cajas.`;
+}
+// Para decirlo en voz alta: pocos números, ya redondeados, el que pidió primero
+const voz147 = n => { const a = Math.abs(n), p = a >= 100000 ? 1000 : a >= 1000 ? 100 : a >= 100 ? 10 : 1; return (Math.round(a / p) * p).toLocaleString('es-CL') + ' pesos'; };
+function cuentaVoz147(o, preg) {
+  const c = cuenta147(o); if (!c) return ''; const q = llano101(preg || ''), P = c.p.nom, sola = c.p.n < 3 ? ` Es con ${c.p.n} sola carga pesada ahí.` : '';
+  const cj = `las cajas le dejan unos ${voz147(c.exP)} por cada ${c.K} kilos`, uno = `cada caja azul le deja unos ${voz147(c.xc)} y cada verde unos ${voz147(c.xv)}`, kilo = `las cajas le dejan unos ${voz147(porK147(c))} por kilo`;
+  if (o.que === 'cuenta') return `NÚMERO QUE PIDE: por ${c.K} kilos en ${P} ${c.gana < 0 ? 'PIERDE' : 'le quedan'} unos ${voz147(c.gana)}. Ya cuenta las cajas, que ponen unos ${voz147(c.exP)}${c.pesa < -.2 ? `, y lo que la planta pesa de menos, unos ${voz147(c.pesaP)}` : ''}.${sola}`;
+  const pide = /\b(por|cada|una) cajas?\b/.test(q) && !/kilo/.test(q) ? uno : /(por|cada|un) kilo\b/.test(q) ? kilo : cj;
+  return `NÚMERO QUE PIDE: ${pide}. OTROS: ${[cj, uno, kilo].filter(x => x !== pide).join('; ')}. Razón: él descuenta ${g147(c.yo)} por caja y la planta ${g147(c.ella)}.`;
+}
+const fi147 = (a, b, x) => `<div class="fi147 ${x || ''}"><span>${a}</span><b>${b}</b></div>`;
+const caj147 = o => { const c = cuenta147(o); if (!c) return ''; return `<div data-ojo><h4>Por cada ${kg98(c.K)}</h4><strong class="ok">+${clp(c.exP)}</strong></div>${fi147(`Cajas azules`, c.cajas)}${fi147('Tú descuentas', g147(c.yo))}${fi147(`${esc(c.p.nom)} descuenta`, g147(c.ella))}${fi147('Te quedan a favor', coma135(c.ex) + ' kg')}${fi147('Por cada caja azul', '+' + clp(c.xc), 'ok')}${fi147('Por cada caja verde', '+' + clp(c.xv), 'ok')}<p>Es como si te pagaran ${clp(c.como)} por kilo, si las dos pesas marcan igual.</p>`; };
+const cue147 = o => { const c = cuenta147(o); if (!c) return ''; return `<h4>${esc(c.p.nom)}, ${kg98(c.K)}</h4>${fi147(`La fruta a ${clp(c.p.precio)}`, clp(c.base))}${fi147('Lo que suman las cajas', '+' + clp(c.exP), 'ok')}${Math.abs(c.pesaP) > 50 ? fi147(c.pesa < 0 ? 'Lo que pesan de menos' : 'Lo que pesan de más', sg133(c.pesaP).replace(/^\$/, '+$'), c.pesa < 0 ? 'mal' : 'ok') : ''}${fi147('Te pagan', clp(c.total))}${fi147('Pagas a los productores', '−' + clp(c.fruta))}<div data-ojo><h4>Te queda</h4><strong class="${c.gana < 0 ? 'mal' : 'ok'}">${sg133(c.gana)}</strong></div>${c.p.n < 3 ? `<p>Con ${c.p.n} carga pesada ahí. Falta comprobarlo.</p>` : ''}`; };
+PANT146.cajas = ['Lo que ganas con las cajas', caj147]; PANT146.cuenta = ['Cuánto te queda', cue147];
+// El equipo y Leonidas en el chat también la saben
+hechos134 = (_h => function (k) { const r = _h.apply(this, arguments); try { return k === 'raul' || k === 'bruno' || k === 'victoria' || k === 'elena' || !k ? cuenta147T({ kilos: 100 }) + '\n' + r : r; } catch (e) { console.error('v147', e); return r; } })(hechos134);
+datos101 = (_d => function () { const r = _d.apply(this, arguments); if (typeof r !== 'string' || esSec()) return r; try { return cuenta147T({ kilos: 100 }) + '\n' + r; } catch { return r; } })(datos101);
+// Leonidas contesta al tiro "cuánto gano por las cajas en 100 kilos", "por caja" o "por kilo"
+local101 = (_l => function (preg) {
+  const q = llano101(preg); if (!esSec() && /\bcajas?\b|gramos?|descuento|despunte|\btara\b/.test(q) && /gan|suma|deja|a favor|cuanta plata|cuantos pesos/.test(q) && /(\d+) ?(kilos?|kg)\b|(por|cada|una) (caja|kilo)\b/.test(q) && !/debo|deben|tiene|faltan|por ?que/.test(q)) {
+    const m = /(\d+) ?(kilos?|kg)\b/.exec(q), c = cuenta147({ kilos: m ? +m[1] : 100, planta: q }); if (c) { const pc = !m && /(por|cada|una) caja\b/.test(q); return { t: pc ? 'Por cada caja azul te quedan' : `Por cada ${kg98(c.K)}, las cajas te dejan`, n: clp(pc ? c.xc : c.exP), L: [['Por caja azul', clp(c.xc)], ['Por caja verde', clp(c.xv)], ['Por kilo comprado', clp(porK147(c))], ['Kilos a favor', `${coma135(c.ex)} en ${c.cajas} cajas`], ['Llevas en la temporada', clp(c.T.p)]], nota: `Tú descuentas ${g147(c.yo)} y ${c.p.nom} ${g147(c.ella)}, a ${clp(c.p.precio)} el kilo.` }; }
+  } return _l.apply(this, arguments);
+})(local101);
+// A la reunión del 25 le quedó anotado que él sumaba dos veces. Estaba equivocado el equipo, y ese acuerdo se usaba como antecedente
+{ const j = (S.juntas || []).find(j => j.voz && !j.ok147 && /dos veces|falsea/i.test(j.fin?.decision || '')); if (j) try { const c = cuenta147({ kilos: 100, planta: 'huerto' }); if (c) { j.fin = { ...j.fin, decision: `Tenías razón: las cajas te dejan ${clp(c.exP)} por cada 100 kilos en ${c.p.nom}`, porque: [`Tú descuentas ${g147(c.yo)} por caja y la planta ${g147(c.ella)}.`, `Son ${coma135(c.ex)} kilos a favor en ${c.cajas} cajas azules.`, 'El equipo contestó mal en la reunión. Esto se corrigió después.'], disc: null, paso: '', aprobar: false }; j.ok147 = true; j._mod = new Date().toISOString(); guardar(); } } catch (e) { console.error('v147', e); } }
+document.head.insertAdjacentHTML('beforeend', `<style>.fi147{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid #E8DEE3;border-radius:0!important;font-size:17px}.fi147 b{font-variant-numeric:tabular-nums;white-space:nowrap}.fi147.ok b{color:#1F7A45}.fi147.mal b{color:#B3202E}.cu146 strong.ok{color:#1F7A45}.cu146 strong.mal{color:#B3202E}</style>`);
+render();
+
+//# sourceURL=v147.js
 </script>
 </body>
 </html>

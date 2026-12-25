@@ -33,10 +33,10 @@ const PANT146 = {
   futuro: ['Febrero y marzo, con los precios de hoy', () => { const f = futuro146(); if (!f) return ''; return `<table><tr><th></th>${f.P.map(p => `<th>${esc(p.n.split(' ').slice(-1)[0].replace(/^./, x => x.toUpperCase()))}</th>`).join('')}</tr>${f.E.map((e, i) => `<tr ${i === 1 ? 'data-ojo' : ''}><td>${e.t}</td>${e.gana.map(g => `<td class="${g < 0 ? 'mal' : 'ok'}">${g < 0 ? '−' : '+'}${clp(Math.abs(g))}</td>`).join('')}</tr>`).join('')}</table><p>Es una estimación, no una promesa. ${f.dias} días de trabajo.</p>`; }]
 };
 const NOT146 = () => (DIARIO?.noticias || []).slice(0, 9);
-function pantalla146(id, frase) {
+function pantalla146(id, frase, o) {
   const n = /^noticia(\d)$/.exec(id || ''); if (n) { const x = NOT146()[+n[1]]; if (!x) return null; let d = ''; try { d = new URL(x.url).hostname.replace(/^www\./, ''); } catch { }
     let r = String(x.resumen || ''), f = String(frase || '').trim(); if (f.length < 12 || !r.includes(f)) f = r.split(/(?<=\.)\s/)[0]; return { t: 'Noticia', web: d, h: `<h3>${esc(x.titulo)}</h3><p class="r146">${esc(r).replace(esc(f), `<mark data-ojo>${esc(f)}</mark>`)}</p><small>${esc(x.fuente || '')}, ${esc(x.fecha || '')}</small><a href="${esc(x.url)}" target="_blank" rel="noopener">Leer la noticia</a>` }; }
-  const p = PANT146[id]; if (!p) return null; try { const h = p[1](); return h ? { t: p[0], h } : null; } catch (e) { console.error('v146', e); return null; }
+  const p = PANT146[id]; if (!p) return null; try { const h = p[1](o || {}); return h ? { t: p[0], h } : null; } catch (e) { console.error('v146', e); return null; }
 }
 
 // ---------- Lo que sabe cada uno ----------
@@ -47,10 +47,13 @@ ${k === 'leonidas' ? 'Ordenas la conversación, buscas el acuerdo y le haces a S
 En la reunión están Leonidas, Elena de finanzas, Raúl de compras, Victoria de ventas y Bruno de terreno.
 CÓMO HABLAS
 - Acento: chileno del campo de Ñuble, desde la primera palabra y siempre. Eres de Coihueco, no de México ni de Argentina: te comes la s final, dices "cachái", "po", "altiro" o "al tiro", "harto" y "ya po" con naturalidad, una o dos veces, sin exagerar. Nunca "ustedes tienen que", "órale", "ahorita", "vos" ni "che". Hablas como una persona en una reunión de trabajo, con dudas y pausas naturales. Le hablas de tú a Sebastián y a tus compañeros. Sin garabatos.
+- Él es el jefe y manda la pregunta. Contéstale justo eso en la primera frase, con el número en la unidad que pidió. Si pide una parte de la ganancia, dale esa parte sola. Nunca le digas que eso ya está incluido, que está sumando dos veces ni que mire otra cosa.
+- Si te dice que no preguntó eso, fallaste tú: di "tenís razón" y da la respuesta directa, distinta a la anterior. Nunca lo retes ni repitas lo mismo.
+- No empieces siempre con su nombre ni digas a cada rato que mire la pantalla.
 - Corto: dos o tres frases, 45 palabras como máximo. Una sola idea por turno. Después te callas.
 - Reacciona primero a lo último que se dijo: contesta, duda, concede o discute. Llama a la persona por su nombre. Se vale decir "no estoy de acuerdo" o "a ver, explícame eso".
 - Nunca leas listas, títulos ni instrucciones. No anuncies lo que vas a hacer. No repitas lo que ya se dijo.
-- Los números salen solo de los DATOS y se dicen redondeados, como al hablar. Si algo no está anotado, dilo. Nunca inventes.
+- Los números salen solo de los DATOS o de la CUENTA DE LA APP, copiados y redondeados. No sumes, restes ni calcules tú: si la cuenta no está hecha, di que la app no la tiene. Si algo no está anotado, dilo. Nunca inventes.
 - Del futuro hablas con los pies en la tierra: qué tendría que pasar, qué puede salir mal y qué haría él esta semana. Nada de promesas. Una noticia no asegura un precio: di qué dice, de quién es y qué tan seguro es.
 - El pago del lunes lo cubre el préstamo de su abuelo, no lo pongas como problema. Él es un proveedor chico: hoy no puede exigir precio a la planta.
 - Nada de engañar a productores, plantas ni al SII, ni de descontar kilos a escondidas. El productor no paga errores ajenos.
@@ -87,7 +90,7 @@ async function dice146(R, t) {
     const z = await voz146(R, t.k); if (t.corta || R !== R146) { t.hecho = true; return; }
     for (let i = 0; z.turno && i < 60; i++) await new Promise(r => setTimeout(r, 100)); if (!z.lista) continue;
     Object.assign(t, { pcm: [], txt: '', hecho: false, cayo: false }); z.turno = t; const d = z.visto ? z.visto : Math.max(0, R.acta.length - 14);
-    z.w.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: `${R.acta.length > d ? `LO QUE SE DIJO\n${acta146(R, d)}\n\n` : ''}${t.antes ? `JUSTO ANTES, ${nom146(t.antes.k)} está diciendo: ${t.antes.txt}\n\n` : ''}Te toca hablar. ${t.que}${t.pant ? ` Estás mostrando en la pantalla: ${t.pant.t}${t.pant.web ? `, de ${t.pant.web}` : ''}. Menciónalo con naturalidad.` : ''}` }] }], turnComplete: true } })); z.visto = R.acta.length;
+    z.w.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: `${R.acta.length > d ? `LO QUE SE DIJO\n${acta146(R, d)}\n\n` : ''}${t.antes ? `JUSTO ANTES, ${nom146(t.antes.k)} está diciendo: ${t.antes.txt}\n\n` : ''}${t.preg ? `LO QUE SEBASTIÁN QUIERE SABER: ${t.preg}\n` : ''}${t.cta ? `CUENTA DE LA APP, PARA CONTESTARLE: ${t.cta} Di estos números tal cual y ningún otro. No calcules nada.\n` : ''}Te toca hablar. ${t.que}${t.pant ? ` Estás mostrando en la pantalla: ${t.pant.t}${t.pant.web ? `, de ${t.pant.web}` : ''}. Menciónalo con naturalidad.` : ''}` }] }], turnComplete: true } })); z.visto = R.acta.length;
     for (let i = 0; !t.hecho && !t.pcm.length && i < 150; i++) await new Promise(r => setTimeout(r, 100)); if (t.corta || t.pcm.length) return;
     if (z.turno === t) z.turno = null; try { z.w.close(1000); } catch { }
   }
@@ -101,22 +104,27 @@ EQUIPO: leonidas dirige y cierra; elena finanzas; raul compras y productores; vi
 LO ÚLTIMO QUE SE HABLÓ
 ${acta146(R, -12) || 'Recién empieza la reunión.'}
 ${R.cortado ? `Sebastián interrumpió a ${nom146(R.cortado)}.` : ''}
+${R.parte ? `Recién dijo a medias: "${R.parte}". Lo que viene ahora es la continuación.` : ''}
 ${audio ? 'Escucha el AUDIO. Primero decide "hay_voz": true solo si una persona dice palabras que se entienden. Motor, viento, golpes, música, silencio o la voz de alguien del equipo repitiendo lo último es false, y entonces "dijo" y "turnos" van vacíos. Si hay voz es Sebastián, en español de Chile: escribe tal cual lo que se oye. Nunca copies en "dijo" algo de LO ÚLTIMO QUE SE HABLÓ.' : `SEBASTIÁN DICE: ${texto}`}
 PANTALLAS
 ${opc}
 CÓMO ARMAS LA CONVERSACIÓN
-- Si es una pregunta de fondo: 5 o 6 turnos. Parte quien más sabe del tema. Otro lo interroga o le discute. El primero responde. Un tercero trae otro punto de vista. Cierra leonidas con un acuerdo concreto y una pregunta corta para Sebastián.
+- Lo primero es entender qué quiere saber. En "pregunta" escríbelo en una línea, con la unidad que pidió: por caja, por kilo, por 100 kilos. Junta lo que viene diciendo en sus últimas intervenciones.
+- Si pide un número o un dato puntual: "tipo" es "dato" y va 1 turno, máximo 2. Contesta quien lo sabe, directo. Nada de debate.
+- Si reclama, repite la pregunta o dice que no es eso: "tipo" es "dato", 1 solo turno, y habla alguien distinto al último que contestó mal.
+${audio ? '- Si la frase quedó a medias, como "si yo le llevo 100 kilos a El Huerto", pon "a_medias" true y "turnos" vacío.\n' : ''}- Si pregunta por el descuento de cajas, los gramos o cuánto les gana en el peso: muestra cajas. Si pregunta cuánto gana con cierta cantidad de kilos: muestra cuenta. En los dos llena "kilos", 100 si no dijo, y "planta" si la nombró. El primer turno es de elena.
+- Si es una pregunta de fondo, de por qué, qué hacer o el futuro: "tipo" es "fondo" y van 4 a 6 turnos. Parte quien más sabe del tema. Otro lo interroga o le discute. El primero responde. Un tercero trae otro punto de vista. Cierra leonidas con un acuerdo concreto y una pregunta corta para Sebastián.
 - Si es algo chico, un sí o una aclaración: 1 a 3 turnos. Si nombra a alguien, esa persona parte. Si saluda, contesta leonidas y alguien más.
 - Nunca dos turnos seguidos de la misma persona. Que haya desacuerdo de verdad, no todos diciendo lo mismo.
 - "que" le dice qué punto tocar y a quién contesta, máximo 25 palabras. No le escribas el diálogo, no describas interrupciones y no inventes hechos ni números: cada uno tiene los datos.
 - "muestra" solo cuando ayuda, en 1 a 3 turnos, con el nombre exacto de la lista, y tiene que ser lo mismo de lo que habla ese turno. Si pregunta por noticias, el primer turno muestra la noticia que más le importa a su negocio. Si se habla del futuro usa futuro. Si una noticia viene al caso úsala y copia en "frase" el pedazo exacto del resumen que importa.
 - Si Sebastián se despide o pide terminar: un turno de leonidas y "fin" true.
-JSON: {"hay_voz":true,"dijo":"lo que dijo Sebastián","turnos":[{"k":"elena","que":"...","muestra":"","frase":""}],"fin":false}`;
+JSON: {"hay_voz":true,"dijo":"lo que dijo Sebastián","a_medias":false,"pregunta":"","tipo":"dato, fondo o charla","kilos":0,"planta":"","turnos":[{"k":"elena","que":"...","muestra":"","frase":""}],"fin":false}`;
   const pide = () => nube146({ partes: [{ text: p }, ...(audio ? [{ inline_data: { mime_type: 'audio/wav', data: audio } }] : [])], json: true, rapido: true, nivel: 'low', modelo: 'gemini-3.5-flash-lite' }, 30000);
   // Si la primera consulta se demora, a los 3 segundos y medio va otra y gana la que llegue antes
   let ya = false; const a = pide(); a.then(() => ya = true, () => { }); const b = (async () => { for (let i = 0; i < 35; i++) { if (ya) return a; await new Promise(r => setTimeout(r, 100)); } return pide(); })();
   const j = await Promise.any([a, b]).catch(e => { throw e.errors?.[1] || e; }), o = json134(j.texto);
-  const T = (Array.isArray(o.turnos) ? o.turnos : []).filter(t => QUI146.includes(t?.k)).filter((t, i, L) => !i || L[i - 1].k !== t.k).slice(0, 6); if (o.fin === true && !T.length) T.push({ k: 'leonidas', que: 'Sebastián terminó la reunión. Despídete en una frase corta y recuérdale lo primero que tiene que hacer.' }); return { dijo: audio && (o.hay_voz === false || eco146(R, o.dijo)) ? '' : String(o.dijo || (audio ? '' : texto)).trim().slice(0, 900), T, fin: o.fin === true };
+  const T = (Array.isArray(o.turnos) ? o.turnos : []).filter(t => QUI146.includes(t?.k)).filter((t, i, L) => !i || L[i - 1].k !== t.k).slice(0, 6); if (o.tipo === 'dato') T.splice(2); if (!T.length && !audio) T.push({ k: 'leonidas', que: 'Contesta directo lo que dijo Sebastián.' }); if (o.fin === true && !T.length) T.push({ k: 'leonidas', que: 'Sebastián terminó la reunión. Despídete en una frase corta y recuérdale lo primero que tiene que hacer.' }); return { dijo: audio && (o.hay_voz === false || eco146(R, o.dijo)) ? '' : String(o.dijo || (audio ? '' : texto)).trim().slice(0, 900), T, fin: o.fin === true, medias: o.a_medias === true && !o.fin, preg: String(o.pregunta || '').slice(0, 240), cta: T.some(t => t.muestra === 'cajas' || t.muestra === 'cuenta') ? { kilos: num(o.kilos), planta: String(o.planta || ''), que: T.find(t => t.muestra === 'cajas' || t.muestra === 'cuenta').muestra } : null };
 }
 // ¿Es lo mismo que ya se dijo? Entonces es eco del parlante o la IA inventó con puro ruido
 function eco146(R, d) {
@@ -125,7 +133,7 @@ function eco146(R, d) {
 }
 // ---------- Tocar el sonido ----------
 // Si habla de una noticia, muestra esa misma, y a la voz le llega el título en vez del número
-const nuevo146 = t => { const N = NOT146(), q = String(t.que || 'Da tu opinión.').slice(0, 300), n = /noticia ?(\d)/i.exec(q), m = n && N[+n[1]] ? 'noticia' + n[1] : t.muestra, x = /^noticia(\d)$/.exec(m || ''), pant = m ? pantalla146(m, t.frase) : null; return { k: t.k, que: q.replace(/(la )?noticia ?(\d)/gi, (a, b, d) => N[+d] ? `la noticia "${N[+d].titulo}"` : 'la noticia') + (pant?.web && x ? ` La noticia que muestras dice: ${N[+x[1]].resumen} Es de ${N[+x[1]].fuente}, ${N[+x[1]].fecha}. Di en una frase qué significa para su negocio.` : ''), pant, pcm: [], txt: '', pos: 0, hecho: false }; };
+const nuevo146 = (t, i, L, R) => { const N = NOT146(), q = String(t.que || 'Da tu opinión.').slice(0, 300), n = /noticia ?(\d)/i.exec(q), m = n && N[+n[1]] ? 'noticia' + n[1] : t.muestra, x = /^noticia(\d)$/.exec(m || ''), ct = R?.cta, pant = m ? pantalla146(m, t.frase, ct) : null; return { k: t.k, preg: R?.preg || '', cta: ct ? cuentaVoz147(ct, R?.preg) : '', que: q.replace(/(la )?noticia ?(\d)/gi, (a, b, d) => N[+d] ? `la noticia "${N[+d].titulo}"` : 'la noticia') + (pant?.web && x ? ` La noticia que muestras dice: ${N[+x[1]].resumen} Es de ${N[+x[1]].fuente}, ${N[+x[1]].fecha}. Di en una frase qué significa para su negocio.` : ''), pant, pcm: [], txt: '', pos: 0, hecho: false }; };
 const dur146 = t => t.pcm.reduce((a, b) => a + b.length, 0) / 24000;
 async function toca146(R, t) {
   const x = R.ctx; for (let i = 0; !t.pcm.length && !t.hecho && i < 300; i++) { if (t.corta || R !== R146) return; await new Promise(r => setTimeout(r, 60)); } if (!t.pcm.length) return;
@@ -141,7 +149,7 @@ async function toca146(R, t) {
 // Lo que alcanzó a escucharse, para que el acta no tenga cosas que el jefe no oyó
 const oido146 = t => { const s = t.txt.replace(/\s+/g, ' ').trim(); if (!t.corta) return s; const d = t.hecho ? dur146(t) : Math.max(dur146(t), s.length / 15), n = Math.floor(s.length * Math.min(1, (t.oido || 0) / Math.max(.1, d))); return n > 8 ? s.slice(0, n).replace(/\s\S*$/, '') + '…' : ''; };
 async function ronda146(R, T, fin) {
-  const ron = R.ron = {}, L = T.map(nuevo146); R.cola = L; if (!L.length) return espera146(R);
+  const ron = R.ron = {}, L = T.map((t, i, A) => nuevo146(t, i, A, R)); R.cola = L; { let h = ''; L.forEach(t => { if (!t.pant) return; if (t.pant.h === h) t.pant = null; else h = t.pant.h; }); } if (!L.length) return espera146(R);
   let prep = null; const pide = i => { const t = L[i]; t.antes = i && !L[i - 1].anotado ? L[i - 1] : null; t.p = dice146(R, t).catch(e => { t.hecho = true; t.fallo = e.message; }); };
   R.estado = 'piensa'; pide(0); let bien = 0;
   for (let i = 0; i < L.length; i++) {
@@ -159,6 +167,10 @@ async function oye146(R, o) {   // llega algo del jefe, hablado o escrito
   let m; try { m = await mesa146(R, o); } catch (e) { R.proc = false; if (R !== R146) return; if (R.pausa) { R.pausa = false; return pinta146(); } return falla146(R, e.message); }
   R.proc = false; if (R !== R146) return;
   if (!m.dijo) { R.falsas = (R.falsas || 0) + 1; if (R.pausa) { R.pausa = false; if (R.falsas >= 2) R.solo = true; } else if (!seguia) espera146(R); return pinta146(); }   // era ruido: siguen donde iban
+  // Frase a medias: se espera el resto antes de contestar
+  clearTimeout(R.tm); if (R.parte) { m.dijo = `${R.parte} ${m.dijo}`; R.parte = ''; }
+  if (m.medias && !o.texto) { corta146(R); R.parte = m.dijo; R.estado = 'escucha'; pinta146(); R.tm = setTimeout(function f() { if (R !== R146 || !R.parte) return; if (R.oyendo || R.proc) return R.tm = setTimeout(f, 1500); const t = R.parte; R.parte = ''; oye146(R, { texto: t }); }, 5000); return; }
+  R.preg = m.preg || m.dijo; R.cta = m.cta;
   if (!o.texto) { corta146(R); R.cortado = h || ''; for (let i = 0; R.habla && i < 20; i++) await new Promise(r => setTimeout(r, 50)); } R.acta.push({ k: 'yo', t: m.dijo }); R.tuyo = m.dijo; pinta146(); ronda146(R, m.T, m.fin);
 }
 // ---------- Micrófono ----------
@@ -177,15 +189,15 @@ async function micro146(R) {
     if (!buf && !hab) piso = piso * .97 + Math.min(r, .03) * .03; const um = hab ? Math.max(.05, piso * 7) : Math.max(.011, piso * 2.6), si = r > (buf ? um * .55 : um); pre.push(baja146(d, x.sampleRate)); if (!buf && pre.length > 12) pre.shift();
     if (!buf) { voz = si ? voz + l : Math.max(0, voz - l); if (voz > (hab ? 330 : 170)) { buf = pre.slice(); pre = []; sil = 0; tot = voz; R.oyendo = true; if (R.habla) R.pausa = true; pinta146(); } return; }   // al hablar encima, el equipo se calla al tiro
     buf.push(pre.pop()); pre = []; if (si) { sil = 0; tot += l; } else sil += l;
-    if (sil > 950 || buf.length * l > 45000) { const L = buf, ok = tot > 300; buf = null; voz = sil = 0; R.oyendo = false; if (ok) oye146(R, { audio: wav146(L) }); else { R.pausa = false; pinta146(); } tot = 0; }
+    if (sil > 1400 || buf.length * l > 45000) { const L = buf, ok = tot > 300; buf = null; voz = sil = 0; R.oyendo = false; if (ok) oye146(R, { audio: wav146(L) }); else { R.pausa = false; pinta146(); } tot = 0; }
   };
 }
 // ---------- La sala ----------
 const IC146 = { mic: '<path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zM5 11a7 7 0 0 0 14 0M12 18v3"/>', no: '<path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zM5 11a7 7 0 0 0 14 0M12 18v3M4 3l16 18"/>', mano: '<path d="M7 5v14M17 5v14"/>', txt: '<path d="M4 6h16v10H9l-5 4z"/>', fin: '<path d="M6 6l12 12M18 6L6 18"/>' }, ic146 = k => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC146[k]}</svg>`;
 const boca146 = k => cara134(k).replace(/<\/svg>\s*$/, '<ellipse class="bo146" cx="60" cy="80" rx="7.500" ry="6" fill="#5B1F1B"/></svg>');
-const TEMAS146 = ['¿Por qué gano tan poco?', '¿Qué pasa si me va bien en febrero?', '¿A qué planta me conviene ir?', '¿Qué dicen las noticias de hoy?'];
+const TEMAS146 = ['¿Por qué gano tan poco?', '¿Cuánto gano por las cajas en 100 kilos?', '¿Qué pasa si me va bien en febrero?', '¿A qué planta me conviene ir?', '¿Qué dicen las noticias de hoy?'];
 function hojaReunion(tema) {
-  if (esSec()) return; $('#reu146')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div id="reu146" role="dialog" aria-modal="true" aria-label="Reunión con tu equipo"><div class="pre146"><button type="button" class="x146" aria-label="Cerrar" onclick="sale146()">${ic146('fin')}</button><div class="fi146">${QUI146.map(k => `<span>${cara134(k)}</span>`).join('')}</div><h2>Tu equipo está listo</h2><p>Háblales como en una reunión. Si quieres interrumpir, habla no más.</p><button type="button" class="en146" onclick="entra146('')">Entrar a la reunión</button><h3>O parte con un tema</h3>${[...(tema ? [tema] : []), ...TEMAS146].slice(0, 4).map(t => `<button type="button" class="te146" onclick="entra146(this.textContent)">${esc(t)}</button>`).join('')}<small>Son voces de inteligencia artificial y se pueden equivocar. Lo que hablas se manda a Google para que te entiendan.</small></div></div>`); document.documentElement.style.overflow = 'hidden';
+  if (esSec()) return; $('#reu146')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div id="reu146" role="dialog" aria-modal="true" aria-label="Reunión con tu equipo"><div class="pre146"><button type="button" class="x146" aria-label="Cerrar" onclick="sale146()">${ic146('fin')}</button><div class="fi146">${QUI146.map(k => `<span>${cara134(k)}</span>`).join('')}</div><h2>Tu equipo está listo</h2><p>Háblales como en una reunión. Si quieres interrumpir, habla no más.</p><button type="button" class="en146" onclick="entra146('')">Entrar a la reunión</button><h3>O parte con un tema</h3>${[...(tema ? [tema] : []), ...TEMAS146].slice(0, 5).map(t => `<button type="button" class="te146" onclick="entra146(this.textContent)">${esc(t)}</button>`).join('')}<small>Son voces de inteligencia artificial y se pueden equivocar. Lo que hablas se manda a Google para que te entiendan.</small></div></div>`); document.documentElement.style.overflow = 'hidden';
   if (!DIARIO || DIARIO.fecha !== HOY()) cargarDiario().catch(() => { });
 }
 function sale146() { $('#reu146')?.remove(); document.documentElement.style.overflow = $('#sala134') ? 'hidden' : ''; }
@@ -205,7 +217,7 @@ function pinta146() {
   const R = R146, c = $('#reu146'); if (!R || !c || !$('#me146')) return; const p = R.pant, e = $('#pa146'), id = p ? p.k + p.t + p.h.length : '';
   c.classList.toggle('con', !!p); if (e.dataset.i !== id) { e.dataset.i = id; e.hidden = !p; if (p) { e.innerHTML = `<div class="ca146"><b>${nom146(p.k)} muestra</b><button type="button" aria-label="Quitar" onclick="R146.pant=null;pinta146()">${ic146('fin')}</button></div><div class="ve146">${p.web ? `<div class="na146"><i></i><i></i><i></i><span>${esc(p.web)}</span></div>` : `<h3 class="tt146">${esc(p.t)}</h3>`}<div class="cu146">${p.h}</div><div class="ra146"><svg viewBox="0 0 20 22" width="20" height="22"><path d="M2 1l15 11-7 1-4 7z" fill="${p.k === 'leonidas' ? '#A8124A' : EQ134[p.k].ropa}" stroke="#fff" stroke-width="1.5"/></svg><b style="background:${p.k === 'leonidas' ? '#A8124A' : EQ134[p.k].ropa}">${nom146(p.k)}</b></div></div>`; apunta146(); } }
   const h = R.habla && !R.pausa ? R.habla.k : R.oyendo ? 'yo' : ''; c.querySelectorAll('.ti146').forEach(t => { t.classList.toggle('on', t.dataset.k === h); t.classList.toggle('pi', t.dataset.k === R.espera); });
-  const tx = R.aviso || (R.oyendo ? 'Te escucho' : R.proc ? 'Entendiendo lo que dijiste' : R.pausa ? '' : R.habla ? '' : R.espera ? `${nom146(R.espera)} va a hablar` : R.estado === 'entra' ? 'Conectando' : R.estado === 'piensa' ? 'Se están poniendo de acuerdo' : R.sinMic ? 'Sin micrófono. Dale permiso o escríbeles.' : R.mudo ? 'Tu micrófono está apagado' : 'Te toca, habla'); if (!R.habla || R.pausa || R.aviso) $('#le146').innerHTML = `<p class="es146">${tx}</p>`;
+  const tx = R.aviso || (R.oyendo ? 'Te escucho' : R.proc ? 'Entendiendo lo que dijiste' : R.pausa ? '' : R.habla ? '' : R.espera ? `${nom146(R.espera)} va a hablar` : R.estado === 'entra' ? 'Conectando' : R.estado === 'piensa' ? 'Se están poniendo de acuerdo' : R.sinMic ? 'Sin micrófono. Dale permiso o escríbeles.' : R.mudo ? 'Tu micrófono está apagado' : R.parte ? 'Te sigo escuchando' : 'Te toca, habla'); if (!R.habla || R.pausa || R.aviso) $('#le146').innerHTML = `<p class="es146">${tx}</p>`;
   $('#mu146').innerHTML = `${ic146(R.mudo || R.sinMic ? 'no' : 'mic')}<small>${R.mudo ? 'Activar' : 'Silenciar'}</small>`; $('#mu146').className = R.mudo ? 'ap' : ''; const s = !!R.habla; $('#in146').innerHTML = `${ic146(s ? 'mano' : 'mic')}<small>${s ? R.solo ? 'Toca y habla' : 'Interrumpir' : R.mudo ? 'Hablar' : 'Te escucho'}</small>`; $('#in146').className = 'gr' + (s ? '' : ' es');
 }
 function apunta146() { setTimeout(() => { const v = $('#pa146 .ve146'), o = v?.querySelector('[data-ojo]'), r = v?.querySelector('.ra146'); if (!r) return; if (!o) { r.remove(); return; } const c = v.querySelector('.cu146'); o.classList.add('ojo146'); c.scrollTop = Math.max(0, o.offsetTop - 60); const a = v.getBoundingClientRect(), b = o.getBoundingClientRect(); r.style.transform = `translate(${Math.min(a.width - 90, b.left - a.left + b.width * .55)}px,${Math.min(a.height - 34, b.bottom - a.top - 6)}px)`; r.classList.add('ya'); }, 500); }

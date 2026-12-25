@@ -10,13 +10,17 @@ function presta136() {
   return { debe: Math.round(debe), viene: Math.round(viene) };
 }
 const dia136 = c => num(c.diasPago) ? ({ 7: 'cada semana', 15: 'cada quincena', 30: 'a 30 días' }[num(c.diasPago)] || `a ${num(c.diasPago)} días`) : '';
+function cajaKg147() {   // kilos extra por kilo comprado, con cajas azules
+  const C = S.compras.filter(c => enTemporada(c) && num(c.bandejas) && kgNeto(c) > 0), n = suma(C, c => num(c.bandejas)), kc = n ? suma(C, kgNeto) / n : 2.1; return (num(S.cfg.taraBandeja) - azul135()) / kc;
+}
 function plantas136() {
   const casa = S.cfg.casa, K = S.cfg.km136 ||= {};
   return S.compradores.filter(c => S.ventas.some(v => v.compId === c.id) && c.ubic).map(c => {
     const V = S.ventas.filter(v => v.compId === c.id && num(v.precio)).sort((a, b) => b.fecha.localeCompare(a.fecha)); let nuevo = null; try { nuevo = histPrecios(c).slice(-1)[0]; } catch { }
     const ult = num(V[0]?.precio), precio = nuevo && V[0] && nuevo.fecha > V[0].fecha && num(c.precio) ? num(c.precio) : ult || num(c.precio);
     let kc = 0, kp = 0, n = 0; V.forEach(v => { const q = compraDeVenta(v).kgs, r = num(v.kgRec), f = num(v.kgFact); if (!q || !r) return; kc += q; kp += f ? Math.min(f, r) : r; n++; });
-    const fac = n >= 3 && kc ? Math.min(1, kp / kc) : 1, fijo = casa ? kmFijo('casa', 'e:' + c.id) : null, g = K[c.id], km = fijo ?? (g && casa && g.u === String([casa, c.ubic]) ? g.km : null);
+    // Con pocas cargas pesadas se usa lo más bajo entre lo que pasó y lo que darían las cajas si las dos pesas marcan igual
+    const md = kc ? kp / kc : 0, es = 1 + cajaKg147(), fac = n >= 3 ? md : md ? Math.min(md, es) : 1, fijo = casa ? kmFijo('casa', 'e:' + c.id) : null, g = K[c.id], km = fijo ?? (g && casa && g.u === String([casa, c.ubic]) ? g.km : null);
     return { c, nom: c.nombre.trim(), precio, ult, n, fac, real: precio * fac, km };
   }).sort((a, b) => (a.km ?? 999) - (b.km ?? 999)).slice(0, 2);
 }
@@ -34,7 +38,7 @@ function compara136(kid) {
   return { a, b, kg, dif, kms, pet, justo, gana, abierta: !!k, prueba: a.n < 3 || b.n < 3, desde: b.real > a.real && pet != null ? Math.ceil(pet / (b.real - a.real)) : null };
 }
 const tit136 = x => x.justo ? `Casi empatan. ${x.a.nom} queda más cerca` : `${x.gana.nom} te deja ${clp(Math.abs(x.dif))} más`;
-const col136 = (p, x) => `<div class="${x.gana === p ? 'si' : ''}"><b>${esc(p.nom)}</b><strong>${clp(Math.round(p.real))}</strong><small>${p.fac < .995 ? `por kilo. Paga ${clp(p.precio)}, pero te cuenta ${coma135(p.fac * 100)} de cada 100 kilos` : 'por kilo'}</small><span>${p.km != null ? `${coma135(p.km)} km de tu casa` : 'Sin distancia'}</span><span>${p.c.mira ? 'La ven sin análisis' : 'Hace análisis'}</span><span>${dia136(p.c) ? `Paga ${dia136(p.c)}` : 'Falta saber cuándo paga'}</span></div>`;
+const col136 = (p, x) => `<div class="${x.gana === p ? 'si' : ''}"><b>${esc(p.nom)}</b><strong>${clp(Math.round(p.real))}</strong><small>${Math.abs(p.fac - 1) > .005 ? `por kilo. Paga ${clp(p.precio)}${p.fac < 1 ? ', pero' : ' y'} te cuenta ${coma135(p.fac * 100)} por cada 100 kilos que compras` : 'por kilo'}</small><span>${p.km != null ? `${coma135(p.km)} km de tu casa` : 'Sin distancia'}</span><span>${p.c.mira ? 'La ven sin análisis' : 'Hace análisis'}</span><span>${dia136(p.c) ? `Paga ${dia136(p.c)}` : 'Falta saber cuándo paga'}</span></div>`;
 const cuando136 = p => dia136(p.c) ? '' : `<div class="cu136"><p>¿Cada cuánto paga ${esc(p.nom)}?</p><div>${[[7, 'Semanal'], [15, 'Quincenal'], [30, 'Mensual']].map(([d, t]) => `<button type="button" class="btn" onclick="paga136('${p.c.id}',${d},this)">${t}</button>`).join('')}</div></div>`;
 function paga136(i, d) { const c = comp(i); c.diasPago = String(d); c._mod = new Date().toISOString(); guardar(); try { sonar('ok'); } catch { } toast('Anotado'); hojaPlantas136(); }
 function hojaPlantas136() {
@@ -48,7 +52,7 @@ function hojaPlantas136() {
 }
 // Lo que sabe el equipo
 function plantas136T() {
-  const x = compara136(); if (!x) return ''; const { a, b } = x, alto = a.precio > b.precio ? a : b, t = p => `${p.nom}: ${p.km != null ? `a ${coma135(p.km)} km de su casa` : 'distancia sin anotar'}; ${p.c.mira ? 've la fruta sin hacer análisis' : 'hace análisis de calidad'}; ${dia136(p.c) ? 'paga ' + dia136(p.c) : 'no está anotado cuándo paga'}; precio anunciado ${clp(p.precio)}${p.ult && p.ult !== p.precio ? `, la última vez ${clp(p.ult)}` : ''}; ${p.n >= 3 ? `cuenta ${coma135(p.fac * 100)} de cada 100 kilos; PLATA FINAL ${clp(Math.round(p.real))} por kilo comprado` : `PLATA FINAL ${clp(Math.round(p.real))} por kilo, con solo ${p.n} carga pesada, falta comprobarlo`}`;
+  const x = compara136(); if (!x) return ''; const { a, b } = x, alto = a.precio > b.precio ? a : b, t = p => `${p.nom}: ${p.km != null ? `a ${coma135(p.km)} km de su casa` : 'distancia sin anotar'}; ${p.c.mira ? 've la fruta sin hacer análisis' : 'hace análisis de calidad'}; ${dia136(p.c) ? 'paga ' + dia136(p.c) : 'no está anotado cuándo paga'}; precio anunciado ${clp(p.precio)}${p.ult && p.ult !== p.precio ? `, la última vez ${clp(p.ult)}` : ''}; ${p.n >= 3 ? `cuenta ${coma135(p.fac * 100)} de cada 100 kilos; PLATA FINAL ${clp(Math.round(p.real))} por kilo comprado` : `cuenta ${coma135(p.fac * 100)} por cada 100 kilos que él compra, por el descuento de cajas; PLATA FINAL ${clp(Math.round(p.real))} por kilo comprado, con solo ${p.n} carga pesada, falta comprobarlo`}`;
   return `A QUÉ PLANTA CONVIENE, CUENTA EXACTA sin IVA, úsala tal cual: con ${kg98(x.kg)}, ${x.justo ? `CASI EMPATAN en plata final y ${a.nom} queda más cerca. ${alto.nom} anuncia más precio, pero no digas que deja más plata: la diferencia es de ${clp(Math.abs(x.dif))} en toda la carga` : `${x.gana.nom} deja ${clp(Math.abs(x.dif))} más`}, antes del petróleo.${x.kms != null ? ` Ir a ${b.nom} son ${coma135(x.kms)} km más entre ida y vuelta, ${clp(x.pet)} de petróleo que hoy pone el tata.` : ''} ${t(a)}. ${t(b)}.`;
 }
 // A la vista: en Inicio y al cerrar la carga
