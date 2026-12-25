@@ -85,9 +85,9 @@ busca149 = (_b => async function (q, antes) {
 })(busca149);
 // "Ya, pero dame un número aproximado": habla de lo que preguntó recién
 const pideAprox152 = t => t.split(' ').length <= 16 && /\b(aprox\w*|mas o menos|estimado|al ojo|(un|el) (numero|dato|promedio)|una cifra|juegatela)\b/.test(t) && !/\b(kilos?|cajas?|fruta|planta|vitafood|huerto|precio|europa|productor\w*|cada uno|dolar|noticias?|lunes|martes|miercoles|jueves|viernes|sabado|domingo|manana|hoy|semana|mes|marina|gan\w+|pag\w+)\b/.test(t);
-const conAntes152 = (q, antes) => antes && pideAprox152(llano101(q)) ? `${String(antes).replace(/[¿?]/g, '').trim()}, aproximado` : '';
+const conAntes152 = (q, antes) => antes && pideAprox152(llano101(q)) ? `${String(antes).replace(/[¿?]/g, '').trim()}, aproximado` : antes ? seguir154(q, antes) : '';
 oye146 = (_o => function (R, o) {
-  if (R && o && o.texto) { const c = conAntes152(o.texto, R.q152); if (c) o = { ...o, texto: c }; else { const t = llano101(o.texto); if (t.split(' ').length > 3) R.q152 = !noti153(t) && (fuera149(o.texto) || exacto148(o.texto) || /\b(cuant\w+|precio|a como|que tan|cual)\b/.test(t)) ? o.texto : ''; } } return _o.call(this, R, o);
+  if (R && o && o.texto) { const c = conAntes152(o.texto, R.q152); if (c) { if (!/, aproximado$/.test(c)) R.q152 = c; o = { ...o, visto: o.texto, texto: c }; } else { const t = llano101(o.texto); if (t.split(' ').length > 3) R.q152 = !noti153(t) && (fuera149(o.texto) || exacto148(o.texto) || /\b(cuant\w+|precio|a como|que tan|cual)\b/.test(t)) ? o.texto : ''; } } return _o.call(this, R, o);
 })(oye146);
 preguntar101 = (_p => function (q) { const a = P101.L.length ? P101.L[P101.L.length - 1].q : '', c = conAntes152(q || '', a); const p = c || String(q || '').trim(), n = llano101(p); let r = null;
   if (!esSec() && n.split(' ').length > 11) try { const L = largo152(n); r = L ? cuentaLarga152(n, L) : gana152(n) || (lleva152(n) ? cuenta152(n) : null); } catch (e) { console.error('v152', e); }   // larga pero clara: la cuenta sale al tiro

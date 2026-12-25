@@ -67,7 +67,7 @@ function noti153(q) {
     voz: `NOTICIAS DE ${f.toUpperCase()}, de El Diario de la Frambuesa. Lo principal: ${im.join(' ') || D.titular}. También: ${N.slice(0, 3).map(x => `${x.titulo}, según ${x.fuente}`).join('; ')}. Cuéntale lo principal en dos frases, con el número y qué significa para él. No digas que no encontraste nada.` };
 }
 exacto148 = (_e => function (preg) { const q = llano101(preg); try { const n = noti153(q) || !esSec() && !estudia153(q) && tempo153(q); if (n) return n; } catch (e) { console.error('v153', e); } return _e.apply(this, arguments); })(exacto148);
-const directo153 = q => { try { const r = exacto148(q); return r && (r.est || r.news || r.bru) ? r : null; } catch (e) { console.error('v153', e); return null; } };
+const directo153 = q => { try { const r = exacto148(q); return r && (r.est || r.news || r.bru || r.dir) ? r : null; } catch (e) { console.error('v153', e); return null; } };
 local101 = (_l => function (preg) { return directo153(preg) || _l.apply(this, arguments); })(local101);
 // ---------- Cómo se ve ----------
 function ficha153(r) {
@@ -76,7 +76,7 @@ function ficha153(r) {
   return `<div class="ra153"><span>De <b>${e.a}</b> a <b>${e.z}</b> kg</span><span><b>${e.cj}</b> cajas</span></div>${e.L.map(x => `<div class="es153"><span><b>${esc(x.n)}</b>${x.te ? `<small class="${x.te === 'bajando' ? 'ba' : x.te === 'subiendo' ? 'su' : ''}">${x.te[0].toUpperCase() + x.te.slice(1)}</small>` : ''}</span><i role="img" aria-label="Entregas anteriores: ${x.V.map(v => String(v).replace('.', ',')).join(', ')} kilos">${x.V.map(v => `<u style="height:${Math.max(8, v / m * 100)}%"></u>`).join('')}<u class="ya" style="height:${Math.max(8, x.k / m * 100)}%"></u></i><em>${x.k} kg</em></div>`).join('')}`;
 }
 PANT146.dato[1] = (_p => o => { const r = o?.r; return r?.news ? `<div data-ojo>${ficha153(r)}</div>` : r?.est ? `<div data-ojo><strong>${esc(r.n)}</strong></div>${ficha153(r)}<p>${esc(r.nota)}</p>` : _p(o); })(PANT146.dato[1]);
-const globo153 = r => r.bru ? `<span class="t101">${esc(r.t)}</span><b class="n101">${esc(r.n)}</b><div class="l101">${r.L.map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div><p class="p101">${esc(r.nota)}</p>` : `<span class="t101">${esc(r.t)}</span>${r.n ? `<b class="n101">${esc(r.n)}</b>` : ''}${ficha153(r)}${r.nota && r.est ? `<p class="p101">${esc(r.nota)}</p>` : ''}`;
+const globo153 = r => r.bru || r.dir ? `<span class="t101">${esc(r.t)}</span><b class="n101 ${r.mal ? 'bad' : ''}">${esc(r.n)}</b><div class="l101">${r.L.map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div><p class="p101">${esc(r.nota)}</p>` : `<span class="t101">${esc(r.t)}</span>${r.n ? `<b class="n101">${esc(r.n)}</b>` : ''}${ficha153(r)}${r.nota && r.est ? `<p class="p101">${esc(r.nota)}</p>` : ''}`;
 resp101 = (_r => function (x, i) {
   if (!x.r || !(x.r.est || x.r.news) || x.esp) return _r.apply(this, arguments);
   return `<div class="b101 yo" data-i="${i}">${esc(x.q)}</div><div class="b101 ella ancho101">${globo153(x.r)}</div>${!esSec() && i === P101.L.length - 1 ? `<div class="s101"><button type="button" onclick="hojaEquipo(P101.L[${i}].q)">Que lo discuta el equipo</button></div>` : ''}`;
@@ -90,7 +90,7 @@ const cierre153 = r => { const e = r.est, b = e.L.filter(x => x.te === 'bajando'
 junta134 = (_j => async function (j) {
   if (!j.run && !j.ops && !j.fin && !j.rev && !j.todos && !j.solo) {
     const L = jun134(), pv = L[L.indexOf(j) - 1], q = conAntes152(j.q, pv?.q) || j.q, r = directo153(q);
-    if (r) { const k = r.news ? 'victoria' : r.bru ? 'bruno' : 'raul', fr = r.news ? r.nota || r.news.h : `${r.t}: ${r.n}`; Object.assign(j, { uno: k, r153: r, ch: `${fr}${r.est ? `. ${r.est.L.map(x => `${cor153(x.n)} ${x.k} kg`).join(', ')}. ${cierre153(r)}` : ''}`, ops: { [k]: { frase: lim134(fr, 170), razon: '' } }, lista: true, _mod: new Date().toISOString() }); guardar(); if ($('#sala134')) sala134(); try { sonar(); } catch { } return ver134(j.id); }
+    if (r && !(r.dir && /^A qué planta/.test(r.t))) { const k = r.news ? 'victoria' : r.bru ? 'bruno' : r.k154 || 'raul', fr = r.news ? r.nota || r.news.h : `${r.t}: ${r.n}`; Object.assign(j, { uno: k, r153: r, ch: `${fr}${r.est ? `. ${r.est.L.map(x => `${cor153(x.n)} ${x.k} kg`).join(', ')}. ${cierre153(r)}` : ''}`, ops: { [k]: { frase: lim134(fr, 170), razon: '' } }, lista: true, _mod: new Date().toISOString() }); guardar(); if ($('#sala134')) sala134(); try { sonar(); } catch { } return ver134(j.id); }
   }
   return _j.call(this, j);
 })(junta134);

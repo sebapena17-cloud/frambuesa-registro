@@ -1,6 +1,6 @@
 'use strict';
 // v149: Leonidas, el equipo y la reunión investigan en internet lo que no está en la app: precios en otros países, dólar, plagas, variedades. Siempre con las fuentes.
-const AFUERA149 = /\b(europa|europe[oa]s?|serbia|polonia|ucrania|kosovo|espana|francia|alemania|holanda|estados unidos|eeuu|canada|china|mexico|peru|argentina|marruecos|mundo|mundial(es|mente)?|internacional(es)?|extranjero|otros paises|afuera de chile|dolar(es)?|euros?|odepa|lo valledor|investig\w+|averigu\w+|internet|la web|en linea|paginas? web|google|googlea\w*)\b/;
+const AFUERA149 = /\b(europa|europe[oa]s?|serbia|polonia|ucrania|kosovo|espana|francia|alemania|holanda|estados unidos|eeuu|canada|china|mexico|peru|argentina|marruecos|mundo|mundial(es|mente)?|internacional(es)?|extranjero|otros paises|afuera de chile|dolar(es)?|euros?|la uf|una uf|valor uf|odepa|lo valledor|investig\w+|averigu\w+|internet|la web|en linea|paginas? web|google|googlea\w*)\b/;
 const fuera149 = q => { const t = llano101(q); return AFUERA149.test(t) && !/\b(excel|planilla|cuadratura)\b/.test(t) && !noti153(t); };
 // "¿y en Serbia?" o "aproximado a cuánto se vende" después de una pregunta de afuera: sigue siendo de afuera
 const sigue149 = (q, antes) => { const t = llano101(q); if (!antes || !fuera149(antes) || t.split(/\s+/).length > 9 || /\b(yo|me|mi|mis|nos|tata|vitafood|huerto|deb[eo]|deben|he|tengo|tenemos|gan[aeo]\w*|perd\w*|cajas?|bandejas?|pago|pague|productor(es)?|compr[aeo]\w*|vendo|vendi|cosech\w*|llueve|petroleo|diesel|hola|gracias|excel)\b/.test(t)) return false; try { return !exacto148(q); } catch { return true; } };
@@ -37,7 +37,7 @@ hila134 = (_h => function (j) { const h = _h.apply(this, arguments); return j.we
 async function reunion149(R, m, q) {
   const tok = R.bus = {}, sigo = () => R === R146 && R.bus === tok, k = m.T[0]?.k && m.T[0].k !== 'leonidas' ? m.T[0].k : 'victoria', o2 = k === 'raul' ? 'elena' : 'raul', a = R.web149; R.cta = null; R.tipo = 'dato';
   let w = null, er = null; const b = busca149(q, a).then(x => w = x, e => er = e);
-  await ronda146(R, [{ k, que: 'Dile solo que lo vas a buscar en internet, en menos de 8 palabras. No des ningún número ni opinión.' }]); if (!sigo()) return;
+  await Promise.race([b, new Promise(r => setTimeout(r, 1200))]); if (!sigo()) return; if (!w && !er) await ronda146(R, [{ k, que: 'Dile solo que lo vas a buscar en internet, en menos de 8 palabras. No des ningún número ni opinión.' }]); if (!sigo()) return;
   if (!w && !er) { R.estado = 'piensa'; R.aviso = 'Buscando en internet'; pinta146(); await b; if (!sigo()) return; }
   R.aviso = ''; if (er?.message === 'sin_senal') return falla146(R, er.message);
   if (!w || w.sirve === false && !w.general) { R.preg = q; return ronda146(R, [{ k, que: (er ? 'Dile en media frase que la búsqueda no respondió y que lo pregunte de nuevo en un rato.' : 'Dile en media frase que no encontraste un dato confiable en internet.') + ' Después contéstale igual con lo que sabes en general, sin inventar cifras ni fechas.' }]); }

@@ -14161,7 +14161,7 @@ async function dice146(R, t) {
     const z = await voz146(R, t.k); if (t.corta || R !== R146) { t.hecho = true; return; }
     for (let i = 0; z.turno && i < 60; i++) await new Promise(r => setTimeout(r, 100)); if (!z.lista) continue;
     Object.assign(t, { pcm: [], txt: '', hecho: false, cayo: false }); z.turno = t; const d = z.visto ? z.visto : Math.max(0, R.acta.length - 14);
-    z.w.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: `DATOS, los únicos números que puedes decir. Si te piden uno que no sale aquí ni en la CUENTA DE LA APP, y no se puede sacar un aproximado de estos, di qué dato falta\n${datos151(t.k, `${t.preg || ''} ${R.tuyo || ''} ${t.que || ''}`, R.tipo === 'fondo' ? 4200 : 2800)}\n\n${R.acta.length > d ? `LO QUE SE DIJO\n${acta146(R, d)}\n\n` : ''}${t.antes ? `JUSTO ANTES, ${nom146(t.antes.k)} está diciendo: ${t.antes.txt}\n\n` : ''}${t.preg ? `LO QUE SEBASTIÁN QUIERE SABER: ${t.preg}\n` : ''}${t.cta ? `CUENTA DE LA APP, PARA CONTESTARLE: ${t.cta} Di estos números tal cual y ningún otro. No calcules nada.\n` : ''}${R.acta.some(x => x.k !== 'yo') ? 'Ya se saludaron: no saludes, no des la bienvenida, anda al grano. ' : ''}Trátalo de tú, nunca de usted, jefe, cabro ni muchacho. Te toca hablar. ${t.que}${t.pant ? ` Estás mostrando en la pantalla: ${t.pant.t}${t.pant.web ? `, de ${t.pant.web}` : ''}. Él ya la está viendo: no la describas ni le digas que la mire.` : ''}` }] }], turnComplete: true } })); z.visto = R.acta.length;
+    z.w.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: `DATOS, los únicos números que puedes decir. Si te piden uno que no sale aquí ni en la CUENTA DE LA APP, y no se puede sacar un aproximado de estos, di qué dato falta\n${datos151(t.k, `${t.preg || ''} ${R.tuyo || ''} ${t.que || ''}`, R.tipo === 'fondo' ? 4200 : 2800)}\n\n${R.acta.length > d ? `LO QUE SE DIJO\n${acta146(R, d)}\n\n` : ''}${t.antes ? `JUSTO ANTES, ${nom146(t.antes.k)} está diciendo: ${t.antes.txt}\n\n` : ''}${t.preg ? `LO QUE SEBASTIÁN QUIERE SABER: ${t.preg}\n` : ''}${t.cta ? `CUENTA DE LA APP, PARA CONTESTARLE: ${t.cta} Di estos números tal cual y ningún otro. No calcules nada.\n` : ''}${R.acta.some(x => x.k !== 'yo') ? 'Ya se saludaron: no saludes, no des la bienvenida, anda al grano. ' : ''}Trátalo de tú, nunca de usted, hijo, jefe, cabro ni muchacho. Te toca hablar. ${t.que}${humano155(R, t)}${t.pant ? ` Estás mostrando en la pantalla: ${t.pant.t}${t.pant.web ? `, de ${t.pant.web}` : ''}. Él ya la está viendo: no la describas ni le digas que la mire.` : ''}` }] }], turnComplete: true } })); z.visto = R.acta.length;
     for (let i = 0; !t.hecho && !t.pcm.length && i < 150; i++) await new Promise(r => setTimeout(r, 100)); if (t.corta || t.pcm.length) return;
     if (z.turno === t) z.turno = null; try { z.w.close(1000); } catch { }
   }
@@ -14257,7 +14257,7 @@ async function oye146(R, o) {   // llega algo del jefe, hablado o escrito
   if (m.medias && !o.texto) { corta146(R); R.parte = m.dijo; R.estado = 'escucha'; pinta146(); R.tm = setTimeout(function f() { if (R !== R146 || !R.parte) return; if (R.oyendo || R.proc) return R.tm = setTimeout(f, 1500); const t = R.parte; R.parte = ''; oye146(R, { texto: t }); }, 5000); return; }
   R.preg = m.preg || m.dijo; R.nota = nota150(m.dijo); R.dijo = m.dijo; R.quien = m.T[0]?.k || 'leonidas'; if (m.tipo !== 'dato' && m.T.length && !m.fin && !decide151(m.dijo)) { try { if (exacto148(m.dijo)) { m.tipo = 'dato'; m.T.splice(2); } } catch (e) { console.error('v146', e); } }   // si la app tiene la cuenta, se contesta y no se debate
   R.cta = m.cta; R.tipo = m.tipo; if (m.tipo === 'dato' && m.T.length && !decide151(m.dijo)) { let r = null; try { r = dato148(m); } catch (e) { console.error('v146', e); } if (r && !(m.cta && /las cajas te dejan|Por cada caja|^Por [\d.,]+ kg en/.test(r.t))) { R.cta = { r }; m.T[0].muestra = 'dato'; m.T.slice(1).forEach(t => t.muestra = ''); } } m.T.forEach(t => { if (t.muestra === 'dato' && !R.cta?.r) t.muestra = ''; }); if (R.cta?.r && m.T.length > 1) m.T.splice(1); if (m.dijo && !m.T.some(t => t.muestra)) R.pant = null;   // lo que quedó en pantalla era de otra cosa
-  if (!o.texto) { corta146(R); R.cortado = h || ''; for (let i = 0; R.habla && i < 20; i++) await new Promise(r => setTimeout(r, 50)); } R.acta.push({ k: 'yo', t: m.dijo }); R.tuyo = m.dijo; pinta146(); let ex = null; try { ex = exacto148(m.dijo); } catch { } const af = fuera149(m.dijo); if (!m.fin && (af || m.busca && !ex)) return reunion149(R, m, m.busca || m.dijo); ronda146(R, m.T, m.fin);
+  if (!o.texto) { corta146(R); R.cortado = h || ''; for (let i = 0; R.habla && i < 20; i++) await new Promise(r => setTimeout(r, 50)); } R.acta.push({ k: 'yo', t: o.visto || m.dijo }); R.tuyo = m.dijo; pinta146(); let ex = null; try { ex = exacto148(m.dijo); } catch { } const af = fuera149(m.dijo); if (!m.fin && (af || m.busca && !ex)) return reunion149(R, m, m.busca || m.dijo); ronda146(R, m.T, m.fin);
 }
 // ---------- Micrófono ----------
 const wav146 = L => { const n = L.reduce((a, b) => a + b.length, 0), b = new ArrayBuffer(44 + n * 2), v = new DataView(b), t = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); t(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); t(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); t(36, 'data'); v.setUint32(40, n * 2, true); let o = 44; L.forEach(f => f.forEach(x => { v.setInt16(o, Math.max(-1, Math.min(1, x)) * 32767, true); o += 2; })); const u = new Uint8Array(b); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
@@ -14290,7 +14290,7 @@ async function micro146(R) {
 function avisa146(R) { const x = R.ctx, o = x.createOscillator(), g = x.createGain(), t = x.currentTime; o.frequency.setValueAtTime(620, t); o.frequency.setValueAtTime(880, t + .07); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .02); g.gain.linearRampToValueAtTime(0, t + .17); o.connect(g); g.connect(x.destination); o.start(t); o.stop(t + .18); }
 // ---------- La sala ----------
 const IC146 = { mic: '<path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zM5 11a7 7 0 0 0 14 0M12 18v3"/>', no: '<path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zM5 11a7 7 0 0 0 14 0M12 18v3M4 3l16 18"/>', mano: '<path d="M7 5v14M17 5v14"/>', txt: '<path d="M4 6h16v10H9l-5 4z"/>', fin: '<path d="M6 6l12 12M18 6L6 18"/>' }, ic146 = k => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC146[k]}</svg>`;
-const boca146 = k => cara134(k).replace(/<\/svg>\s*$/, '<ellipse class="bo146" cx="60" cy="80" rx="7.500" ry="6" fill="#5B1F1B"/></svg>');
+const boca146 = k => cara134(k).replace(/(<circle cx="50" cy="60\.400"[^>]*>)(<\/circle>)?(<circle cx="70" cy="60\.400"[^>]*>)/, '<g class="pup">$1$3</g>').replace(/<\/svg>\s*$/, '<ellipse class="bo146" cx="60" cy="80" rx="7.500" ry="6" fill="#5B1F1B"/></svg>');
 const TEMAS146 = ['¿Por qué gano tan poco?', '¿Cómo le hablo a un productor que quiere más plata?', '¿Qué pasa si me va bien en febrero?', '¿A qué planta me conviene ir?', '¿Qué dicen las noticias de hoy?'];
 function hojaReunion(tema) {
   if (esSec()) return; $('#reu146')?.remove(); document.body.insertAdjacentHTML('beforeend', `<div id="reu146" role="dialog" aria-modal="true" aria-label="Reunión con tu equipo"><div class="pre146"><button type="button" class="x146" aria-label="Cerrar" onclick="sale146()">${ic146('fin')}</button><div class="fi146">${QUI146.map(k => `<span>${cara134(k)}</span>`).join('')}</div><h2>Tu equipo está listo</h2><p>Háblales como en una reunión. Si quieres interrumpir, habla no más.</p><button type="button" class="en146" onclick="entra146('')">Entrar a la reunión</button><h3>O parte con un tema</h3>${[...(tema ? [tema] : []), ...TEMAS146].slice(0, 5).map(t => `<button type="button" class="te146" onclick="entra146(this.textContent)">${esc(t)}</button>`).join('')}<small>Son voces de inteligencia artificial y se pueden equivocar. Lo que hablas se manda a Google para que te entiendan.</small></div></div>`); document.documentElement.style.overflow = 'hidden';
@@ -14302,7 +14302,7 @@ async function entra146(tema) {
   const R = R146 = { ctx: x, voces: {}, acta: [], estado: 'entra', t0: Date.now(), tema }; R.sal = x.createGain(); R.an = x.createAnalyser(); R.an.fftSize = 512; R.sal.connect(R.an); R.an.connect(x.destination);
   $('#reu146').innerHTML = `<header><b>Reunión</b><span id="re146"></span></header><div id="pa146" hidden></div><div id="me146">${[...QUI146, 'yo'].map(k => `<div class="ti146" data-k="${k}"><span>${k === 'yo' ? `<em>${esc(iniciales(yoNombre()))}</em>` : boca146(k)}</span><b>${nom146(k)}</b><small>${car146(k)}</small></div>`).join('')}</div><div id="le146" aria-live="polite"></div><form id="fo146" hidden onsubmit="event.preventDefault();escribe146()"><input id="tx146" maxlength="500" enterkeyhint="send" autocomplete="off" aria-label="Escríbele al equipo" placeholder="Escríbeles aquí"></form><footer><button type="button" id="mu146" onclick="mudo146()"></button><button type="button" id="in146" onclick="interrumpe146()"></button><button type="button" onclick="abreTexto146()">${ic146('txt')}<small>Escribir</small></button><button type="button" class="fi" onclick="termina146()">${ic146('fin')}<small>Terminar</small></button></footer>`;
   try { R.luz = await navigator.wakeLock?.request('screen'); } catch { } anima146(R); pinta146(); await micro146(R).catch(e => { console.error('v146', e); R.sinMic = true; }); if (R !== R146) return; pinta146();
-  if (tema) oye146(R, { texto: tema }); else ronda146(R, [{ k: 'leonidas', que: 'Saluda a Sebastián en una frase, dile que ya están todos y pregúntale de qué quiere hablar. Máximo 18 palabras.' }]);
+  if (tema) oye146(R, { texto: tema }); else ronda146(R, [{ k: 'leonidas', que: hola155() }]);
   setTimeout(() => { if (R === R146) voz146(R, 'elena').catch(() => { }); }, 900);   // las demás voces se van abriendo cuando se necesitan: gratis se pueden tener 5 abiertas, contando el oído
 }
 function mudo146() { const R = R146; R.mudo = !R.mudo; if (R.mudo) { R.suelta?.(); R.oyendo = false; R.pausa = false; } pinta146(); }
@@ -14313,10 +14313,10 @@ function pinta146() {
   const R = R146, c = $('#reu146'); if (!R || !c || !$('#me146')) return; const p = R.pant, e = $('#pa146'), id = p ? p.k + p.t + p.h.length : '';
   c.classList.toggle('con', !!p); if (e.dataset.i !== id) { e.dataset.i = id; e.hidden = !p; if (p) { e.innerHTML = `<div class="ca146"><b>${nom146(p.k)} muestra</b><button type="button" aria-label="Quitar" onclick="R146.pant=null;pinta146()">${ic146('fin')}</button></div><div class="ve146">${p.web ? `<div class="na146"><i></i><i></i><i></i><span>${esc(p.web)}</span></div>` : `<h3 class="tt146">${esc(p.t)}</h3>`}<div class="cu146">${p.h}</div><div class="ra146"><svg viewBox="0 0 20 22" width="20" height="22"><path d="M2 1l15 11-7 1-4 7z" fill="${p.k === 'leonidas' ? '#A8124A' : EQ134[p.k].ropa}" stroke="#fff" stroke-width="1.5"/></svg><b style="background:${p.k === 'leonidas' ? '#A8124A' : EQ134[p.k].ropa}">${nom146(p.k)}</b></div></div>`; apunta146(); } }
   const h = R.habla && !R.pausa ? R.habla.k : R.oyendo ? 'yo' : ''; c.querySelectorAll('.ti146').forEach(t => { t.classList.toggle('on', t.dataset.k === h); t.classList.toggle('pi', t.dataset.k === R.espera); });
-  const tx = R.aviso || (R.oyendo ? 'Te escucho' + (R.mano ? '. Toca Enviar cuando termines' : '') : R.proc ? 'Entendiendo lo que dijiste' : R.pausa ? '' : R.habla ? '' : R.espera ? `${nom146(R.espera)} va a hablar` : R.estado === 'entra' ? 'Conectando' : R.estado === 'piensa' ? 'Se están poniendo de acuerdo' : R.sinMic ? 'Sin micrófono. Toca Hablar o escríbeles.' : R.mudo ? 'Tu micrófono está apagado' : R.parte ? 'Te sigo escuchando' : 'Te toca, habla'); const mi = oye151(R) && junta151(R.oreja); if (mi) $('#le146').innerHTML = `<p class="yo151"><b>Tú</b>${esc(mi.slice(-150))}</p>`; else if (!R.habla || R.pausa || R.aviso) $('#le146').innerHTML = `<p class="es146">${tx}</p>`;
+  const tx = R.aviso || (R.oyendo ? 'Te escucho' + (R.mano ? '. Toca Enviar cuando termines' : '') : R.proc ? 'Entendiendo lo que dijiste' : R.pausa ? '' : R.habla ? '' : R.espera ? `${nom146(R.espera)} va a hablar` : R.estado === 'entra' ? 'Conectando' : R.estado === 'piensa' ? 'Lo están pensando' : R.sinMic ? 'Sin micrófono. Toca Hablar o escríbeles.' : R.mudo ? 'Tu micrófono está apagado' : R.parte ? 'Te sigo escuchando' : 'Te toca, habla'); const mi = oye151(R) && junta151(R.oreja); if (mi) $('#le146').innerHTML = `<p class="yo151"><b>Tú</b>${esc(mi.slice(-150))}</p>`; else if (!R.habla || R.pausa || R.aviso) $('#le146').innerHTML = `<p class="es146">${tx}</p>`;
   $('#mu146').innerHTML = `${ic146(R.mudo || R.sinMic ? 'no' : 'mic')}<small>${R.mudo ? 'Activar' : 'Silenciar'}</small>`; $('#mu146').className = R.mudo ? 'ap' : ''; const s = !!R.habla && !R.pausa, ol = oye151(R) && !R.mudo && !s && !R.proc; $('#in146').innerHTML = `${R.oyendo && !oye151(R) ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' : ic146(s ? 'mano' : 'mic')}<small>${ol ? 'Te escucho' : R.oyendo && !oye151(R) ? 'Enviar' : R.proc ? 'Espera' : s ? 'Interrumpir' : 'Hablar'}</small>`; $('#in146').className = 'gr' + (R.proc ? ' es' : ol ? ' oy' : '');
 }
-function apunta146() { setTimeout(() => { const v = $('#pa146 .ve146'), o = v?.querySelector('[data-ojo]'), r = v?.querySelector('.ra146'); if (!r) return; if (!o) { r.remove(); return; } const c = v.querySelector('.cu146'); o.classList.add('ojo146'); c.scrollTop = Math.max(0, o.offsetTop - 60); const a = v.getBoundingClientRect(), b = o.getBoundingClientRect(); r.style.transform = `translate(${Math.min(a.width - 90, b.left - a.left + b.width * (o.querySelector('strong') ? .72 : .55))}px,${Math.min(a.height - 34, b.bottom - a.top - (b.height > 40 ? 30 : 6))}px)`; r.classList.add('ya'); }, 500); }
+function apunta146() { setTimeout(() => { const v = $('#pa146 .ve146'), o = v?.querySelector('[data-ojo]'), r = v?.querySelector('.ra146'); if (!r) return; if (!o) { r.remove(); return; } const c = v.querySelector('.cu146'); o.classList.add('ojo146'); c.scrollTop = Math.max(0, o.offsetTop - 60); const a = v.getBoundingClientRect(), b = o.getBoundingClientRect(); const s = o.querySelector('strong') || o.firstElementChild || o, g = document.createRange(); g.selectNodeContents(s); const fin = g.getBoundingClientRect().right - a.left, n = r.querySelector('b'), an = (n?.offsetWidth || 70) + 30, cabe = fin + 14 + an <= a.width; if (n) n.style.display = cabe ? '' : 'none'; r.style.transform = `translate(${cabe ? fin + 14 : Math.min(a.width - 30, Math.max(fin - 22, 30))}px,${Math.min(a.height - 34, cabe ? b.top - a.top + b.height / 2 - 14 : b.bottom - a.top - 10)}px)`; r.classList.add('ya'); /* la flecha va al lado del número, nunca encima */ }, 500); }
 function letra146(R, t) {
   const s = t.txt.replace(/\s+/g, ' ').trim(); if (!s || R.pausa || R.aviso) return; const d = t.hecho ? dur146(t) : Math.max(dur146(t), s.length / 15), n = t.nl = Math.max(t.nl || 0, Math.min(s.length, Math.ceil(s.length * Math.min(1, (t.oido + .35) / Math.max(.1, d))))), F = s.match(/(?:[^.!?…]|\.(?=\d))+[.!?…]*\s*/g) || [s]; let a = 0, f = F[0]; for (const x of F) { f = x; if (a + x.length >= n) break; a += x.length; }
   if (t.fr !== f) { t.fr = f; $('#le146').innerHTML = `<p><b>${nom146(t.k)}</b>${esc(f.trim())}</p>`; }
@@ -14519,7 +14519,7 @@ render();
 </script><script>
 'use strict';
 // v149: Leonidas, el equipo y la reunión investigan en internet lo que no está en la app: precios en otros países, dólar, plagas, variedades. Siempre con las fuentes.
-const AFUERA149 = /\b(europa|europe[oa]s?|serbia|polonia|ucrania|kosovo|espana|francia|alemania|holanda|estados unidos|eeuu|canada|china|mexico|peru|argentina|marruecos|mundo|mundial(es|mente)?|internacional(es)?|extranjero|otros paises|afuera de chile|dolar(es)?|euros?|odepa|lo valledor|investig\w+|averigu\w+|internet|la web|en linea|paginas? web|google|googlea\w*)\b/;
+const AFUERA149 = /\b(europa|europe[oa]s?|serbia|polonia|ucrania|kosovo|espana|francia|alemania|holanda|estados unidos|eeuu|canada|china|mexico|peru|argentina|marruecos|mundo|mundial(es|mente)?|internacional(es)?|extranjero|otros paises|afuera de chile|dolar(es)?|euros?|la uf|una uf|valor uf|odepa|lo valledor|investig\w+|averigu\w+|internet|la web|en linea|paginas? web|google|googlea\w*)\b/;
 const fuera149 = q => { const t = llano101(q); return AFUERA149.test(t) && !/\b(excel|planilla|cuadratura)\b/.test(t) && !noti153(t); };
 // "¿y en Serbia?" o "aproximado a cuánto se vende" después de una pregunta de afuera: sigue siendo de afuera
 const sigue149 = (q, antes) => { const t = llano101(q); if (!antes || !fuera149(antes) || t.split(/\s+/).length > 9 || /\b(yo|me|mi|mis|nos|tata|vitafood|huerto|deb[eo]|deben|he|tengo|tenemos|gan[aeo]\w*|perd\w*|cajas?|bandejas?|pago|pague|productor(es)?|compr[aeo]\w*|vendo|vendi|cosech\w*|llueve|petroleo|diesel|hola|gracias|excel)\b/.test(t)) return false; try { return !exacto148(q); } catch { return true; } };
@@ -14556,7 +14556,7 @@ hila134 = (_h => function (j) { const h = _h.apply(this, arguments); return j.we
 async function reunion149(R, m, q) {
   const tok = R.bus = {}, sigo = () => R === R146 && R.bus === tok, k = m.T[0]?.k && m.T[0].k !== 'leonidas' ? m.T[0].k : 'victoria', o2 = k === 'raul' ? 'elena' : 'raul', a = R.web149; R.cta = null; R.tipo = 'dato';
   let w = null, er = null; const b = busca149(q, a).then(x => w = x, e => er = e);
-  await ronda146(R, [{ k, que: 'Dile solo que lo vas a buscar en internet, en menos de 8 palabras. No des ningún número ni opinión.' }]); if (!sigo()) return;
+  await Promise.race([b, new Promise(r => setTimeout(r, 1200))]); if (!sigo()) return; if (!w && !er) await ronda146(R, [{ k, que: 'Dile solo que lo vas a buscar en internet, en menos de 8 palabras. No des ningún número ni opinión.' }]); if (!sigo()) return;
   if (!w && !er) { R.estado = 'piensa'; R.aviso = 'Buscando en internet'; pinta146(); await b; if (!sigo()) return; }
   R.aviso = ''; if (er?.message === 'sin_senal') return falla146(R, er.message);
   if (!w || w.sirve === false && !w.general) { R.preg = q; return ronda146(R, [{ k, que: (er ? 'Dile en media frase que la búsqueda no respondió y que lo pregunte de nuevo en un rato.' : 'Dile en media frase que no encontraste un dato confiable en internet.') + ' Después contéstale igual con lo que sabes en general, sin inventar cifras ni fechas.' }]); }
@@ -14903,9 +14903,9 @@ busca149 = (_b => async function (q, antes) {
 })(busca149);
 // "Ya, pero dame un número aproximado": habla de lo que preguntó recién
 const pideAprox152 = t => t.split(' ').length <= 16 && /\b(aprox\w*|mas o menos|estimado|al ojo|(un|el) (numero|dato|promedio)|una cifra|juegatela)\b/.test(t) && !/\b(kilos?|cajas?|fruta|planta|vitafood|huerto|precio|europa|productor\w*|cada uno|dolar|noticias?|lunes|martes|miercoles|jueves|viernes|sabado|domingo|manana|hoy|semana|mes|marina|gan\w+|pag\w+)\b/.test(t);
-const conAntes152 = (q, antes) => antes && pideAprox152(llano101(q)) ? `${String(antes).replace(/[¿?]/g, '').trim()}, aproximado` : '';
+const conAntes152 = (q, antes) => antes && pideAprox152(llano101(q)) ? `${String(antes).replace(/[¿?]/g, '').trim()}, aproximado` : antes ? seguir154(q, antes) : '';
 oye146 = (_o => function (R, o) {
-  if (R && o && o.texto) { const c = conAntes152(o.texto, R.q152); if (c) o = { ...o, texto: c }; else { const t = llano101(o.texto); if (t.split(' ').length > 3) R.q152 = !noti153(t) && (fuera149(o.texto) || exacto148(o.texto) || /\b(cuant\w+|precio|a como|que tan|cual)\b/.test(t)) ? o.texto : ''; } } return _o.call(this, R, o);
+  if (R && o && o.texto) { const c = conAntes152(o.texto, R.q152); if (c) { if (!/, aproximado$/.test(c)) R.q152 = c; o = { ...o, visto: o.texto, texto: c }; } else { const t = llano101(o.texto); if (t.split(' ').length > 3) R.q152 = !noti153(t) && (fuera149(o.texto) || exacto148(o.texto) || /\b(cuant\w+|precio|a como|que tan|cual)\b/.test(t)) ? o.texto : ''; } } return _o.call(this, R, o);
 })(oye146);
 preguntar101 = (_p => function (q) { const a = P101.L.length ? P101.L[P101.L.length - 1].q : '', c = conAntes152(q || '', a); const p = c || String(q || '').trim(), n = llano101(p); let r = null;
   if (!esSec() && n.split(' ').length > 11) try { const L = largo152(n); r = L ? cuentaLarga152(n, L) : gana152(n) || (lleva152(n) ? cuenta152(n) : null); } catch (e) { console.error('v152', e); }   // larga pero clara: la cuenta sale al tiro
@@ -14983,7 +14983,7 @@ function noti153(q) {
     voz: `NOTICIAS DE ${f.toUpperCase()}, de El Diario de la Frambuesa. Lo principal: ${im.join(' ') || D.titular}. También: ${N.slice(0, 3).map(x => `${x.titulo}, según ${x.fuente}`).join('; ')}. Cuéntale lo principal en dos frases, con el número y qué significa para él. No digas que no encontraste nada.` };
 }
 exacto148 = (_e => function (preg) { const q = llano101(preg); try { const n = noti153(q) || !esSec() && !estudia153(q) && tempo153(q); if (n) return n; } catch (e) { console.error('v153', e); } return _e.apply(this, arguments); })(exacto148);
-const directo153 = q => { try { const r = exacto148(q); return r && (r.est || r.news || r.bru) ? r : null; } catch (e) { console.error('v153', e); return null; } };
+const directo153 = q => { try { const r = exacto148(q); return r && (r.est || r.news || r.bru || r.dir) ? r : null; } catch (e) { console.error('v153', e); return null; } };
 local101 = (_l => function (preg) { return directo153(preg) || _l.apply(this, arguments); })(local101);
 // ---------- Cómo se ve ----------
 function ficha153(r) {
@@ -14992,7 +14992,7 @@ function ficha153(r) {
   return `<div class="ra153"><span>De <b>${e.a}</b> a <b>${e.z}</b> kg</span><span><b>${e.cj}</b> cajas</span></div>${e.L.map(x => `<div class="es153"><span><b>${esc(x.n)}</b>${x.te ? `<small class="${x.te === 'bajando' ? 'ba' : x.te === 'subiendo' ? 'su' : ''}">${x.te[0].toUpperCase() + x.te.slice(1)}</small>` : ''}</span><i role="img" aria-label="Entregas anteriores: ${x.V.map(v => String(v).replace('.', ',')).join(', ')} kilos">${x.V.map(v => `<u style="height:${Math.max(8, v / m * 100)}%"></u>`).join('')}<u class="ya" style="height:${Math.max(8, x.k / m * 100)}%"></u></i><em>${x.k} kg</em></div>`).join('')}`;
 }
 PANT146.dato[1] = (_p => o => { const r = o?.r; return r?.news ? `<div data-ojo>${ficha153(r)}</div>` : r?.est ? `<div data-ojo><strong>${esc(r.n)}</strong></div>${ficha153(r)}<p>${esc(r.nota)}</p>` : _p(o); })(PANT146.dato[1]);
-const globo153 = r => r.bru ? `<span class="t101">${esc(r.t)}</span><b class="n101">${esc(r.n)}</b><div class="l101">${r.L.map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div><p class="p101">${esc(r.nota)}</p>` : `<span class="t101">${esc(r.t)}</span>${r.n ? `<b class="n101">${esc(r.n)}</b>` : ''}${ficha153(r)}${r.nota && r.est ? `<p class="p101">${esc(r.nota)}</p>` : ''}`;
+const globo153 = r => r.bru || r.dir ? `<span class="t101">${esc(r.t)}</span><b class="n101 ${r.mal ? 'bad' : ''}">${esc(r.n)}</b><div class="l101">${r.L.map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div><p class="p101">${esc(r.nota)}</p>` : `<span class="t101">${esc(r.t)}</span>${r.n ? `<b class="n101">${esc(r.n)}</b>` : ''}${ficha153(r)}${r.nota && r.est ? `<p class="p101">${esc(r.nota)}</p>` : ''}`;
 resp101 = (_r => function (x, i) {
   if (!x.r || !(x.r.est || x.r.news) || x.esp) return _r.apply(this, arguments);
   return `<div class="b101 yo" data-i="${i}">${esc(x.q)}</div><div class="b101 ella ancho101">${globo153(x.r)}</div>${!esSec() && i === P101.L.length - 1 ? `<div class="s101"><button type="button" onclick="hojaEquipo(P101.L[${i}].q)">Que lo discuta el equipo</button></div>` : ''}`;
@@ -15006,7 +15006,7 @@ const cierre153 = r => { const e = r.est, b = e.L.filter(x => x.te === 'bajando'
 junta134 = (_j => async function (j) {
   if (!j.run && !j.ops && !j.fin && !j.rev && !j.todos && !j.solo) {
     const L = jun134(), pv = L[L.indexOf(j) - 1], q = conAntes152(j.q, pv?.q) || j.q, r = directo153(q);
-    if (r) { const k = r.news ? 'victoria' : r.bru ? 'bruno' : 'raul', fr = r.news ? r.nota || r.news.h : `${r.t}: ${r.n}`; Object.assign(j, { uno: k, r153: r, ch: `${fr}${r.est ? `. ${r.est.L.map(x => `${cor153(x.n)} ${x.k} kg`).join(', ')}. ${cierre153(r)}` : ''}`, ops: { [k]: { frase: lim134(fr, 170), razon: '' } }, lista: true, _mod: new Date().toISOString() }); guardar(); if ($('#sala134')) sala134(); try { sonar(); } catch { } return ver134(j.id); }
+    if (r && !(r.dir && /^A qué planta/.test(r.t))) { const k = r.news ? 'victoria' : r.bru ? 'bruno' : r.k154 || 'raul', fr = r.news ? r.nota || r.news.h : `${r.t}: ${r.n}`; Object.assign(j, { uno: k, r153: r, ch: `${fr}${r.est ? `. ${r.est.L.map(x => `${cor153(x.n)} ${x.k} kg`).join(', ')}. ${cierre153(r)}` : ''}`, ops: { [k]: { frase: lim134(fr, 170), razon: '' } }, lista: true, _mod: new Date().toISOString() }); guardar(); if ($('#sala134')) sala134(); try { sonar(); } catch { } return ver134(j.id); }
   }
   return _j.call(this, j);
 })(junta134);
@@ -15038,6 +15038,145 @@ document.head.insertAdjacentHTML('beforeend', `<style>.ra153{display:flex;justif
 render();
 
 //# sourceURL=v153.js
+</script>
+<script>
+'use strict';
+// v154: preguntas de todos los días que antes contestaban otra cosa o se iban a la IA: cómo vamos, cuánto le debo a cada uno, qué planta conviene, quién deja más, cuánto descuenta la planta.
+const cap154 = s => String(s).replace(/^./, c => c.toUpperCase());
+// Lo que dejó la fruta de cada productor en las ventas ya hechas: su parte de lo que paga la planta menos lo que le pagaste
+function deja154(ff) {
+  const M = {}; S.ventas.filter(v => ff(v.fecha)).forEach(v => { const E = Object.entries(v.lotes || {}).map(([i, k]) => [S.compras.find(c => c.id === i), num(k)]).filter(x => x[0] && x[1]), K = suma(E, x => x[1]), P = netoReal(v); if (!K) return; const co = ([c, k]) => { const kn = kgNeto(c); return kn ? totalCompra(c) * Math.min(1, k / kn) : 0; }, T = suma(E, co), fr = quedo84(v).fruta || T; E.forEach(x => { const [c, k] = x, m = M[c.prodId] ||= { kg: 0, g: 0 }; m.kg += k; m.g += P * k / K - (T ? co(x) * fr / T : 0); }); });
+  return Object.entries(M).map(([id, m]) => ({ id, nom: (prod(id).nombre || '').trim(), ...m })).filter(x => x.nom).sort((a, b) => b.g - a.g);
+}
+function mas154(preg) {
+  const q = llano101(preg), tiene = r => r.test(q); if (tiene(/\bpor ?que\b|\bsi (le )?(subo|bajo|pago|vendo)\b/)) return null;
+  const { ff, t } = per101(q), p = prod101(q), pl = planta148(q), gana = tiene(/\bgan(o|e|ar|ando|ado|ancia|ancias|amos)\b|\bme (queda|quedaria|deja|dejan|dejaria)\b|utilidad/);
+  // Cómo vamos
+  if (!p && !pl && q.split(' ').length <= 12 && tiene(/\bcomo (vamos|voy|vas?|estamos|ando|andamos|anda|esta|estoy|viene|va)\b/) && (tiene(/\b(empresa|negocio|numeros|temporada|cuentas|plata)\b/) || tiene(/\bcomo (vamos|voy|andamos)\b/)) && !tiene(/\b(caja|cajas|clima|tiempo|precio|dolar|fruta|calidad|clases?|llegar|cosecha|a (la|el|al))\b/)) {
+    const g = ganancia101(ff), s = saldos(), f = finanzas(), C = S.compras.filter(c => ff(c.fecha)), V = S.ventas.filter(v => ff(v.fecha)), c = capitalResumen().L.find(y => y.prestamo), cp = capitalResumen(), dt = c ? Math.max(0, cp.prest - cp.devuelto) : 0;
+    return { t: `Así va tu negocio, ${t}`, n: `${g.tot < 0 ? 'Vas perdiendo' : 'Vas ganando'} ${clp(Math.abs(Math.round(g.tot)))}`, mal: g.tot < 0, L: [['Kilos comprados', kg148(suma(C, kgNeto))], ['Kilos vendidos', kg148(suma(V, v => quedo84(v).kg))], ['Te deben las plantas', clp(suma(f.cobrar, x => x.monto))], ['Debes a productores', clp(suma(f.pagar, x => x.monto))], ['Tienes en banco y efectivo', clp(s.banco + s.efectivo)], ...(dt > .5 ? [['Le debes a tu tata', clp(dt)]] : [])], nota: 'El petróleo que puso tu tata no está descontado.', voz: plata148(`CÓMO VA, cuéntaselo conversado y sin leer títulos: ${t} ${g.tot < 0 ? 'vas perdiendo' : 'llevas ganados'} ${clp(Math.abs(Math.round(g.tot)))}, y las plantas todavía te deben ${clp(suma(f.cobrar, x => x.monto))}. Di esas dos cosas y nada más. Es poca ganancia para los kilos que mueve, pero está recién partiendo.`) };
+  }
+  // Cómo viene un productor
+  if (p && !gana && tiene(/\bcomo (viene|va|anda|esta|ha estado|sigue)\b|(entregando|trayendo|bajando|subiendo)\b/) && !tiene(/caja|bandeja|debo|paga|precio|llam|calidad/)) {
+    const H = hist153(p.id, tMas(HOY(), 1)); if (!H.length) return null; const u = H[H.length - 1], an = H.slice(0, -1), m = an.length ? suma(an, x => x.kg) / an.length : 0, e = !an.length ? 'Una sola entrega' : u.kg < m * .75 ? 'Viene bajando' : u.kg > m * 1.25 ? 'Viene subiendo' : 'Viene estable';
+    return { t: p.nombre.trim(), n: e, mal: /baj/.test(e), L: H.slice(-6).reverse().map(x => [cap154(tNom(x.f)), kg148(x.kg)]), nota: an.length ? `Antes promediaba ${kg148(m)} por entrega y la última fue de ${kg148(u.kg)}.` : '' };
+  }
+  // Cuánto le debo a cada uno
+  if (!p && !pl && tiene(/\b(les?|yo) debo\b|\bdebo a\b|\bdebiendo\b|falta (por )?pagar(les?)?\b/) && tiene(/productor|cada uno|a todos|a la gente|a ellos|les debo/) && !tiene(/caja|bandeja|tata|abuelo|brasco/)) {
+    const f = finanzas(), L = f.pagar; return { t: 'Le debes a tus productores', n: clp(suma(L, x => x.monto)), L: L.map(x => [prod(x.pid).nombre.trim(), clp(x.monto)]), nota: L.length ? `Te toca pagar el ${tNom(f.pp)}.` : 'No le debes a nadie.', ...(L.length ? { voz: plata148(`NÚMERO QUE PIDE: les debes ${clp(suma(L, x => x.monto))} en total y pagas el ${tNom(f.pp)}. DE CADA UNO, nómbralos a todos aunque sea más largo: ${L.map(x => `${cor153(prod(x.pid).nombre)} ${clp(x.monto)}`).join('; ')}.`) } : {}) };
+  }
+  // Cuánto le gano a una persona
+  if (p && gana && !pl && !tiene(/caja|bandeja|gramos|\d/)) {
+    const x = deja154(ff).find(y => y.id === p.id), P = plantas136(); if (!x) return null; const m = x.g / x.kg;
+    return { t: `${x.g < 0 ? 'Vas perdiendo' : 'Te ha dejado'} con ${p.nombre.trim()}, ${t}`, n: clp(Math.abs(Math.round(x.g))), mal: x.g < 0, L: [['Kilos ya vendidos', kg148(x.kg)], ['Por kilo', pesos148(m)], ['Le pagas', clp(hoy133(p))], ...P.map(y => [`Hoy, por kilo en ${y.nom}`, pesos148(y.real - hoy133(p))])], nota: 'Lo que pagó la planta por su fruta menos lo que le pagaste, sin petróleo ni otros gastos.' };
+  }
+  // Qué planta conviene
+  if (!p && !gana && tiene(/conviene|mejor|(a|en) (cual|que) planta|donde (la )?(llevo|vendo|entrego)|(cual|que|quien) (planta )?(me )?paga mas/) && (tiene(/paga mas/) || tiene(/\bplantas?\b|donde (la )?(llevo|vendo|entrego)/) || pl && tiene(/conviene/) && tiene(/\b(llev|vend|entreg)\w*/) || S.compradores.filter(c => planta148(llano101(c.nombre)) && q.includes(llano101(c.nombre).split(' ').pop())).length > 1) && !tiene(/precio.*(subir|pedir)|variedad|cosech/)) {
+    const x = compara136(); if (!x) return null; const A = [x.a, x.b].sort((a, b) => b.real - a.real);
+    return { t: `A qué planta llevar ${kg98(x.kg)}`, n: x.justo ? 'Casi empatan' : x.gana.nom, L: [...A.map(y => [`${y.nom}, el kilo te queda en`, clp(Math.round(y.real))]), ['Diferencia en la carga', clp(Math.abs(x.dif))], ...A.filter(y => y.km != null).map(y => [`Distancia a ${y.nom}`, `${coma135(y.km)} km`])], nota: `${x.justo ? `${x.a.nom} te queda más cerca. ` : ''}Va con los kilos que pesan ellos y el descuento de caja.${A.some(y => y.n < 3) ? ' Hay pocas cargas pesadas todavía.' : ''}` };
+  }
+  // A cuánto le pago a cada uno
+  if (!p && !pl && tiene(/\b(les?|yo) pago\b|estoy pagando/) && tiene(/cada (uno|productor|persona)|a todos/) && tiene(/a cuanto|a como|cuanto|precio/) && !tiene(/lunes|semana|viernes|hoy|manana/)) return _antes154('a cuanto pago el kilo a cada productor');
+  // Quién deja más
+  if (gana && !p && tiene(/\b(que|cual|quien)\b.*(productor|persona|me deja|gano (mas|menos)|deja (mas|menos))/) && tiene(/\bmas\b|\bmenos\b|mejor|peor/) && !tiene(/caja|planta/)) {
+    const L = deja154(ff); if (!L.length) return null; const men = tiene(/\bmenos\b|peor/), x = men ? L[L.length - 1] : L[0];
+    return { t: `Quién te deja ${men ? 'menos' : 'más'} plata, ${t}`, n: x.nom, L: L.map(y => [`${y.nom}, ${kg148(y.kg)}`, pesos148(y.g)]), nota: 'Lo que pagó la planta por su fruta menos lo que le pagaste a cada uno, sin petróleo ni otros gastos.' };
+  }
+  // Cuánto descuenta o quita la planta en el peso
+  if (!p && !tiene(/caja|bandeja|calidad|productor/) && (tiene(/(descont\w+|descuent\w+|quit\w+|rob\w+)/) && (pl || tiene(/planta|empresa/)) || tiene(/(pierdo|perdido|perdi|perdiendo)/) && tiene(/\b(pesa|pesas|peso|pesaje|romana)\b/)) && !tiene(/\biva\b/)) return _antes154(`cuanto me pesan de menos ${pl ? nom148(pl) : 'las plantas'}`);
+  // Lo que queda por kilo en una planta, con todo
+  if (gana && pl && !p && tiene(/(por|cada|un) kilo\b/) && !tiene(/\d/)) {
+    const x = plantas136().find(y => y.c.id === pl.id), g = grupo133(); if (!x || !g) return null; const d = x.real - g.prom;
+    return { t: `Por kilo en ${x.nom} te ${d < 0 ? 'faltan' : 'quedan'}`, n: pesos148(d), mal: d < 0, L: [['Te paga', clp(x.precio)], ['Con el descuento de caja y su pesa', clp(Math.round(x.real))], ['Pagas en promedio', clp(Math.round(g.prom))]], nota: `Sin contar petróleo.${x.n < 3 ? ' Ahí llevas pocas cargas pesadas.' : ''}` };
+  }
+  // Conviene cosechar
+  if (tiene(/cosech|sacar fruta/) && tiene(/conviene|deberia|recomiend/) && !tiene(/precio|productor/)) return _antes154(q.replace(/conviene|deberian?|recomiendas?|recomiendan/g, 'puede'));
+  return null;
+}
+// Lo que se pregunta a continuación: "¿y con ella gano plata?", "¿y la Marina?", "¿y en Vitafood?", "¿y la semana pasada?" hablan de lo de recién
+function seguir154(preg, antes) {
+  const q = llano101(preg), a = llano101(antes), n = q.split(' ').length, p = prod101(q), p0 = prod101(a), nom = x => cor153(x.nombre), lim = String(antes).trim(); if (n > 12) return '';
+  if (!p && p0) { const r = String(preg).replace(/(^|[\s¿])(con|a|de|para|por) (ella|él|el)(?=\s+(me|le|gan|pierd|cu[aá]nt|qu[eé]|voy|deb)|\s*[?.,!]|\s*$)/i, (m, i, c) => `${i}${c} ${nom(p0)}`).replace(/(^|[\s¿])(ella|él|ese productor|esa productora|esa señora|ese caballero)(?=[\s?.,!]|$)/i, (m, i) => `${i}${nom(p0)}`); if (r !== String(preg)) return r; }
+  if (!/^(y|ya y|ahora|e)\b/.test(q) || n > 6 || /\b(cuant\w+|como|que|cual|quien|por|donde|cuando)\b/.test(q)) return '';
+  if (p && p0) { let ya = 0; return p.id === p0.id ? '' : lim.split(/\s+/).map(w => { if (!llano101(p0.nombre).split(' ').filter(x => x.length > 2).includes(llano101(w))) return w; const z = w.replace(/[\p{L}]+/u, ya ? '' : nom(p)); ya = 1; return z; }).filter(Boolean).join(' ').replace(/\b(con|a|de) (la|el) (?=\p{Lu})/u, '$1 ').replace(/ (?=[?.,!]+$)/, ''); }
+  const pl = !p && planta148(q), l0 = pl && planta148(a); if (pl) return l0 && l0.id === pl.id ? '' : l0 ? lim.replace(/(agr[ií]cola )?(el )?huerto|vita ?food/i, nom148(pl)) : `${lim.replace(/[?.\s]+$/, '')} en ${nom148(pl)}?`;
+  const T = /\b(esta semana|(la )?semana pasada|este mes|(el )?mes pasado|ayer|hoy|(en )?(toda )?la temporada|manana|pasado manana|(el )?(lunes|martes|miercoles|jueves|viernes|sabado|domingo))\b/.exec(q); if (!T || n > 5) return '';
+  return `${lim.replace(/\s*(el (día )?)?(esta semana|la semana pasada|este mes|el mes pasado|ayer|hoy|en la temporada|pasado mañana|mañana|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)(?=[\s?.,]|$)/gi, '').replace(/[?.\s]+$/, '')} ${T[0].replace('manana', 'mañana').replace('miercoles', 'miércoles').replace('sabado', 'sábado')}?`;
+}
+let _antes154 = () => null;
+exacto148 = (_e => { _antes154 = x => _e(x); return function (preg) { if (!esSec()) try { const r = mas154(preg); if (r) { if (/^(Así va|Le debes a tus|A qué planta|Quién te deja|Te ha dejado con|Vas perdiendo con|Por kilo en)/.test(r.t) || /^Viene |^Una sola/.test(r.n)) { r.dir = 1; r.k154 = /^Así va/.test(r.t) ? 'leonidas' : /^(Quién te|Te ha|Vas perd|Por kilo)/.test(r.t) ? 'elena' : 'raul'; } return r; } } catch (e) { console.error('v154', e); } return _e.apply(this, arguments); }; })(exacto148);
+// Al comparar las dos plantas, la reunión muestra lo que deja cada una
+ronda146 = (_r => function (R, T, fin) { try { if (T?.length && !T.some(t => t.muestra) && /^A qué planta/.test(mas154(R.dijo || '')?.t || '')) T[0].muestra = 'plantas'; } catch (e) { console.error('v154', e); } return _r.apply(this, arguments); })(ronda146);
+render();
+
+//# sourceURL=v154.js
+</script><script>
+'use strict';
+// v155: la videollamada como entre personas. Se miran, asienten y parpadean; saludan según el día; no repiten nombre, números ni muletillas. Y el dólar sale del dato oficial del día.
+// ---------- Cómo conversa: se arma en cada turno según lo que ya se dijo ----------
+function humano155(R, t) {
+  const M = R.acta.filter(x => x.k !== 'yo').slice(-4), u = R.acta[R.acta.length - 1], otro = u && u.k !== 'yo' && u.k !== t.k ? u.k : t.antes ? t.antes.k : '', x = M.slice(-3).map(x => x.t).join(' '), fijo = /^(Di solo esto|Dile solo|Cierra con el total|Parte por el total)/.test(t.que || ''), L = []; if (!M.length) return '';
+  if (/sebasti[aá]n/i.test(x)) L.push('No digas su nombre en este turno');
+  if (otro && !fijo) L.push(`recién habló ${nom146(otro)}: no repitas sus números ni sus palabras, ni digas que tiene razón o que coincides. Pon algo tuyo: lo que falta mirar, un pero, o qué harías tú`);
+  if (!/pregunt/i.test(t.que || '')) L.push(R.tipo === 'dato' || R.tipo === 'fondo' && !otro ? 'no termines con una pregunta' : M.slice(-2).some(x => /\?\s*$/.test(x.t)) ? 'esta vez no preguntes nada' : '');
+  if (/\bpo\b|cach[aá]i/i.test(M[M.length - 1].t)) L.push('sin "po" ni "cachái" esta vez');
+  const ini = [...new Set(M.map(x => x.t.split(/\s+/).slice(0, 2).join(' ').replace(/[,.]/g, '')))].slice(-3); if (ini.length) L.push(`no partas con ${ini.map(x => `"${x}"`).join(' ni ')}`);
+  return `\nPARA QUE SUENE A CONVERSACIÓN: ${L.filter(Boolean).join('; ')}. Habla como te saldría en persona: que se note en la voz si es buena noticia, si te preocupa o si te da risa, con pausas cortas. Nada de tono de locutor. Le hablas directo a él y de tú: "estás", "llevas", "te creo", "tu tata"; nunca "está", "lleva", "le creo" ni "lo dejó".`;
+}
+// El saludo sale de la hora, la fecha y lo último que hizo
+function hola155() {
+  const h = new Date().getHours(), f = HOY(), d = f.slice(5), b = h < 12 ? 'buenos días' : h < 20 ? 'buenas tardes' : 'buenas noches', fi = d === '25-12' || d === '12-25' ? 'Hoy es Navidad: deséale feliz Navidad.' : d === '12-24' ? 'Es Nochebuena: coméntalo.' : d === '12-31' ? 'Es el último día del año: coméntalo.' : d === '01-01' ? 'Es Año Nuevo: deséale feliz año.' : '';
+  const C = S.compras.filter(c => enTemporada(c) && c.fecha <= f).sort((a, b) => b.fecha.localeCompare(a.fecha))[0], dd = C ? diasEntre(C.fecha, f) : 99, n = new Set(S.compras.filter(c => C && c.fecha === C.fecha).map(c => c.prodId)).size;
+  const de = fi ? 'Pregúntale cómo lo está pasando y qué quiere ver.' : dd === 0 ? `Hoy ya compró fruta${n > 1 ? ` donde ${n} productores` : ''}: pregúntale cómo estuvo la vuelta.` : dd === 1 ? 'Ayer salió a comprar fruta: pregúntale cómo le fue.' : 'Pregúntale cómo anda y qué quiere ver.';
+  return `Entró Sebastián a la llamada. Salúdalo como a un conocido, con ${b}. ${fi} ${de} Háblale de tú, como "cómo lo estás pasando", "qué quieres ver", nunca de usted. Una sola pregunta, sin nombrar al equipo ni decir que están todos listos. Máximo 20 palabras.`;
+}
+// Si está contando algo y no pidió nada, no se le contesta con una cuenta: "anduve todo el día con mi tata" no es preguntar cuánto le debe
+const cuenta155 = preg => { const s = String(preg || ''), q = llano101(s); return !/[?¿]/.test(s) && q.split(' ').length > 4 && !/\b(cuant\w+|cual(es)?|quien(es)?|cuando|donde|como|que tan|a que|dime|dame|den|digan\w*|dig\w+|muestr\w+|sac\w+|revis\w+|calcul\w+|anali[zscx]\w*|estudi\w+|quiero|necesito|quisiera|saber|ver|expli\w+|busc\w+|investig\w+|cont[ae]me|cuent[ae]\w*|resum\w+|numeros?|cifras?|total|promedio|aprox\w*|noticias?|tener en cuenta|hay que|precio (de|del|en)|gan(o|ancia))\b/.test(q); };
+exacto148 = (_e => function (preg) { return cuenta155(preg) ? null : _e.apply(this, arguments); })(exacto148);
+local101 = (_l => function (preg) { return cuenta155(preg) ? null : _l.apply(this, arguments); })(local101);
+// El que habla después no repite cifras: ya se dijeron
+ronda146 = (_r => function (R, T, fin) { if (T?.length > 1 && !R?.cta?.r?.est) T = T.map((t, i) => i && !/^Di (solo esto|en una frase)/.test(t.que || '') ? { ...t, que: `${String(t.que || '').slice(0, 210)} Sin decir ningún número ni precio: ya se dijeron. Máximo 25 palabras.` } : t); return _r.call(this, R, T, fin); })(ronda146);
+// ---------- Caras vivas ----------
+function vive155(R) {
+  const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches; let sg = Date.now() + 1500, mira = {}, ti = 0;
+  const pon = (t, x, y) => { const s = t.querySelector('svg'); if (s) { s.style.setProperty('--ex', x.toFixed(1) + 'px'); s.style.setProperty('--ey', y.toFixed(1) + 'px'); } };
+  const iv = setInterval(() => {
+    if (R !== R146) return clearInterval(iv); const T = [...document.querySelectorAll('#me146 .ti146')]; if (!T.length) return; const h = R.habla && !R.pausa ? R.habla.k : '', a = Date.now(), pos = Object.fromEntries(T.map(t => { const r = t.getBoundingClientRect(); return [t.dataset.k, [r.left + r.width / 2, r.top + r.height / 2]]; }));
+    if (a > ti) { ti = a + 1400 + Math.random() * 1800; T.forEach(t => mira[t.dataset.k] = Math.random()); }
+    T.forEach(t => {
+      const k = t.dataset.k; if (k === 'yo') return; const m = mira[k] || 0; let q = '';
+      if (h && h !== k) q = m < .8 ? h : ''; else if (h === k) { const u = R.acta[R.acta.length - 1]; q = m > .75 && u && u.k !== 'yo' && u.k !== k ? u.k : ''; }   // el que habla te mira a ti; de repente mira al que habló antes
+      const pensando = !h && (R.espera === k || R.estado === 'piensa' && (R.quien || 'leonidas') === k); t.classList.toggle('at155', !!R.oyendo);
+      if (pensando) return pon(t, m < .5 ? -1.6 : 1.6, -1.9); if (!q || !pos[q]) return pon(t, !h && !R.oyendo && m > .82 ? 1.4 : 0, 0);
+      const dx = pos[q][0] - pos[k][0], dy = pos[q][1] - pos[k][1], l = Math.hypot(dx, dy) || 1; pon(t, dx / l * 2, dy / l * 1.7);
+    });
+    if (!quieto && a > sg && (h || R.oyendo)) { sg = a + 1500 + Math.random() * 2600; const C = T.filter(t => t.dataset.k !== h && t.dataset.k !== 'yo'), t = C[Math.floor(Math.random() * C.length)], s = t?.querySelector('svg'); if (s) { s.classList.remove('si155'); void s.getBoundingClientRect(); s.classList.add('si155'); setTimeout(() => s.classList.remove('si155'), 1000); } }   // el que escucha asiente
+  }, 220);
+}
+anima146 = (_a => function (R) { const r = _a.apply(this, arguments); try { document.querySelectorAll('#me146 .ti146').forEach((t, i) => t.style.setProperty('--pa', `-${(i * 1.7).toFixed(1)}s`)); vive155(R); } catch (e) { console.error('v155', e); } return r; })(anima146);
+// ---------- Lo que deja cada productor, para contestar los porqués ----------
+hechos134 = (_h => function (k) {
+  const r = _h.apply(this, arguments); if (esSec() || k && !['raul', 'elena'].includes(k)) return r;
+  try { const L = deja154(f => enTemporada({ fecha: f })), P = plantas136(); return L.length ? `${r}\nLO QUE DEJA CADA PRODUCTOR, CUENTA EXACTA de la temporada: ${L.map(x => { const p = prod(x.id); return `${x.nom}: le paga ${clp(hoy133(p))} el kilo, ${kg148(x.kg)} ya vendidos, le han dejado ${clp(Math.round(x.g))}, o sea ${clp(Math.round(x.g / x.kg))} por kilo`; }).join('; ')}. Si pregunta por uno, usa el precio y lo que deja ESE, no el promedio. ${P.length ? `La planta le deja por kilo, ya con caja y pesa: ${P.map(x => `${x.nom} ${clp(Math.round(x.real))}`).join(', ')}.` : ''}` : r; } catch (e) { console.error('v155', e); return r; }
+})(hechos134);
+
+TEMA151.push([/gan(o|a|ar|e|ancia\w*|amos)?\b|deja|margen|perd|sale a cuenta|marina|precio/, /^LO QUE DEJA CADA PRODUCTOR/]);
+// ---------- Dólar, euro y UF: dato oficial del día, sin IA ----------
+const IND155 = {};
+async function indica155(k) {
+  if (IND155[k] && IND155[k].h === HOY()) return IND155[k]; const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+  try { const j = await (await fetch(`https://mindicador.cl/api/${k}`, { signal: c.signal })).json(), L = (j.serie || []).map(x => ({ f: String(x.fecha).slice(0, 10), v: +x.valor })).filter(x => x.v > 0 && x.f <= HOY()); if (!L.length) throw new Error('vacia'); return IND155[k] = { h: HOY(), L }; } finally { clearTimeout(t); }
+}
+busca149 = (_b => async function (q) {
+  const t = llano101(q), k = /\bdolar(es)?\b/.test(t) ? 'dolar' : /\beuros?\b/.test(t) && !/europa/.test(t) ? 'euro' : /\buf\b/.test(t) ? 'uf' : ''; if (!k || /\b(va a|ira a|por ?que|conviene|afecta\w*|influye\w*|pronostic\w+|frambuesa|fruta|kilo)\b/.test(t)) return _b.apply(this, arguments);
+  let I; try { I = await indica155(k); } catch { return _b.apply(this, arguments); }
+  const N = { dolar: 'Dólar observado', euro: 'Euro', uf: 'UF' }[k], u = I.L[0], s = I.L.find(x => diasEntre(x.f, u.f) >= 7), m = I.L.find(x => diasEntre(x.f, u.f) >= 28), c = /\b(\d[\d.]*) ?(dolar|euro|uf)/.exec(t), n = c ? num(c[1].replace(/\./g, '')) : 0, d = s ? u.v - s.v : 0;
+  return { titulo: n > 1 ? `${n.toLocaleString('es-CL')} ${k === 'uf' ? 'UF' : k === 'euro' ? 'euros' : 'dólares'} en pesos` : N, numero: clp(Math.round((n > 1 ? n : 1) * u.v)), pesos: '', filas: [...(n > 1 ? [[N, clp(Math.round(u.v))]] : []), ...(s ? [['Hace una semana', clp(Math.round(s.v))]] : []), ...(m ? [['Hace un mes', clp(Math.round(m.v))]] : [])], texto: `Valor del ${tNom(u.f)}.${s && Math.abs(d) >= 1 ? ` ${d > 0 ? 'Subió' : 'Bajó'} ${clp(Math.abs(Math.round(d)))} en una semana.` : ''}`, para: '', fuentes: [{ n: 'mindicador.cl, con datos del Banco Central', u: `https://mindicador.cl/`, f: u.f }], sirve: true, general: false, of155: 1 };
+})(busca149);
+document.head.insertAdjacentHTML('beforeend', `<style>.ti146 .leo .pup{transition:transform .28s cubic-bezier(.3,.7,.2,1)}.ti146 .leo .ojos{animation-delay:var(--pa,0s)}.ti146 svg{transition:transform .35s}.ti146.at155 svg{transform:scale(1.035);transform-origin:50% 100%}.ti146 svg.si155{animation:si155 .95s ease-in-out}@keyframes si155{0%,100%{translate:0 0}25%{translate:0 4px}50%{translate:0 1px}75%{translate:0 4px}}</style>`);
+render();
+
+//# sourceURL=v155.js
 </script>
 </body>
 </html>
