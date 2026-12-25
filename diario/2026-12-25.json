@@ -1,0 +1,38 @@
+{
+ "fecha": "2026-12-25",
+ "titular": "Baja el diésel y la frambuesa fresca llega a $5.000 el kilo en Santiago",
+ "bajada": "El diésel cuesta $32,9 menos por litro desde el jueves 24. El dólar sigue sobre los $1.000 y casi no se movió en la semana.",
+ "importante": [
+  "El diésel bajó $32,9 por litro desde el jueves 24; las bencinas subieron.",
+  "La frambuesa fresca se vendió ayer entre $3.875 y $5.000 el kilo en mercados mayoristas de Santiago y Talca, con IVA.",
+  "El dólar observado del lunes 28 será $1.015,18."
+ ],
+ "recomendacion": {
+  "accion": "Mantener",
+  "texto": "El dólar casi no se movió en la semana y afuera la frambuesa congelada se vende más cara que el año pasado, así que no hay motivo para aceptar que la planta te baje el precio. Tampoco hay un dato nuevo que justifique pagarle más al productor. El precio mayorista de Santiago y Talca es de fruta fresca y lleva IVA: sirve de referencia, no es precio de planta. Pregunta a Vitafoods y a otra planta cuánto pagan, y compara."
+ },
+ "numeros": [
+  {"nombre": "Diésel desde el jueves 24", "valor": "baja $32,9 por litro", "fuente": "ENAP vía BioBioChile"},
+  {"nombre": "Dólar observado (24-12)", "valor": "$1.017,05", "fuente": "Banco Central vía DivisaChile"},
+  {"nombre": "Dólar observado (lunes 28-12)", "valor": "$1.015,18", "fuente": "Banco Central vía DivisaChile"},
+  {"nombre": "Fresca mayorista en Talca (24-12)", "valor": "$4.000/kg con IVA", "fuente": "ODEPA"},
+  {"nombre": "Fresca mayorista en Lo Valledor (24-12)", "valor": "$3.875 a $4.750/kg con IVA", "fuente": "ODEPA"},
+  {"nombre": "Congelada de Ucrania a Europa, jun. a sept.", "valor": "€4,38/kg", "fuente": "EastFruit"}
+ ],
+ "noticias": [
+  {"seccion": "Chile y Ñuble", "titulo": "El diésel baja $32,9 por litro y las bencinas suben hasta $33,5", "resumen": "Rige desde el jueves 24. Cada bencinera pone su precio final.", "fuente": "BioBioChile", "fecha": "23-12-2026", "url": "https://www.biobiochile.cl/noticias/economia/actualidad-economica/2026/12/23/enap-anuncia-alzas-en-combustibles-de-cara-a-navidad-y-ano-nuevo.shtml"},
+  {"seccion": "Chile y Ñuble", "titulo": "¿Cuándo es el próximo cambio de las bencinas?", "resumen": "Según este medio, sería el jueves 14 de enero, sin otro ajuste normal antes de Año Nuevo.", "fuente": "Duplos", "fecha": "24-12-2026", "url": "https://duplos.cl/dato-util/bencinas-ano-nuevo-cuando-proximo-ajuste-enap-enero-2027/297518/2026/12/24/"},
+  {"seccion": "Chile y Ñuble", "titulo": "$900 millones para agricultores de Ñuble", "resumen": "INDAP abre concursos para mejorar suelos. Se postula del 29 de diciembre al 10 de febrero.", "fuente": "Radio Contacto", "fecha": "22-12-2026", "url": "https://radiocontacto.cl/2026/12/22/900-millones-para-agricultores-de-nuble-conoce-como-postular/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Chile sigue pagando un recargo de 12,5% en Estados Unidos", "resumen": "Rige para los productos no excluidos; México paga 10%. La nota no dice qué pasa con la frambuesa.", "fuente": "Portal Agro Chile", "fecha": "18-12-2026", "url": "https://www.portalagrochile.cl/2026/12/18/esta-perdiendo-chile-competitividad-frente-a-colombia-y-otros-paises-latinoamericanos-en-el-mercado-estadounidense-por-los-nuevos-recargos-arancelarios/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Productor de San Carlos vende sus cerezas a $550 el kilo", "resumen": "Las compra la industria de congelados. Dice que no cubre costos y que la mano de obra subió 20% a 25%.", "fuente": "Diario Electrónico", "fecha": "16-12-2026", "url": "https://diarioelectronico.com/2026/12/16/cerezas-nuble-550-kilo-san-carlos/"},
+  {"seccion": "Chile y Ñuble", "titulo": "La frambuesa congelada chilena sube 57% en valor", "resumen": "Es lo exportado de enero a septiembre, comparado con el año anterior.", "fuente": "AgroLatam", "fecha": "16-10-2026", "url": "https://www.agrolatam.com/chile/mercados-chile/chile-supera-los-us2-650-millones-en-exportaciones-y-sorprende-con-fuertes-alzas/"},
+  {"seccion": "Mundo", "titulo": "México espera buen volumen y calidad de berries", "resumen": "La frambuesa va en aumento y su mayor producción se espera en enero.", "fuente": "FreshPlaza", "fecha": "24-12-2026", "url": "https://www.freshplaza.com/north-america/article/9905834/strong-volume-and-quality-on-mexican-berries-expected-in-next-two-weeks/"},
+  {"seccion": "Mundo", "titulo": "Ucrania vende más frambuesa congelada a Europa, y más cara", "resumen": "De junio a septiembre vendió 26% más y el precio subió de €3,70 a €4,38 el kilo.", "fuente": "EastFruit", "fecha": "04-12-2026", "url": "https://east-fruit.com/en/news/ukrainian-frozen-raspberry-exports-to-the-eu-rise-26-prices-increase-18/"},
+  {"seccion": "Dólar", "titulo": "Dólar hoy en Chile: cierre del 24 de diciembre", "resumen": "Cerró en $1.012,93, 0,11% menos que el día anterior y casi igual que hace una semana.", "fuente": "Infobae", "fecha": "24-12-2026", "url": "https://www.infobae.com/noticias/2026/12/24/dolar-hoy-en-chile-cotizacion-de-cierre-del-24-de-diciembre/"},
+  {"seccion": "Dólar", "titulo": "Valor del dólar observado, día por día", "resumen": "Ayer estuvo en $1.017,05; el del lunes 28 ya está publicado: $1.015,18.", "fuente": "DivisaChile", "fecha": "25-12-2026", "url": "https://divisachile.cl/dolar/2026"},
+  {"seccion": "Campo", "titulo": "Pronóstico de Chillán a 14 días", "resumen": "Hoy, chubascos con tormenta y 13 mm; el 26, sol y 25 °C; el 27, 30 °C. Para saber si se cosecha, mira Clima en la app.", "fuente": "Meteored", "fecha": "25-12-2026", "url": "https://www.meteored.cl/tiempo-en_Chillan-America+Sur-Chile-Biobio--1-18264.html"},
+  {"seccion": "Campo", "titulo": "El SAG prevé una temporada más concentrada en Ñuble", "resumen": "Por las temperaturas, la fruta podría salir en menos tiempo y después bajar más rápido.", "fuente": "La Fontana", "fecha": "09-11-2026", "url": "https://lafontana.cl/2026/11/09/temporada-fruticola-nuble-2026-2027-temperaturas/"},
+  {"seccion": "Mercado fresco", "titulo": "Precios mayoristas de la frambuesa, 24 de diciembre", "resumen": "Bandeja de 2 kilos con IVA: $8.000 en Talca, $7.750 a $9.500 en Lo Valledor y $10.000 en la Vega Central.", "fuente": "ODEPA", "fecha": "24-12-2026", "url": "https://www.odepa.gob.cl/wp-content/uploads/2026/12/Boletin_Diario_de_Frutas_y_Hortalizas_20261224.pdf"}
+ ],
+ "nota": "Por Navidad hay pocas noticias nuevas, así que algunas son de contexto y llevan su fecha real. No encontré precio de planta ni de productor en Ñuble, ni noticias nuevas de Vitafoods, Serbia, plagas o licitaciones."
+}
