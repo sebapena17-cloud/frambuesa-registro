@@ -73,7 +73,7 @@ async function ia134(texto, modelo, nivel, ms = 60000, fino = false) {
     try { r = await fetch(IA_NUBE, { method: 'POST', signal: AbortSignal.timeout(ms), headers: { 'Content-Type': 'application/json', apikey: IA_ANON, Authorization: 'Bearer ' + IA_ANON }, body: JSON.stringify({ partes: [{ text: texto }], json: true, nivel, ...(fino && n === 1 ? { fino: true } : { modelo }) }) }); }
     catch (e) { ult = navigator.onLine === false || e.name === 'TypeError' ? 'sin_senal' : 'ocupada'; continue; }
     const j = await r.json().catch(() => ({})); if (r.ok) try { return Object.assign(json134(j.texto), { _m: j.modelo }); } catch (e) { ult = 'ocupada'; continue; }
-    ult = j.error === 'limite' ? 'limite' : 'ocupada'; if (ult === 'limite' && !(fino && n === 1)) { if (n === 2) break; await new Promise(r => setTimeout(r, 9000)); }
+    ult = j.error === 'limite' ? 'limite' : 'ocupada'; if (ult === 'limite' && !(fino && n === 1)) { TOPE150 = Date.now(); if (n === 2 || nivel === 'minimal') break; await new Promise(r => setTimeout(r, 9000)); }
   }
   throw new Error(ult);
 }
@@ -155,7 +155,7 @@ function jefe134(i, ok) {
 
 // ---------- La sala ----------
 const pos134 = p => p ? `<em class="${p === 'a favor' ? 'si' : p === 'en contra' ? 'no' : ''}">${p[0].toUpperCase() + p.slice(1)}</em>` : '';
-const dice134 = (k, h, c = '') => `<div class="di134 ${c}"><span class="ca134">${cara134(k)}</span><div>${h}</div></div>`;
+const dice134 = (k, h, c = '') => `<div class="di134 ${c}" data-k="${k}"><span class="ca134">${cara134(k)}</span><div>${h}</div></div>`;
 const pien134 = k => dice134(k, `<b class="no134">${k === 'leonidas' ? 'Leonidas' : EQ134[k].n}</b><span class="pt101" role="status" aria-label="Pensando"><i></i><i></i><i></i></span>`);
 function hila134(j) {
   const ab = J134.abre === j.id; if (!ab) return `<button type="button" class="vj134" onclick="abre134('${j.id}')"><small>${dm98(j.fecha)}${j.jefe ? (j.jefe.ok ? ', aprobado' : ', lo devolviste') : ''}</small><b>${esc(j.q)}</b><span>${esc(j.fin?.decision || Object.values(j.ops || {}).find(o => o.frase)?.frase || 'Quedó a medias')}</span></button>`;
