@@ -74,7 +74,7 @@ async function ia134(texto, modelo, nivel, ms = 60000, fino = false) {
 }
 function json134(t) { const a = String(t || ''), i = a.indexOf('{'), f = a.lastIndexOf('}'); const o = JSON.parse(a.slice(i, f + 1)); if (!o || typeof o !== 'object') throw new Error('vacia'); return o; }
 const lim134 = (t, n) => { t = String(t ?? '').replace(/\*|#/g, '').replace(/\b(cincuenta|cien|doscientos) pesos\b/gi, (_, n) => ({ cincuenta: '$50', cien: '$100', doscientos: '$200' })[n.toLowerCase()]).replace(/\s*\(([^)]*)\)/g, ', $1').replace(/\bveinti(uno|d[oó]s|tr[eé]s|cuatro|cinco|s[eé]is|siete|ocho|nueve)\b/gi, (_, n) => 20 + ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'].indexOf(n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')) + 1).replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const c = t.slice(0, n), p = c.lastIndexOf('. '); return p > n * .5 ? c.slice(0, p + 1) : c.slice(0, c.lastIndexOf(' ')) + '…'; };
-const arma134 = (cab, fin, k) => { let x = ''; try { const q = /PREGUNTA DEL JEFE: (.*)/.exec(fin), r = q && local101(q[1]); if (r) x = `CUENTA EXACTA DE LA APP para la pregunta, si es de eso: ${r.t}: ${r.n}. ${(r.L || []).slice(0, 8).map(y => y.join(' ')).join('; ')}. ${r.nota || ''}\n`; } catch (e) { console.error('v134', e); } const d = 'DATOS\n' + x + hechos134(k) + '\n' + todo107(); return cab + '\n\n' + d.slice(0, 39000 - cab.length - fin.length) + '\n\n' + fin; };
+const arma134 = (cab, fin, k) => { let x = ''; try { const q = /PREGUNTA DEL JEFE: (.*)/.exec(fin), r = q && local101(q[1]); if (r) x = `CUENTA EXACTA DE LA APP para la pregunta, si es de eso: ${r.t}: ${r.n}. ${(r.L || []).slice(0, 8).map(y => y.join(' ')).join('; ')}. ${r.nota || ''}\n`; } catch (e) { console.error('v134', e); } let w = ''; try { const j = jun134().find(y => y.web && fin.includes('PREGUNTA DEL JEFE: ' + y.q)); if (j) w = `ENCONTRADO HOY EN INTERNET, cita la fuente y la fecha si lo usas: ${llano149(j.web)}\n`; } catch (e) { console.error('v134', e); } const d = 'DATOS\n' + w + x + hechos134(k) + '\n' + todo107(); return cab + '\n\n' + d.slice(0, 39000 - cab.length - fin.length) + '\n\n' + fin; };
 // Montos que no aparecen en los registros: son cuentas de la IA
 const raros134 = (t, d) => [...new Set((t.match(/\$ ?\d{1,3}(?:\.\d{3})+/g) || []).map(m => m.replace(/\s/g, '')))].filter(m => !d.includes(m));
 
@@ -99,6 +99,7 @@ async function junta134(j) {
       if ((j.quienes || []).length < 2) { j.quienes = [...OP134]; }
       graba();
     }
+    if (!j.web && !j.sinWeb && fuera149(j.q)) { j.fase = 'Buscan en internet'; pon(); try { j.web = await busca149(j.q); } catch (e) { if (e.message === 'sin_senal') throw e; j.sinWeb = 1; } graba(); }
     j.ops ||= {}; const van = j.quienes.filter(k => !j.ops[k] || j.ops[k].err);
     if (van.length) {
       j.fase = j.solo ? `${EQ134[j.solo].n} está revisando tus datos` : 'Cada uno piensa por su cuenta'; j.piensan = [...van]; pon(); let ult;

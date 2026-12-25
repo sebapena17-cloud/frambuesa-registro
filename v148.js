@@ -85,7 +85,7 @@ local101 = (_l => function (preg) {
 resumen = (_r => function (f) { const r = _r.apply(this, arguments); try { const g = ganancia101(x => f({ fecha: x })); r.$V = g.neto; r.gan = g.tot; } catch (e) { console.error('v148', e); } return r; })(resumen);
 // Para decirlo en voz alta, con los montos ya redondeados
 const plata148 = s => String(s).replace(/([−-])?\s?\$\s?(\d[\d.]*)/g, (_, m, x) => `${m ? 'menos ' : ''}${voz147(num(x.replace(/\./g, '')))}`);
-const vozDato148 = r => plata148(`NÚMERO QUE PIDE: ${r.t}: ${r.n}.${r.L.length ? ` OTROS, solo si ayudan: ${r.L.slice(0, 6).map(x => x.join(' ')).join('; ')}.` : ''}${r.nota ? ` ${r.nota}` : ''}`);
+const vozDato148 = r => r.voz || plata148(`NÚMERO QUE PIDE: ${r.t}: ${r.n}.${r.L.length ? ` OTROS, solo si ayudan: ${r.L.slice(0, 6).map(x => x.join(' ')).join('; ')}.` : ''}${r.nota ? ` ${r.nota}` : ''}`);
 PANT146.dato = ['Lo que preguntaste', o => { const r = o?.r; return r ? `<div data-ojo><strong class="${r.mal ? 'mal' : ''}">${esc(r.n)}</strong></div>${r.L.slice(0, 7).map(([a, b]) => fi147(esc(a), esc(b))).join('')}${r.nota ? `<p>${esc(r.nota)}</p>` : ''}` : ''; }];
 // Qué cuenta va con la pregunta de la reunión: primero como la entendió Leonidas, después como la dijo él
 // Sus palabras mandan si se entienden solas; si es "¿y cuánto de plata?", sirve la versión completa de Leonidas
