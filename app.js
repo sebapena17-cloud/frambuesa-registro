@@ -51,6 +51,10 @@ const IVA = 0.19;
 const ivaVenta = v => v.iva ? (num(v.netoFact) && num(v.ivaFact) ? Math.round(num(v.ivaFact)) : Math.round(totalVenta(v) * IVA)) : 0;
 const brutoVenta = v => totalVenta(v) + ivaVenta(v);
 const debeVenta = v => brutoVenta(v) - cobradoVenta(v);
+// La planta paga los kilos que pesa ella. Mientras no pague, si son menos que los de la guía, la ganancia se cuenta con los de ella
+const kgBajaVenta = v => { const kf = num(v.kgFact) || (num(v.netoFact) ? num(v.kgEnv) : 0), kp = num(v.kgRec); return kf && kp && kf - kp > .3 && debeVenta(v) > 1 ? kf - kp : 0; };
+const kgSubeVenta = v => { const kf = num(v.kgFact), kp = num(v.kgRec); return kf && kp - kf > .3 && debeVenta(v) > 1 ? kp - kf : 0; };   // y si pesó más, eso se espera, pero no se cuenta
+const netoReal = v => totalVenta(v) - kgBajaVenta(v) * num(v.precio);
 const fleteDe = x => x.fleteMonto != null ? num(x.fleteMonto) : flete(x.km);
 // kg de cada lote ya enviados
 function kgEnviadoLote(cid) { return suma(S.ventas, v => num((v.lotes || {})[cid])); }

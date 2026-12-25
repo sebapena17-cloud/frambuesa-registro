@@ -124,15 +124,11 @@ V.m_ganancia = () => {
   const h = _gan60(), [f] = periodoF(sub.gan || 'semana');
   const C = S.compras.filter(f), Vv = S.ventas.filter(f);
   const red = suma(S.compras, c => suma((c.descPlanta || []).filter(d => esRed(d) && f(d)), d => num(d.monto)));
-  const cajC = suma(C, c => difCompra(c).plata), cajV = suma(Vv, v => difVenta(v).plata);
-  const m = h.match(/font-size:38px[^>]*>([^<]+)</), base = m ? (/[−-]/.test(m[1]) ? -1 : 1) * num(m[1].replace(/\D/g, '')) : 0;
+  const cj = Math.round(peso100(C).p);
   const col = v => `color:${v >= 0 ? 'var(--ok)' : 'var(--bad)'}`;
   const card = `<div class="card"><b>Lo que juega a tu favor</b><table class="res">
   <tr><td>Cierres redondeados a productores</td><td style="text-align:right;${col(red)}">+${clp(red)}</td></tr>
-  <tr><td>Peso de las cajas al comprar</td><td style="text-align:right;${col(cajC)}">${cajC < 0 ? '−' : '+'}${clp(Math.abs(cajC))}</td></tr>
-  <tr><td>Peso de las cajas en la planta</td><td style="text-align:right;${col(cajV)}">${cajV < 0 ? '−' : '+'}${clp(Math.abs(cajV))}</td></tr></table>
-  <p class="sub" style="margin:8px 0">La ganancia de arriba ya resta la fruta, el combustible, los fletes y los gastos, y ya incluye lo de las cajas. Los cierres no estaban: se suman aquí.</p>
-  <div style="text-align:center"><span class="sub">Ganancia real, con todo</span><br><b style="font-size:30px;${col(base + red)}">${clp(base + red)}</b></div></div>`;
+  <tr><td>Descuento de cajas</td><td style="text-align:right;${col(cj)}">${cj < 0 ? '−' : '+'}${clp(Math.abs(cj))}</td></tr></table></div>`;
   const i = h.indexOf('<div class="card"><table class="res">');
   return i < 0 ? h : h.slice(0, i) + card + h.slice(i);
 };

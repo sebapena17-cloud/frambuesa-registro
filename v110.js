@@ -8,7 +8,7 @@ editCompra = function () { const r = _ec110.apply(this, arguments); if (F && F._
 function deja110(ff) {
   const A = {};
   S.ventas.filter(v => ff(v.fecha)).forEach(v => { const L = Object.entries(v.lotes || {}).map(([i, k]) => [S.compras.find(c => c.id === i), num(k)]).filter(x => x[0] && x[1]), kt = suma(L, x => x[1]); if (!kt) return;
-    const neto = totalVenta(v); L.forEach(([c, k]) => { const a = A[c.prodId] ||= { pid: c.prodId, kg: 0, pago: 0, planta: 0 }; a.kg += k; a.pago += totalCompra(c) * (kgNeto(c) ? k / kgNeto(c) : 0); a.planta += neto * k / kt; }); });
+    const neto = netoReal(v); L.forEach(([c, k]) => { const a = A[c.prodId] ||= { pid: c.prodId, kg: 0, pago: 0, planta: 0 }; a.kg += k; a.pago += totalCompra(c) * (kgNeto(c) ? k / kgNeto(c) : 0); a.planta += neto * k / kt; }); });
   return Object.values(A).map(a => ({ ...a, dif: a.planta - a.pago, x: (a.planta - a.pago) / a.kg })).sort((p, q) => q.kg - p.kg);
 }
 const _mq110 = V.m_quedo;

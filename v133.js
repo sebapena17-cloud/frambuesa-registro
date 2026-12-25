@@ -65,17 +65,15 @@ function gano133(v) {
   const q = quedo84(v); let tata = 0;
   cargasDeVenta(v).forEach(k => { const kt = suma(comprasDe(k), kgNeto), kv = suma(Object.entries(v.lotes || {}).filter(([i]) => (S.compras.find(c => c.id === i) || {}).cargaId === k.id), e => num(e[1])); if (kt) tata += (fullDe(k) - fleteDe(k)) * Math.min(1, kv / kt); });
   if (num(v.km) || v.fleteFull != null) tata += fullDe(v) - fleteDe(v);
-  const kf = kgFacturados(v), kp = num(v.kgRec), g = Math.round(q.gan);
-  // La planta paga los kilos que pesa ella: si son menos y todavía no paga, la ganancia se cuenta con esos
-  const m = q.debe > 1 && kp && kf - kp > .3, real = m ? Math.round(q.gan - (kf - kp) * num(v.precio)) : g;
-  return { g: real, tata: Math.round(tata), pagado: Math.round((q.flB || 0) + (q.flE || 0)), solo: Math.round(real - tata), kg: m ? kp : q.kg, menos: m ? { kp, kf, g } : null, fruta: q.fruta };
+  const real = Math.round(q.gan), g = Math.round(q.gan + q.bajaP);
+  return { g: real, tata: Math.round(tata), pagado: Math.round((q.flB || 0) + (q.flE || 0)), solo: Math.round(real - tata), kg: q.kg, menos: q.baja ? { kp: q.kg, kf: q.kg + q.baja, g } : null, fruta: q.fruta };
 }
 const sg133 = n => (n < 0 ? '−' : '') + clp(Math.abs(n));
-const lin133 = (r, lista) => `${lista && r.menos ? `<div class="lg133"><span>Con los ${kg98(r.menos.kp)} que pesó la planta</span><b class="${r.g < 0 ? 'mal' : 'bien'}">${sg133(r.g)}</b></div>` : ''}${r.tata > 0 ? `<div class="lg133"><span>Petróleo que puso tu tata</span><b>${clp(r.tata)}</b></div><div class="lg133"><span>Si lo pagaras tú</span><b class="${r.solo < 0 ? 'mal' : 'bien'}">${sg133(r.solo)}</b></div>` : ''}${!lista && r.menos ? `<div class="lg133"><span>Con los ${kg98(r.menos.kf)} que pesaste tú</span><b class="${r.menos.g < 0 ? 'mal' : 'bien'}">${sg133(r.menos.g)}</b></div>` : ''}`;
+const lin133 = r => `${r.tata > 0 ? `<div class="lg133"><span>Petróleo que puso tu tata</span><b>${clp(r.tata)}</b></div><div class="lg133"><span>Si lo pagaras tú</span><b class="${r.solo < 0 ? 'mal' : 'bien'}">${sg133(r.solo)}</b></div>` : ''}${r.menos ? `<div class="lg133"><span>Con los ${kg98(r.menos.kf)} que pesaste tú</span><b class="${r.menos.g < 0 ? 'mal' : 'bien'}">${sg133(r.menos.g)}</b></div>` : ''}`;
 const _mq133 = V.m_quedo; V.m_quedo = function () {
   const h = _mq133.apply(this, arguments); if (esSec()) return h; const d = document.createElement('div'); d.innerHTML = h;
   const Vs = S.ventas.filter(v => filtro80(PER84.p)[0](v.fecha)).sort((a, b) => b.fecha.localeCompare(a.fecha)), T = [...d.querySelectorAll('.c84 .h84')].map(x => x.closest('.c84')); if (T.length !== Vs.length) return h;
-  T.forEach((c, i) => c.querySelector('.tot84')?.insertAdjacentHTML('afterend', lin133(gano133(Vs[i]), true))); return d.innerHTML;
+  T.forEach((c, i) => c.querySelector('.tot84')?.insertAdjacentHTML('afterend', lin133(gano133(Vs[i])))); return d.innerHTML;
 };
 const _bv133 = boletaVenta; boletaVenta = function (v) {
   const h = _bv133.apply(this, arguments); if (esSec()) return h; const r = gano133(v); if (!r.fruta) return h;

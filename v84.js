@@ -4,13 +4,13 @@
 const PER84 = { p: 'temporada' };
 function cargasDeVenta(v) { const ids = new Set(); Object.keys(v.lotes || {}).forEach(cid => { const c = S.compras.find(x => x.id === cid); if (c && c.cargaId) ids.add(c.cargaId); }); return [...ids].map(id => cargas().find(k => k.id === id)).filter(Boolean); }
 function quedo84(v) {
-  const m = compraDeVenta(v), neto = totalVenta(v), flE = fleteDe(v), g = neto - m.pagado - m.fl - flE;
-  return { neto, fruta: m.pagado, flB: m.fl, flE, gan: g, kg: kgFacturados(v) || m.kgs, cob: cobradoVenta(v), debe: debeVenta(v), iva: ivaVenta(v) };
+  const m = compraDeVenta(v), neto = netoReal(v), baja = kgBajaVenta(v), flE = fleteDe(v), g = neto - m.pagado - m.fl - flE;
+  return { neto, fruta: m.pagado, flB: m.fl, flE, gan: g, kg: baja ? num(v.kgRec) : kgFacturados(v) || m.kgs, baja, bajaP: baja * num(v.precio), subeP: kgSubeVenta(v) * num(v.precio), cob: cobradoVenta(v), debe: debeVenta(v), iva: ivaVenta(v) };
 }
 V.m_quedo = () => {
   const [ff, tit] = filtro80(PER84.p), Vs = S.ventas.filter(v => ff(v.fecha)).sort((a, b) => b.fecha.localeCompare(a.fecha)), R = Vs.map(v => ({ v, r: quedo84(v) }));
   const viajesOtros = S.viajes.filter(x => ff(x.fecha)), flO = suma(viajesOtros, fleteDe);
-  const gas = suma(S.gastos.filter(x => ff(x.fecha) && x.cat !== 'Combustible'), x => num(x.monto));
+  const gas = suma(S.gastos.filter(x => ff(x.fecha) && x.cat !== 'Combustible' && esPropio(x)), x => num(x.monto));
   const T = k => suma(R, x => x.r[k]), total = T('gan') - flO - gas;
   const f = (a, b, o = {}) => `<div class="f84 ${o.c || ''}" ${o.on ? `onclick="${o.on}"` : ''}><span>${a}${o.on ? ' <i class="fl79">›</i>' : ''}</span><b>${b}</b></div>`;
   const quien = o => { const q = lblQ(o.comb); return q === 'Yo' ? 'pagaste tú' : q === 'Mi tata' ? 'puso tu tata' : 'a medias'; };
@@ -23,7 +23,7 @@ V.m_quedo = () => {
    ${f('Combustible para buscarla', '− ' + clp(T('flB')))}
    ${f('Combustible para entregarla', '− ' + clp(T('flE')))}
    ${flO ? f('Otros viajes', '− ' + clp(flO)) : ''}${gas ? f('Otros gastos (boletas)', '− ' + clp(gas)) : ''}
-   ${f('Te quedó', clp(total), { c: 'tot84' })}
+   ${f('Te quedó', clp(total), { c: 'tot84' })}${T('bajaP') + T('subeP') > 50 ? `<p class="sub" style="margin:8px 0 0">Va con el peso más bajo, para no ilusionarte hasta que paguen.</p>${T('subeP') > 50 ? f('Si pagan los kilos de la planta', clp(total + T('subeP'))) : ''}${T('bajaP') > 50 ? f('Si pagan los kilos de tu guía', clp(total + T('bajaP'))) : ''}` : ''}
    <p class="sub" style="margin:8px 0 0">${T('debe') > 1 ? `La planta todavía te debe ${clp(T('debe'))} de estas entregas. ` : 'Las plantas ya te pagaron todo. '}El 5 % de IVA que te pagan no es tuyo: lo pagas al SII.</p>
    <button class="btn" onclick="ir('mas/flete')">Revisar quién pagó cada viaje</button></div>
   ${R.map(({ v, r }) => { const K = cargasDeVenta(v);
@@ -40,7 +40,7 @@ V.m_quedo = () => {
 const _caja84 = V.caja;
 V.caja = (...a) => {
   const h = _caja84(...a), [ff] = filtro80('temporada'), R = S.ventas.filter(v => ff(v.fecha)).map(quedo84);
-  const tot = suma(R, r => r.gan) - suma(S.viajes.filter(x => ff(x.fecha)), fleteDe) - suma(S.gastos.filter(x => ff(x.fecha) && x.cat !== 'Combustible'), x => num(x.monto));
+  const tot = suma(R, r => r.gan) - suma(S.viajes.filter(x => ff(x.fecha)), fleteDe) - suma(S.gastos.filter(x => ff(x.fecha) && x.cat !== 'Combustible' && esPropio(x)), x => num(x.monto));
   const card = `<div class="card c84 top84" onclick="ir('mas/quedo')"><span class="sub">¿Cuánto me quedó esta temporada?</span><div class="big84 ${tot >= 0 ? 'ok' : 'bad'}" style="font-size:30px">${clp(tot)}</div><span class="sub">Toca para ver cada entrega y los fletes ›</span></div>`;
   return h.replace('<h2 class="sec75">Te deben', card + '<h2 class="sec75">Te deben');
 };

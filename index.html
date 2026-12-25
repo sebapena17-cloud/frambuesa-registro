@@ -129,6 +129,10 @@ const IVA = 0.19;
 const ivaVenta = v => v.iva ? (num(v.netoFact) && num(v.ivaFact) ? Math.round(num(v.ivaFact)) : Math.round(totalVenta(v) * IVA)) : 0;
 const brutoVenta = v => totalVenta(v) + ivaVenta(v);
 const debeVenta = v => brutoVenta(v) - cobradoVenta(v);
+// La planta paga los kilos que pesa ella. Mientras no pague, si son menos que los de la guía, la ganancia se cuenta con los de ella
+const kgBajaVenta = v => { const kf = num(v.kgFact) || (num(v.netoFact) ? num(v.kgEnv) : 0), kp = num(v.kgRec); return kf && kp && kf - kp > .3 && debeVenta(v) > 1 ? kf - kp : 0; };
+const kgSubeVenta = v => { const kf = num(v.kgFact), kp = num(v.kgRec); return kf && kp - kf > .3 && debeVenta(v) > 1 ? kp - kf : 0; };   // y si pesó más, eso se espera, pero no se cuenta
+const netoReal = v => totalVenta(v) - kgBajaVenta(v) * num(v.precio);
 const fleteDe = x => x.fleteMonto != null ? num(x.fleteMonto) : flete(x.km);
 // kg de cada lote ya enviados
 function kgEnviadoLote(cid) { return suma(S.ventas, v => num((v.lotes || {})[cid])); }
@@ -4062,18 +4066,18 @@ const esCap = m => m && m.capital;
 function capitalResumen() {
   const P = {};
   S.movs.filter(esCap).forEach(m => {
-    const q = m.quien || 'Yo', p = P[q] ||= { quien: q, puso: 0, devuelto: 0, prestamo: false };
-    if (m.tipo === 'aporte') { p.puso += num(m.monto); if (m.clase === 'prestamo') p.prestamo = true; } else p.devuelto += num(m.monto);
+    const q = m.quien || 'Yo', p = P[q] ||= { quien: q, puso: 0, devuelto: 0, prest: 0, prestamo: false };
+    if (m.tipo === 'aporte') { p.puso += num(m.monto); if (m.clase === 'prestamo') { p.prestamo = true; p.prest += num(m.monto); } } else p.devuelto += num(m.monto);
   });
   const L = Object.values(P).sort((a, b) => b.puso - a.puso);
-  return { L, puso: suma(L, p => p.puso), devuelto: suma(L, p => p.devuelto), porDevolver: suma(L.filter(p => p.prestamo), p => Math.max(0, p.puso - p.devuelto)) };
+  return { L, puso: suma(L, p => p.puso), devuelto: suma(L, p => p.devuelto), porDevolver: suma(L.filter(p => p.prestamo), p => Math.max(0, p.prest - p.devuelto)) };   // solo se devuelve lo prestado, no lo que puso como inversión
 }
 function hojaCapital() {
   const R = capitalResumen(), M = S.movs.filter(esCap).sort((a, b) => b.fecha.localeCompare(a.fecha));
   hoja(`<h3>Capital de inversión</h3><p class="sub">La plata que se pone para partir y para pagar a los productores mientras la planta te paga a 30 días. Va aparte de las ventas.</p>
   <div class="card" style="text-align:center"><span class="sub">Capital puesto</span><br><b style="font-size:32px">${clp(R.puso - R.devuelto)}</b>
    <div class="sub">Entró ${clp(R.puso)}${R.devuelto ? ' · devuelto ' + clp(R.devuelto) : ''}${R.porDevolver ? ' · <b>falta devolver ' + clp(R.porDevolver) + '</b>' : ''}</div></div>
-  ${R.L.length ? `<label>Quién ha puesto plata</label>${R.L.map(p => `<div class="item"><div><div class="t">${esc(p.quien)}</div><div class="d">${p.prestamo ? 'Préstamo' : 'Inversión'} · puso ${clp(p.puso)}${p.devuelto ? ' · devuelto ' + clp(p.devuelto) : ''}</div></div><div class="m">${clp(p.puso - p.devuelto)}</div></div>`).join('')}` : `<div class="aviso">Todavía no anotas capital. Empieza con la plata con que partes.</div>`}
+  ${R.L.length ? `<label>Quién ha puesto plata</label>${R.L.map(p => `<div class="item"><div><div class="t">${esc(p.quien)}</div><div class="d">${p.prestamo ? p.puso - p.prest > .5 ? `Préstamo de ${clp(p.prest)} e inversión de ${clp(p.puso - p.prest)}` : 'Préstamo' : 'Inversión'} · puso ${clp(p.puso)}${p.devuelto ? ' · devuelto ' + clp(p.devuelto) : ''}</div></div><div class="m">${clp(p.puso - p.devuelto)}</div></div>`).join('')}` : `<div class="aviso">Todavía no anotas capital. Empieza con la plata con que partes.</div>`}
   <div class="row"><div><button class="btn p" onclick="editCapital(null,'aporte')">Agregar capital</button></div><div><button class="btn" onclick="editCapital(null,'retiro')">Devolver plata</button></div></div>
   ${M.length ? `<label>Movimientos</label>${M.map(m => `<div class="item" onclick="editCapital('${m.id}')"><div><div class="t">${m.tipo === 'aporte' ? 'Entró de ' : 'Devuelto a '}${esc(m.quien || 'Yo')}</div><div class="d">${fec(m.fecha)} · ${m.medio === 'transferencia' ? 'banco' : 'efectivo'}${m.nota ? ' · ' + esc(m.nota) : ''}${(m.fotos || []).length ? ' · foto' : ''}</div></div><div class="m" style="color:var(--${m.tipo === 'aporte' ? 'ok' : 'bad'})">${m.tipo === 'aporte' ? '+' : '−'}${clp(m.monto)}</div></div>`).join('')}` : ''}
   <button class="btn" onclick="cerrar()">Cerrar</button>`);
@@ -6779,15 +6783,11 @@ V.m_ganancia = () => {
   const h = _gan60(), [f] = periodoF(sub.gan || 'semana');
   const C = S.compras.filter(f), Vv = S.ventas.filter(f);
   const red = suma(S.compras, c => suma((c.descPlanta || []).filter(d => esRed(d) && f(d)), d => num(d.monto)));
-  const cajC = suma(C, c => difCompra(c).plata), cajV = suma(Vv, v => difVenta(v).plata);
-  const m = h.match(/font-size:38px[^>]*>([^<]+)</), base = m ? (/[−-]/.test(m[1]) ? -1 : 1) * num(m[1].replace(/\D/g, '')) : 0;
+  const cj = Math.round(peso100(C).p);
   const col = v => `color:${v >= 0 ? 'var(--ok)' : 'var(--bad)'}`;
   const card = `<div class="card"><b>Lo que juega a tu favor</b><table class="res">
   <tr><td>Cierres redondeados a productores</td><td style="text-align:right;${col(red)}">+${clp(red)}</td></tr>
-  <tr><td>Peso de las cajas al comprar</td><td style="text-align:right;${col(cajC)}">${cajC < 0 ? '−' : '+'}${clp(Math.abs(cajC))}</td></tr>
-  <tr><td>Peso de las cajas en la planta</td><td style="text-align:right;${col(cajV)}">${cajV < 0 ? '−' : '+'}${clp(Math.abs(cajV))}</td></tr></table>
-  <p class="sub" style="margin:8px 0">La ganancia de arriba ya resta la fruta, el combustible, los fletes y los gastos, y ya incluye lo de las cajas. Los cierres no estaban: se suman aquí.</p>
-  <div style="text-align:center"><span class="sub">Ganancia real, con todo</span><br><b style="font-size:30px;${col(base + red)}">${clp(base + red)}</b></div></div>`;
+  <tr><td>Descuento de cajas</td><td style="text-align:right;${col(cj)}">${cj < 0 ? '−' : '+'}${clp(Math.abs(cj))}</td></tr></table></div>`;
   const i = h.indexOf('<div class="card"><table class="res">');
   return i < 0 ? h : h.slice(0, i) + card + h.slice(i);
 };
@@ -8770,13 +8770,13 @@ editPagoCuenta = function () { _epc83.apply(this, arguments); document.querySele
 const PER84 = { p: 'temporada' };
 function cargasDeVenta(v) { const ids = new Set(); Object.keys(v.lotes || {}).forEach(cid => { const c = S.compras.find(x => x.id === cid); if (c && c.cargaId) ids.add(c.cargaId); }); return [...ids].map(id => cargas().find(k => k.id === id)).filter(Boolean); }
 function quedo84(v) {
-  const m = compraDeVenta(v), neto = totalVenta(v), flE = fleteDe(v), g = neto - m.pagado - m.fl - flE;
-  return { neto, fruta: m.pagado, flB: m.fl, flE, gan: g, kg: kgFacturados(v) || m.kgs, cob: cobradoVenta(v), debe: debeVenta(v), iva: ivaVenta(v) };
+  const m = compraDeVenta(v), neto = netoReal(v), baja = kgBajaVenta(v), flE = fleteDe(v), g = neto - m.pagado - m.fl - flE;
+  return { neto, fruta: m.pagado, flB: m.fl, flE, gan: g, kg: baja ? num(v.kgRec) : kgFacturados(v) || m.kgs, baja, bajaP: baja * num(v.precio), subeP: kgSubeVenta(v) * num(v.precio), cob: cobradoVenta(v), debe: debeVenta(v), iva: ivaVenta(v) };
 }
 V.m_quedo = () => {
   const [ff, tit] = filtro80(PER84.p), Vs = S.ventas.filter(v => ff(v.fecha)).sort((a, b) => b.fecha.localeCompare(a.fecha)), R = Vs.map(v => ({ v, r: quedo84(v) }));
   const viajesOtros = S.viajes.filter(x => ff(x.fecha)), flO = suma(viajesOtros, fleteDe);
-  const gas = suma(S.gastos.filter(x => ff(x.fecha) && x.cat !== 'Combustible'), x => num(x.monto));
+  const gas = suma(S.gastos.filter(x => ff(x.fecha) && x.cat !== 'Combustible' && esPropio(x)), x => num(x.monto));
   const T = k => suma(R, x => x.r[k]), total = T('gan') - flO - gas;
   const f = (a, b, o = {}) => `<div class="f84 ${o.c || ''}" ${o.on ? `onclick="${o.on}"` : ''}><span>${a}${o.on ? ' <i class="fl79">›</i>' : ''}</span><b>${b}</b></div>`;
   const quien = o => { const q = lblQ(o.comb); return q === 'Yo' ? 'pagaste tú' : q === 'Mi tata' ? 'puso tu tata' : 'a medias'; };
@@ -8789,7 +8789,7 @@ V.m_quedo = () => {
    ${f('Combustible para buscarla', '− ' + clp(T('flB')))}
    ${f('Combustible para entregarla', '− ' + clp(T('flE')))}
    ${flO ? f('Otros viajes', '− ' + clp(flO)) : ''}${gas ? f('Otros gastos (boletas)', '− ' + clp(gas)) : ''}
-   ${f('Te quedó', clp(total), { c: 'tot84' })}
+   ${f('Te quedó', clp(total), { c: 'tot84' })}${T('bajaP') + T('subeP') > 50 ? `<p class="sub" style="margin:8px 0 0">Va con el peso más bajo, para no ilusionarte hasta que paguen.</p>${T('subeP') > 50 ? f('Si pagan los kilos de la planta', clp(total + T('subeP'))) : ''}${T('bajaP') > 50 ? f('Si pagan los kilos de tu guía', clp(total + T('bajaP'))) : ''}` : ''}
    <p class="sub" style="margin:8px 0 0">${T('debe') > 1 ? `La planta todavía te debe ${clp(T('debe'))} de estas entregas. ` : 'Las plantas ya te pagaron todo. '}El 5 % de IVA que te pagan no es tuyo: lo pagas al SII.</p>
    <button class="btn" onclick="ir('mas/flete')">Revisar quién pagó cada viaje</button></div>
   ${R.map(({ v, r }) => { const K = cargasDeVenta(v);
@@ -8806,7 +8806,7 @@ V.m_quedo = () => {
 const _caja84 = V.caja;
 V.caja = (...a) => {
   const h = _caja84(...a), [ff] = filtro80('temporada'), R = S.ventas.filter(v => ff(v.fecha)).map(quedo84);
-  const tot = suma(R, r => r.gan) - suma(S.viajes.filter(x => ff(x.fecha)), fleteDe) - suma(S.gastos.filter(x => ff(x.fecha) && x.cat !== 'Combustible'), x => num(x.monto));
+  const tot = suma(R, r => r.gan) - suma(S.viajes.filter(x => ff(x.fecha)), fleteDe) - suma(S.gastos.filter(x => ff(x.fecha) && x.cat !== 'Combustible' && esPropio(x)), x => num(x.monto));
   const card = `<div class="card c84 top84" onclick="ir('mas/quedo')"><span class="sub">¿Cuánto me quedó esta temporada?</span><div class="big84 ${tot >= 0 ? 'ok' : 'bad'}" style="font-size:30px">${clp(tot)}</div><span class="sub">Toca para ver cada entrega y los fletes ›</span></div>`;
   return h.replace('<h2 class="sec75">Te deben', card + '<h2 class="sec75">Te deben');
 };
@@ -10186,8 +10186,8 @@ function prod101(q) {
 }
 function ganancia101(ff) {
   const R = S.ventas.filter(v => ff(v.fecha)).map(quedo84), s = k => suma(R, r => r[k]);
-  const otros = suma(S.viajes.filter(x => ff(x.fecha)), fleteDe) + suma(S.gastos.filter(x => ff(x.fecha) && x.cat !== 'Combustible'), x => num(x.monto));
-  return { n: R.length, neto: s('neto'), fruta: s('fruta'), comb: s('flB') + s('flE'), otros, kg: s('kg'), tot: s('gan') - otros };
+  const otros = suma(S.viajes.filter(x => ff(x.fecha)), fleteDe) + suma(S.gastos.filter(x => ff(x.fecha) && x.cat !== 'Combustible' && esPropio(x)), x => num(x.monto));
+  return { n: R.length, neto: s('neto'), fruta: s('fruta'), comb: s('flB') + s('flE'), otros, kg: s('kg'), tot: s('gan') - otros, sube: s('subeP'), baja: s('bajaP') };
 }
 function precios101(ff, p) {
   const C = S.compras.filter(c => ff(c.fecha) && (!p || c.prodId === p.id)), V = S.ventas.filter(v => ff(v.fecha)), kc = suma(C, kgPagar), kv = suma(V, kgFacturados);
@@ -10203,7 +10203,7 @@ function ventas101(q, ff, t) {
   const R = V.map(v => ({ v, q: quedo84(v), c: caja101(v) })), otros = d || V.length === 1 ? 0 : ganancia101(ff).otros;
   return { t: V.length === 1 ? `Te quedó en esa venta` : `Te quedó sumando tus ${V.length} ventas, ${t}`, n: clp(suma(R, x => x.q.gan)), mal: suma(R, x => x.q.gan) < 0, L: [],
     G: R.map(({ v, q: k, c }) => ({ t: `${dm98(v.fecha)}, ${comp(v.compId).nombre.trim()}, ${kg(k.kg)}`, n: clp(k.gan), mal: k.gan < 0, L: [['Te pagan', clp(k.neto)], ['Pagaste por la fruta', '− ' + clp(k.fruta)], ...(k.flB + k.flE > 0 ? [['Petróleo que pusiste', '− ' + clp(k.flB + k.flE)]] : []), [c < 0 ? 'La caja te quitó' : 'La caja te ayudó con', clp(Math.abs(c))], ['Sin la caja', k.gan - c < 0 ? 'perdías ' + clp(c - k.gan) : 'ganabas ' + clp(k.gan - c)]] })),
-    nota: `La parte de la caja es${V.length > 1 ? ` ${clp(suma(R, x => x.c))} en total` : ' aproximada'} y ya está incluida.${suma(R, x => num((x.v.cxt || {}).Verde)) ? ' En las verdes puede ser menos, falta confirmar cuánto descuenta la planta.' : ''}${otros ? ` Aparte tienes ${clp(otros)} de otros gastos.` : ''}` };
+    nota: `El descuento de cajas te ayudó con ${clp(suma(R, x => x.c))}${V.length > 1 ? ' en total' : ''}.${otros ? ` Aparte tienes ${clp(otros)} de otros gastos.` : ''}` };
 }
 const RP101 = /(cada|por) (productor|persona)|(productores|personas) (uno por uno|por separado)|cada uno de (los|mis) productores/;
 function productores101(ff, t) {
@@ -10222,7 +10222,7 @@ function local101(pregunta) {
     return { t: `${verbo100(r)} por el peso de la caja${de}, ${t}`, n: clp(Math.abs(r.p)), L: [['Cajas', r.n], ['Kilos a tu favor', kg(r.kg)], ['Le descuentas al productor', g100(S.cfg.taraBandeja)], ['Te descuenta la planta', g100(S.cfg.taraPlanta)]],
       nota: '' };
   }
-  if (/me (deben|debe|falta que|tienen que pagar)|por cobrar/.test(q)) { const f = finanzas(); return { t: 'Te deben las plantas', n: clp(f.totCobrar), L: f.cobrar.map(x => [`${comp(x.v.compId).nombre.trim()}, vence ${dm98(x.vence)}`, clp(x.monto)]), nota: f.cobrar.length ? '' : 'Nadie te debe por fruta.' }; }
+  if (/me (deben|debe|falta que|tienen que pagar)|por cobrar/.test(q)) { const f = finanzas(), pl = planta148(q); if (pl) f.cobrar = f.cobrar.filter(x => x.v.compId === pl.id); return { t: pl ? `Te debe ${pl.nombre.trim()}` : 'Te deben las plantas', n: clp(suma(f.cobrar, x => x.monto)), L: f.cobrar.map(x => [`${comp(x.v.compId).nombre.trim()}, vence ${dm98(x.vence)}`, clp(x.monto)]), nota: f.cobrar.length ? '' : 'Nadie te debe por fruta.' }; }
   if (/\bdebo\b|por pagar|tengo que pagar|pagarle|falta pagar/.test(q)) { const f = finanzas(), L = f.pagar.filter(x => !p || x.pid === p.id); return { t: 'Debes' + (p ? ' a ' + p.nombre.trim() : ' a los productores'), n: clp(suma(L, x => x.monto)), L: p ? [] : L.map(x => [prod(x.pid).nombre.trim(), clp(x.monto)]), nota: L.length ? '' : 'Estás al día.' }; }
   if (/petroleo|combustible|diesel|bencina|\bfletes?\b/.test(q)) { const X = viajes80().filter(x => ff(x.f)), full = suma(X, x => x.full), yo = suma(X, x => x.paga); return { t: `Combustible, ${t}`, n: clp(full), L: [['Pagaste tú', clp(yo)], ['Puso tu tata', clp(full - yo)], ['Kilómetros', Math.round(suma(X, x => x.km)).toLocaleString('es-CL')], ['Viajes', X.length]] }; }
   if (/cuantas cajas|cajas (tiene|tienen|tengo|hay|quedan)|\bbandejas\b/.test(q) && !/compr|vend|entreg/.test(q)) {
@@ -10231,7 +10231,7 @@ function local101(pregunta) {
   }
   if (/precio|margen|por kilo|diferencia/.test(q)) { const x = precios101(ff, p); return { t: `Diferencia por kilo${de}, ${t}`, n: x.c && x.v ? clp(Math.round(x.v - x.c)) : 'Sin datos', L: [['Te pagan por kilo, sin IVA', clp(Math.round(x.v))], ['Pagas por kilo', clp(Math.round(x.c))]], nota: 'Es antes del combustible y otros gastos.' }; }
   if (/quien|mejor productor|ranking|cual productor/.test(q)) { const L = S.productores.map(a => ({ a, k: suma(S.compras.filter(c => ff(c.fecha) && c.prodId === a.id), kgNeto) })).filter(x => x.k).sort((a, b) => b.k - a.k); return { t: `Quién te entrega más, ${t}`, n: L[0]?.a.nombre.trim() || 'Sin compras', L: L.map(x => [x.a.nombre.trim(), kg(x.k)]) }; }
-  if (/gan(o|e|ar|ando|ado|ancia|ancias|amos)\b|me quedo|me queda|utilidad|perdiendo/.test(q) && !p) { const g = ganancia101(ff); return { t: `Te quedó ${t}`, n: clp(g.tot), mal: g.tot < 0, L: [['La planta te paga, sin IVA', clp(g.neto)], ['Pagaste por esa fruta', '− ' + clp(g.fruta)], ['Combustible que pusiste tú', '− ' + clp(g.comb)], ...(g.otros ? [['Otros gastos', '− ' + clp(g.otros)]] : [])], nota: `De ese total, ${clp(peso100(C).p)} vienen del peso de la caja.` }; }
+  if (/gan(o|e|ar|ando|ado|ancia|ancias|amos)\b|me quedo|me queda|utilidad|perdiendo/.test(q) && !p) { const g = ganancia101(ff); return { t: `Te quedó ${t}`, n: clp(g.tot), mal: g.tot < 0, L: [['La planta te paga, sin IVA', clp(g.neto)], ['Pagaste por esa fruta', '− ' + clp(g.fruta)], ...(g.comb > 0 ? [['Combustible que pusiste tú', '− ' + clp(g.comb)]] : []), ...(g.otros ? [['Otros gastos', '− ' + clp(g.otros)]] : []), ...(g.sube > 50 ? [['Si pagan los kilos de la planta', sg133(g.tot + g.sube)]] : []), ...(g.baja > 50 ? [['Si pagan los kilos de tu guía', sg133(g.tot + g.baja)]] : [])], nota: (c => c > 0 ? `El descuento de cajas te ayudó con ${clp(c)}.${g.tot > 0 && g.tot < c ? ` Sin eso habrías perdido ${clp(c - g.tot)}.` : ''}` : '')(Math.round(peso100(C).p)) }; }
   if (/kilo|compr|vend|entreg|cuanta fruta|cuantas cajas/.test(q)) return { t: `Kilos comprados${de}, ${t}`, n: kg(suma(C, kgNeto)), L: [['Cajas compradas', suma(C, c => num(c.bandejas))], ['Lo que cuestan', clp(suma(C, totalCompra))], ...(p ? [] : [['Kilos vendidos', kg(suma(V, kgFacturados))], ['Cajas entregadas', suma(V, v => num(v.cajas))]])] };
   if (/efectivo|banco|cuanta plata|cuanto dinero|\bcaja\b/.test(q)) { const s = saldos(); return { t: 'Tu plata ahora', n: clp(s.banco + s.efectivo), L: [['Efectivo', clp(s.efectivo)], ['Banco', clp(s.banco)]] }; }
   return null;
@@ -10240,7 +10240,7 @@ function local101(pregunta) {
 function datos101() {
   const T = f => f >= S.cfg.temporadaDesde, g = ganancia101(T), x = precios101(T), f = finanzas(), s = saldos(), C = S.compras.filter(enTemporada), r = peso100(C), st = stockCajas(), n = v => num(v).toLocaleString('es-CL', { maximumFractionDigits: 1 }), P = v => clp(Math.round(num(v)));
   const A = [`Hoy ${HOY()}. Temporada desde ${S.cfg.temporadaDesde}. Montos en pesos chilenos.`,
-    `GANANCIA temporada ${P(g.tot)}: plantas pagan sin IVA ${P(g.neto)}, fruta ${P(g.fruta)}, combustible propio ${P(g.comb)}, otros gastos ${P(g.otros)}.`,
+    `GANANCIA temporada ${P(g.tot)}: plantas pagan sin IVA ${P(g.neto)}, fruta ${P(g.fruta)}, combustible propio ${P(g.comb)}, otros gastos ${P(g.otros)}. Va con el peso más bajo entre la guía y la planta. Si pagan los kilos de la planta serían ${P(g.tot + g.sube)}; si pagan los de la guía, ${P(g.tot + g.baja)}.`,
     `POR KILO: Sebastián paga ${P(x.c)} al productor y la planta le paga ${P(x.v)}. Diferencia ${P(x.v - x.c)} por kilo antes de gastos. Subir esa diferencia o mover más kilos es lo que más cambia su ganancia.`,
     `PESO DE CAJA: Sebastián ${r.p < 0 ? 'PIERDE' : 'GANA'} ${P(Math.abs(r.p))} con esto en ${r.n} cajas (${n(Math.abs(r.kg))} kg) en la temporada. Es una parte de su ganancia: si pregunta cuánto gana con las cajas, dale este número y no le digas que ya está incluido. Él descuenta ${Math.round(S.cfg.taraBandeja * 1000)} gramos por caja al productor y la planta le descuenta solo ${Math.round(S.cfg.taraPlanta * 1000)} gramos a él. ${r.p > 0 ? 'No es una pérdida. El riesgo es que un productor pese la caja y reclame.' : ''} En cajas verdes descuenta 320, comprobado con sus hojas. Parte de esto se pierde porque la planta pesa menos que él.`,
     `PLATA: efectivo ${P(s.efectivo)}, banco ${P(s.banco)}. Le deben las plantas ${P(f.totCobrar)}${f.cobrar[0] ? ` (es normal: pagan a plazo, lo primero vence el ${f.cobrar[0].vence}, vencido hoy ${P(f.vencido)})` : ''}. Debe a productores ${P(f.totPagar)}.`,
@@ -10973,7 +10973,7 @@ function todo107() {
   const DS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'], sab = f => DS[new Date(f + 'T12:00').getDay()];
   const C = S.compras.filter(enTemporada).sort((a, b) => b.fecha.localeCompare(a.fecha) || num(b.folio) - num(a.folio)), W = S.ventas.filter(enTemporada).sort((a, b) => b.fecha.localeCompare(a.fecha)), F = finanzas();
   const R = [`HOY ES ${sab(h)} ${h}.`, datos101(),
-    'RESUMEN EXACTO POR PERIODO (kg comprados; costo; kg que cuentan las plantas; plantas pagan sin IVA; IVA de ventas; petróleo que puso Sebastián; otros gastos; le quedó): ' + P.map(([t, a, b]) => { const ff = f => f >= a && f <= b, c = C.filter(x => ff(x.fecha)), v = W.filter(x => ff(x.fecha)), g = ganancia101(ff); return `${t}: ${n(suma(c, kgNeto))}; ${$$p(suma(c, totalCompra))}; ${n(suma(v, kgFacturados))}; ${$$p(suma(v, totalVenta))}; ${$$p(suma(v, ivaVenta))}; ${$$p(g.comb)}; ${$$p(g.otros)}; ${$$p(g.tot)}`; }).join(' | '),
+    'RESUMEN EXACTO POR PERIODO (kg comprados; costo; kg que cuentan las plantas; plantas pagan sin IVA; IVA de ventas; petróleo que puso Sebastián; otros gastos; le quedó): ' + P.map(([t, a, b]) => { const ff = f => f >= a && f <= b, c = C.filter(x => ff(x.fecha)), v = W.filter(x => ff(x.fecha)), g = ganancia101(ff); return `${t}: ${n(suma(c, kgNeto))}; ${$$p(suma(c, totalCompra))}; ${n(g.kg)}; ${$$p(g.neto)}; ${$$p(suma(v, ivaVenta))}; ${$$p(g.comb)}; ${$$p(g.otros)}; ${$$p(g.tot)}`; }).join(' | '),
     'COMPRAS, UNA POR UNA (fecha; vale; productor; cajas verdes/azules; kg con cajas; kg netos; precio kg; total; falta pagar; pagos): ' + C.slice(0, 90).map(c => { const x = cxtDe(c); return `${dia(c.fecha)} ${sab(c.fecha).slice(0, 3)}; ${c.nVale || c.folio || 's/n'}; ${nom(c.prodId)}; ${num(x.Verde)}/${num(x.Azul)}; ${n(c.bruto)}; ${n(kgNeto(c))}; ${$$p(c.precio)}; ${$$p(totalCompra(c))}; ${$$p(Math.max(0, debeCompra(c)))}; ${(c.pagos || []).map(p => `${dia(p.fecha)} ${p.medio || ''} ${$$p(p.monto)}`).join(' y ') || 'sin pagos'}${c.fotoVale ? '' : '; sin foto del vale'}${c.revIA ? `; revisión de fruta: buena ${c.revIA.buena_pct}%, block ${c.revIA.block_pct}%` : ''}`; }).join(' | '),
     'VENTAS, UNA POR UNA (fecha; planta; guía; cajas; kg enviados; kg que contó la planta; precio kg; neto sin IVA; IVA; falta cobrar con IVA; vence): ' + W.slice(0, 50).map(v => { const k = F.cobrar.find(x => x.v === v || x.v.id === v.id); return `${dia(v.fecha)} ${sab(v.fecha).slice(0, 3)}; ${comp(v.compId).nombre.trim()}; ${v.guia || 'sin guía'}; ${num(v.cajas)}; ${n(v.kgEnv)}; ${num(v.kgRec) ? n(v.kgRec) : 'no anotado'}; ${$$p(v.precio)}; ${$$p(totalVenta(v))}; ${$$p(ivaVenta(v))}; ${$$p(Math.max(0, debeVenta(v)))}; ${k ? k.vence : 'pagada'}`; }).join(' | '),
     'PLANTAS (precio actual; días de pago; cambios de precio): ' + S.compradores.map(c => `${c.nombre.trim()}: ${$$p(c.precio)}; ${c.diasPago || 'días de pago sin anotar'}; ${(c.precios || []).map(x => `${dia(x.fecha)} ${x.tipo || ''} ${$$p(x.precio)}`).join(', ')}`).join(' | '),
@@ -11424,7 +11424,7 @@ editCompra = function () { const r = _ec110.apply(this, arguments); if (F && F._
 function deja110(ff) {
   const A = {};
   S.ventas.filter(v => ff(v.fecha)).forEach(v => { const L = Object.entries(v.lotes || {}).map(([i, k]) => [S.compras.find(c => c.id === i), num(k)]).filter(x => x[0] && x[1]), kt = suma(L, x => x[1]); if (!kt) return;
-    const neto = totalVenta(v); L.forEach(([c, k]) => { const a = A[c.prodId] ||= { pid: c.prodId, kg: 0, pago: 0, planta: 0 }; a.kg += k; a.pago += totalCompra(c) * (kgNeto(c) ? k / kgNeto(c) : 0); a.planta += neto * k / kt; }); });
+    const neto = netoReal(v); L.forEach(([c, k]) => { const a = A[c.prodId] ||= { pid: c.prodId, kg: 0, pago: 0, planta: 0 }; a.kg += k; a.pago += totalCompra(c) * (kgNeto(c) ? k / kgNeto(c) : 0); a.planta += neto * k / kt; }); });
   return Object.values(A).map(a => ({ ...a, dif: a.planta - a.pago, x: (a.planta - a.pago) / a.kg })).sort((p, q) => q.kg - p.kg);
 }
 const _mq110 = V.m_quedo;
@@ -12781,17 +12781,15 @@ function gano133(v) {
   const q = quedo84(v); let tata = 0;
   cargasDeVenta(v).forEach(k => { const kt = suma(comprasDe(k), kgNeto), kv = suma(Object.entries(v.lotes || {}).filter(([i]) => (S.compras.find(c => c.id === i) || {}).cargaId === k.id), e => num(e[1])); if (kt) tata += (fullDe(k) - fleteDe(k)) * Math.min(1, kv / kt); });
   if (num(v.km) || v.fleteFull != null) tata += fullDe(v) - fleteDe(v);
-  const kf = kgFacturados(v), kp = num(v.kgRec), g = Math.round(q.gan);
-  // La planta paga los kilos que pesa ella: si son menos y todavía no paga, la ganancia se cuenta con esos
-  const m = q.debe > 1 && kp && kf - kp > .3, real = m ? Math.round(q.gan - (kf - kp) * num(v.precio)) : g;
-  return { g: real, tata: Math.round(tata), pagado: Math.round((q.flB || 0) + (q.flE || 0)), solo: Math.round(real - tata), kg: m ? kp : q.kg, menos: m ? { kp, kf, g } : null, fruta: q.fruta };
+  const real = Math.round(q.gan), g = Math.round(q.gan + q.bajaP);
+  return { g: real, tata: Math.round(tata), pagado: Math.round((q.flB || 0) + (q.flE || 0)), solo: Math.round(real - tata), kg: q.kg, menos: q.baja ? { kp: q.kg, kf: q.kg + q.baja, g } : null, fruta: q.fruta };
 }
 const sg133 = n => (n < 0 ? '−' : '') + clp(Math.abs(n));
-const lin133 = (r, lista) => `${lista && r.menos ? `<div class="lg133"><span>Con los ${kg98(r.menos.kp)} que pesó la planta</span><b class="${r.g < 0 ? 'mal' : 'bien'}">${sg133(r.g)}</b></div>` : ''}${r.tata > 0 ? `<div class="lg133"><span>Petróleo que puso tu tata</span><b>${clp(r.tata)}</b></div><div class="lg133"><span>Si lo pagaras tú</span><b class="${r.solo < 0 ? 'mal' : 'bien'}">${sg133(r.solo)}</b></div>` : ''}${!lista && r.menos ? `<div class="lg133"><span>Con los ${kg98(r.menos.kf)} que pesaste tú</span><b class="${r.menos.g < 0 ? 'mal' : 'bien'}">${sg133(r.menos.g)}</b></div>` : ''}`;
+const lin133 = r => `${r.tata > 0 ? `<div class="lg133"><span>Petróleo que puso tu tata</span><b>${clp(r.tata)}</b></div><div class="lg133"><span>Si lo pagaras tú</span><b class="${r.solo < 0 ? 'mal' : 'bien'}">${sg133(r.solo)}</b></div>` : ''}${r.menos ? `<div class="lg133"><span>Con los ${kg98(r.menos.kf)} que pesaste tú</span><b class="${r.menos.g < 0 ? 'mal' : 'bien'}">${sg133(r.menos.g)}</b></div>` : ''}`;
 const _mq133 = V.m_quedo; V.m_quedo = function () {
   const h = _mq133.apply(this, arguments); if (esSec()) return h; const d = document.createElement('div'); d.innerHTML = h;
   const Vs = S.ventas.filter(v => filtro80(PER84.p)[0](v.fecha)).sort((a, b) => b.fecha.localeCompare(a.fecha)), T = [...d.querySelectorAll('.c84 .h84')].map(x => x.closest('.c84')); if (T.length !== Vs.length) return h;
-  T.forEach((c, i) => c.querySelector('.tot84')?.insertAdjacentHTML('afterend', lin133(gano133(Vs[i]), true))); return d.innerHTML;
+  T.forEach((c, i) => c.querySelector('.tot84')?.insertAdjacentHTML('afterend', lin133(gano133(Vs[i])))); return d.innerHTML;
 };
 const _bv133 = boletaVenta; boletaVenta = function (v) {
   const h = _bv133.apply(this, arguments); if (esSec()) return h; const r = gano133(v); if (!r.fruta) return h;
@@ -12890,7 +12888,7 @@ async function ia134(texto, modelo, nivel, ms = 60000, fino = false) {
 }
 function json134(t) { const a = String(t || ''), i = a.indexOf('{'), f = a.lastIndexOf('}'); const o = JSON.parse(a.slice(i, f + 1)); if (!o || typeof o !== 'object') throw new Error('vacia'); return o; }
 const lim134 = (t, n) => { t = String(t ?? '').replace(/\*|#/g, '').replace(/\b(cincuenta|cien|doscientos) pesos\b/gi, (_, n) => ({ cincuenta: '$50', cien: '$100', doscientos: '$200' })[n.toLowerCase()]).replace(/\s*\(([^)]*)\)/g, ', $1').replace(/\bveinti(uno|d[oó]s|tr[eé]s|cuatro|cinco|s[eé]is|siete|ocho|nueve)\b/gi, (_, n) => 20 + ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'].indexOf(n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')) + 1).replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const c = t.slice(0, n), p = c.lastIndexOf('. '); return p > n * .5 ? c.slice(0, p + 1) : c.slice(0, c.lastIndexOf(' ')) + '…'; };
-const arma134 = (cab, fin, k) => { const d = 'DATOS\n' + hechos134(k) + '\n' + todo107(); return cab + '\n\n' + d.slice(0, 39000 - cab.length - fin.length) + '\n\n' + fin; };
+const arma134 = (cab, fin, k) => { let x = ''; try { const q = /PREGUNTA DEL JEFE: (.*)/.exec(fin), r = q && local101(q[1]); if (r) x = `CUENTA EXACTA DE LA APP para la pregunta, si es de eso: ${r.t}: ${r.n}. ${(r.L || []).slice(0, 8).map(y => y.join(' ')).join('; ')}. ${r.nota || ''}\n`; } catch (e) { console.error('v134', e); } const d = 'DATOS\n' + x + hechos134(k) + '\n' + todo107(); return cab + '\n\n' + d.slice(0, 39000 - cab.length - fin.length) + '\n\n' + fin; };
 // Montos que no aparecen en los registros: son cuentas de la IA
 const raros134 = (t, d) => [...new Set((t.match(/\$ ?\d{1,3}(?:\.\d{3})+/g) || []).map(m => m.replace(/\s/g, '')))].filter(m => !d.includes(m));
 
@@ -13151,7 +13149,7 @@ S.compradores.forEach(c => { if (/huerto/i.test(c.nombre) && c.mira == null) c.m
 function presta136() {
   const C = S.movs.filter(m => m.capital), Q = [...new Set(C.filter(m => m.clase === 'prestamo').map(m => m.quien))];
   const debe = suma(Q, q => Math.max(0, suma(C.filter(m => m.quien === q && m.tipo === 'aporte' && m.clase === 'prestamo'), m => num(m.monto)) - suma(C.filter(m => m.quien === q && m.tipo !== 'aporte'), m => num(m.monto))));
-  const viene = suma(S.ventas, v => { const b = brutoVenta(v), d = Math.max(0, debeVenta(v)); if (d <= 1 || !b) return 0; const kf = kgFacturados(v), kp = num(v.kgRec), n = totalVenta(v) - (kp && kf - kp > .3 ? (kf - kp) * num(v.precio) : 0); return n * d / b; });
+  const viene = suma(S.ventas, v => { const b = brutoVenta(v), d = Math.max(0, debeVenta(v)); if (d <= 1 || !b) return 0; return netoReal(v) * d / b; });
   return { debe: Math.round(debe), viene: Math.round(viene) };
 }
 const dia136 = c => num(c.diasPago) ? ({ 7: 'cada semana', 15: 'cada quincena', 30: 'a 30 días' }[num(c.diasPago)] || `a ${num(c.diasPago)} días`) : '';
@@ -14052,7 +14050,7 @@ const NOT146 = () => (DIARIO?.noticias || []).slice(0, 9);
 function pantalla146(id, frase, o) {
   const n = /^noticia(\d)$/.exec(id || ''); if (n) { const x = NOT146()[+n[1]]; if (!x) return null; let d = ''; try { d = new URL(x.url).hostname.replace(/^www\./, ''); } catch { }
     let r = String(x.resumen || ''), f = String(frase || '').trim(); if (f.length < 12 || !r.includes(f)) f = r.split(/(?<=\.)\s/)[0]; return { t: 'Noticia', web: d, h: `<h3>${esc(x.titulo)}</h3><p class="r146">${esc(r).replace(esc(f), `<mark data-ojo>${esc(f)}</mark>`)}</p><small>${esc(x.fuente || '')}, ${esc(x.fecha || '')}</small><a href="${esc(x.url)}" target="_blank" rel="noopener">Leer la noticia</a>` }; }
-  const p = PANT146[id]; if (!p) return null; try { const h = p[1](o || {}); return h ? { t: p[0], h } : null; } catch (e) { console.error('v146', e); return null; }
+  const p = PANT146[id]; if (!p) return null; try { const h = p[1](o || {}); return h ? { t: id === 'dato' ? o.r.t : p[0], h } : null; } catch (e) { console.error('v146', e); return null; }
 }
 
 // ---------- Lo que sabe cada uno ----------
@@ -14114,7 +14112,7 @@ async function dice146(R, t) {
 }
 // ---------- Quién habla y qué muestra ----------
 async function mesa146(R, { audio, texto }) {
-  const opc = [...Object.entries(PANT146).map(([k, p]) => `${k}: ${p[0]}`), ...NOT146().map((x, i) => `noticia${i}: ${x.titulo}. ${x.resumen}`)].join('\n'), ult = R.acta.slice(-1)[0];
+  const opc = [...Object.entries(PANT146).filter(([k]) => k !== 'dato').map(([k, p]) => `${k}: ${p[0]}`), ...NOT146().map((x, i) => `noticia${i}: ${x.titulo}. ${x.resumen}`)].join('\n'), ult = R.acta.slice(-1)[0];
   const p = `Organizas una reunión por voz del equipo de Sebastián, que compra y vende frambuesa. Decides quién habla, en qué orden y qué muestra en pantalla.
 EQUIPO: leonidas dirige y cierra; elena finanzas; raul compras y productores; victoria ventas y plantas; bruno terreno, clima, viajes, calidad y peso.
 LO ÚLTIMO QUE SE HABLÓ
@@ -14125,10 +14123,10 @@ ${audio ? 'Escucha el AUDIO. Primero decide "hay_voz": true solo si una persona 
 PANTALLAS
 ${opc}
 CÓMO ARMAS LA CONVERSACIÓN
-- Lo primero es entender qué quiere saber. En "pregunta" escríbelo en una línea, con la unidad que pidió: por caja, por kilo, por 100 kilos. Junta lo que viene diciendo en sus últimas intervenciones.
+- Lo primero es entender qué quiere saber. En "pregunta" escríbelo en una línea, en primera persona como lo diría él, por ejemplo "cuánta plata le debo a mi tata", con la unidad que pidió: por caja, por kilo, por 100 kilos. Junta lo que viene diciendo en sus últimas intervenciones.
 - Si pide un número o un dato puntual: "tipo" es "dato" y va 1 turno, máximo 2. Contesta quien lo sabe, directo. Nada de debate.
 - Si reclama, repite la pregunta o dice que no es eso: "tipo" es "dato", 1 solo turno, y habla alguien distinto al último que contestó mal.
-${audio ? '- Si la frase quedó a medias, como "si yo le llevo 100 kilos a El Huerto", pon "a_medias" true y "turnos" vacío.\n' : ''}- Si pregunta por el descuento de cajas, los gramos o cuánto les gana en el peso: muestra cajas. Si pregunta cuánto gana con cierta cantidad de kilos: muestra cuenta. En los dos llena "kilos", 100 si no dijo, y "planta" si la nombró. El primer turno es de elena.
+${audio ? '- Si la frase quedó a medias, como "si yo le llevo 100 kilos a El Huerto", pon "a_medias" true y "turnos" vacío.\n' : ''}- Si pregunta cuánta PLATA gana con el descuento de cajas, los gramos o el peso: muestra cajas. Cuántas cajas debe, tiene o necesita es otra cosa: ahí no muestres nada. Si pregunta cuánto gana con cierta cantidad de kilos: muestra cuenta. En los dos llena "kilos", 100 si no dijo, y "planta" si la nombró. El primer turno es de elena.
 - Si es una pregunta de fondo, de por qué, qué hacer o el futuro: "tipo" es "fondo" y van 4 a 6 turnos. Parte quien más sabe del tema. Otro lo interroga o le discute. El primero responde. Un tercero trae otro punto de vista. Cierra leonidas con un acuerdo concreto y una pregunta corta para Sebastián.
 - Si es algo chico, un sí o una aclaración: 1 a 3 turnos. Si nombra a alguien, esa persona parte. Si saluda, contesta leonidas y alguien más.
 - Nunca dos turnos seguidos de la misma persona. Que haya desacuerdo de verdad, no todos diciendo lo mismo.
@@ -14140,7 +14138,7 @@ JSON: {"hay_voz":true,"dijo":"lo que dijo Sebastián","a_medias":false,"pregunta
   // Si la primera consulta se demora, a los 3 segundos y medio va otra y gana la que llegue antes
   let ya = false; const a = pide(); a.then(() => ya = true, () => { }); const b = (async () => { for (let i = 0; i < 35; i++) { if (ya) return a; await new Promise(r => setTimeout(r, 100)); } return pide(); })();
   const j = await Promise.any([a, b]).catch(e => { throw e.errors?.[1] || e; }), o = json134(j.texto);
-  const T = (Array.isArray(o.turnos) ? o.turnos : []).filter(t => QUI146.includes(t?.k)).filter((t, i, L) => !i || L[i - 1].k !== t.k).slice(0, 6); if (o.tipo === 'dato') T.splice(2); if (!T.length && !audio) T.push({ k: 'leonidas', que: 'Contesta directo lo que dijo Sebastián.' }); if (o.fin === true && !T.length) T.push({ k: 'leonidas', que: 'Sebastián terminó la reunión. Despídete en una frase corta y recuérdale lo primero que tiene que hacer.' }); return { dijo: audio && (o.hay_voz === false || eco146(R, o.dijo)) ? '' : String(o.dijo || (audio ? '' : texto)).trim().slice(0, 900), T, fin: o.fin === true, medias: o.a_medias === true && !o.fin, preg: String(o.pregunta || '').slice(0, 240), cta: T.some(t => t.muestra === 'cajas' || t.muestra === 'cuenta') ? { kilos: num(o.kilos), planta: String(o.planta || ''), que: T.find(t => t.muestra === 'cajas' || t.muestra === 'cuenta').muestra } : null };
+  const T = (Array.isArray(o.turnos) ? o.turnos : []).filter(t => QUI146.includes(t?.k)).filter((t, i, L) => !i || L[i - 1].k !== t.k).slice(0, 6); if (o.tipo === 'dato') T.splice(2); if (!T.length && !audio) T.push({ k: 'leonidas', que: 'Contesta directo lo que dijo Sebastián.' }); if (o.fin === true && !T.length) T.push({ k: 'leonidas', que: 'Sebastián terminó la reunión. Despídete en una frase corta y recuérdale lo primero que tiene que hacer.' }); return { dijo: audio && (o.hay_voz === false || eco146(R, o.dijo)) ? '' : String(o.dijo || (audio ? '' : texto)).trim().slice(0, 900), T, fin: o.fin === true, tipo: o.tipo, medias: o.a_medias === true && !o.fin, preg: String(o.pregunta || '').slice(0, 240), cta: T.some(t => t.muestra === 'cajas' || t.muestra === 'cuenta') ? { kilos: num(o.kilos), planta: String(o.planta || ''), que: T.find(t => t.muestra === 'cajas' || t.muestra === 'cuenta').muestra } : null };
 }
 // ¿Es lo mismo que ya se dijo? Entonces es eco del parlante o la IA inventó con puro ruido
 function eco146(R, d) {
@@ -14149,7 +14147,7 @@ function eco146(R, d) {
 }
 // ---------- Tocar el sonido ----------
 // Si habla de una noticia, muestra esa misma, y a la voz le llega el título en vez del número
-const nuevo146 = (t, i, L, R) => { const N = NOT146(), q = String(t.que || 'Da tu opinión.').slice(0, 300), n = /noticia ?(\d)/i.exec(q), m = n && N[+n[1]] ? 'noticia' + n[1] : t.muestra, x = /^noticia(\d)$/.exec(m || ''), ct = R?.cta, pant = m ? pantalla146(m, t.frase, ct) : null; return { k: t.k, preg: R?.preg || '', cta: ct ? cuentaVoz147(ct, R?.preg) : '', que: q.replace(/(la )?noticia ?(\d)/gi, (a, b, d) => N[+d] ? `la noticia "${N[+d].titulo}"` : 'la noticia') + (pant?.web && x ? ` La noticia que muestras dice: ${N[+x[1]].resumen} Es de ${N[+x[1]].fuente}, ${N[+x[1]].fecha}. Di en una frase qué significa para su negocio.` : ''), pant, pcm: [], txt: '', pos: 0, hecho: false }; };
+const nuevo146 = (t, i, L, R) => { const N = NOT146(), q = String(t.que || 'Da tu opinión.').slice(0, 300), n = /noticia ?(\d)/i.exec(q), m = n && N[+n[1]] ? 'noticia' + n[1] : t.muestra, x = /^noticia(\d)$/.exec(m || ''), ct = R?.cta, pant = m ? pantalla146(m, t.frase, ct) : null; return { k: t.k, preg: R?.preg || '', cta: ct && (R.tipo !== 'fondo' || /^(cajas|cuenta)$/.test(t.muestra || '')) ? ct.r ? vozDato148(ct.r) : cuentaVoz147(ct, R?.preg) : '', que: q.replace(/(la )?noticia ?(\d)/gi, (a, b, d) => N[+d] ? `la noticia "${N[+d].titulo}"` : 'la noticia') + (pant?.web && x ? ` La noticia que muestras dice: ${N[+x[1]].resumen} Es de ${N[+x[1]].fuente}, ${N[+x[1]].fecha}. Di en una frase qué significa para su negocio.` : ''), pant, pcm: [], txt: '', pos: 0, hecho: false }; };
 const dur146 = t => t.pcm.reduce((a, b) => a + b.length, 0) / 24000;
 async function toca146(R, t) {
   const x = R.ctx; for (let i = 0; !t.pcm.length && !t.hecho && i < 300; i++) { if (t.corta || R !== R146) return; await new Promise(r => setTimeout(r, 60)); } if (!t.pcm.length) return;
@@ -14186,7 +14184,8 @@ async function oye146(R, o) {   // llega algo del jefe, hablado o escrito
   // Frase a medias: se espera el resto antes de contestar
   clearTimeout(R.tm); if (R.parte) { m.dijo = `${R.parte} ${m.dijo}`; R.parte = ''; }
   if (m.medias && !o.texto) { corta146(R); R.parte = m.dijo; R.estado = 'escucha'; pinta146(); R.tm = setTimeout(function f() { if (R !== R146 || !R.parte) return; if (R.oyendo || R.proc) return R.tm = setTimeout(f, 1500); const t = R.parte; R.parte = ''; oye146(R, { texto: t }); }, 5000); return; }
-  R.preg = m.preg || m.dijo; R.cta = m.cta;
+  R.preg = m.preg || m.dijo; if (m.tipo !== 'dato' && m.T.length && !m.fin) { try { if (exacto148(m.dijo)) { m.tipo = 'dato'; m.T.splice(2); } } catch (e) { console.error('v146', e); } }   // si la app tiene la cuenta, se contesta y no se debate
+  R.cta = m.cta; R.tipo = m.tipo; if (m.tipo === 'dato' && m.T.length) { let r = null; try { r = dato148(m); } catch (e) { console.error('v146', e); } if (r && !(m.cta && /las cajas te dejan|Por cada caja|^Por [\d.,]+ kg en/.test(r.t))) { R.cta = { r }; m.T[0].muestra = 'dato'; m.T.slice(1).forEach(t => t.muestra = ''); } } m.T.forEach(t => { if (t.muestra === 'dato' && !R.cta?.r) t.muestra = ''; });
   if (!o.texto) { corta146(R); R.cortado = h || ''; for (let i = 0; R.habla && i < 20; i++) await new Promise(r => setTimeout(r, 50)); } R.acta.push({ k: 'yo', t: m.dijo }); R.tuyo = m.dijo; pinta146(); ronda146(R, m.T, m.fin);
 }
 // ---------- Micrófono ----------
@@ -14236,7 +14235,7 @@ function pinta146() {
   const tx = R.aviso || (R.oyendo ? 'Te escucho' : R.proc ? 'Entendiendo lo que dijiste' : R.pausa ? '' : R.habla ? '' : R.espera ? `${nom146(R.espera)} va a hablar` : R.estado === 'entra' ? 'Conectando' : R.estado === 'piensa' ? 'Se están poniendo de acuerdo' : R.sinMic ? 'Sin micrófono. Dale permiso o escríbeles.' : R.mudo ? 'Tu micrófono está apagado' : R.parte ? 'Te sigo escuchando' : 'Te toca, habla'); if (!R.habla || R.pausa || R.aviso) $('#le146').innerHTML = `<p class="es146">${tx}</p>`;
   $('#mu146').innerHTML = `${ic146(R.mudo || R.sinMic ? 'no' : 'mic')}<small>${R.mudo ? 'Activar' : 'Silenciar'}</small>`; $('#mu146').className = R.mudo ? 'ap' : ''; const s = !!R.habla; $('#in146').innerHTML = `${ic146(s ? 'mano' : 'mic')}<small>${s ? R.solo ? 'Toca y habla' : 'Interrumpir' : R.mudo ? 'Hablar' : 'Te escucho'}</small>`; $('#in146').className = 'gr' + (s ? '' : ' es');
 }
-function apunta146() { setTimeout(() => { const v = $('#pa146 .ve146'), o = v?.querySelector('[data-ojo]'), r = v?.querySelector('.ra146'); if (!r) return; if (!o) { r.remove(); return; } const c = v.querySelector('.cu146'); o.classList.add('ojo146'); c.scrollTop = Math.max(0, o.offsetTop - 60); const a = v.getBoundingClientRect(), b = o.getBoundingClientRect(); r.style.transform = `translate(${Math.min(a.width - 90, b.left - a.left + b.width * .55)}px,${Math.min(a.height - 34, b.bottom - a.top - 6)}px)`; r.classList.add('ya'); }, 500); }
+function apunta146() { setTimeout(() => { const v = $('#pa146 .ve146'), o = v?.querySelector('[data-ojo]'), r = v?.querySelector('.ra146'); if (!r) return; if (!o) { r.remove(); return; } const c = v.querySelector('.cu146'); o.classList.add('ojo146'); c.scrollTop = Math.max(0, o.offsetTop - 60); const a = v.getBoundingClientRect(), b = o.getBoundingClientRect(); r.style.transform = `translate(${Math.min(a.width - 90, b.left - a.left + b.width * .55)}px,${Math.min(a.height - 34, b.bottom - a.top - (b.height > 40 ? 30 : 6))}px)`; r.classList.add('ya'); }, 500); }
 function letra146(R, t) {
   const s = t.txt.replace(/\s+/g, ' ').trim(); if (!s || R.pausa || R.aviso) return; const d = t.hecho ? dur146(t) : Math.max(dur146(t), s.length / 15), n = Math.min(s.length, Math.ceil(s.length * Math.min(1, (t.oido + .35) / Math.max(.1, d)))), F = s.match(/[^.!?…]+[.!?…]*\s*/g) || [s]; let a = 0, f = F[0]; for (const x of F) { f = x; if (a + x.length >= n) break; a += x.length; }
   if (t.fr !== f) { t.fr = f; $('#le146').innerHTML = `<p><b>${nom146(t.k)}</b>${esc(f.trim())}</p>`; }
@@ -14331,6 +14330,106 @@ document.head.insertAdjacentHTML('beforeend', `<style>.fi147{display:flex;justif
 render();
 
 //# sourceURL=v147.js
+</script><script>
+'use strict';
+// v148: la respuesta justa. Cada pregunta de un dato tiene su propia cuenta, y si la app no la sabe no contesta otra cosa parecida.
+// La usan Leonidas, el equipo en el chat y la reunión por voz, así que los tres dicen el mismo número.
+const planta148 = q => S.compradores.find(c => llano101(c.nombre).split(' ').some(w => w.length > 4 && w !== 'agricola' && q.includes(w))) || (/\bvita\b/.test(q) ? S.compradores.find(esTata115) : null);
+const nom148 = c => c.nombre.trim(), kg148 = k => coma135(Math.round(k * 10) / 10) + ' kg', pesos148 = n => sg133(Math.round(n));
+// Devuelve la respuesta, false si es mejor no contestar con una cuenta fija, o null si esto no lo ve
+function exacto148(preg) {
+  const q = llano101(preg), { ff, t } = per101(q), p = prod101(q), pl = planta148(q), tiene = r => r.test(q);
+  if (tiene(/por que|porque|conviene|deberia|recomiend|consejo|aconsej|que pasa si|como puedo|como hago|compar|mejorar|opinas|explica/)) return null;
+  const caja = tiene(/\b(cajas?|bandejas?)\b/) && !tiene(/en (la )?caja\b.*(plata|efectivo)|(plata|efectivo).*en (la )?caja\b/), gana = tiene(/gan(o|e|ar|ando|ado|ancia|ancias|amos|aria)\b|me (quedo|queda|quedaria|deja|dejan|dejaria)\b|utilidad|perdi\b|pierdo|perdiendo/), V = S.ventas.filter(v => ff(v.fecha) && (!pl || v.compId === pl.id)), F = () => finanzas();
+  const cant = /(\d[\d.]*) ?(kilos?|kg)\b/.exec(q), kilos = cant ? num(cant[1].replace(/\./g, '')) : 0;
+  // ---- Cajas ----
+  if (caja) {
+    if (!p && tiene(/\bdebo\b|devolver|(falta|faltan) (por )?(entregar|devolver)/) && !tiene(/me (debe|deben)/)) { const x = tata115(); return x ? { t: 'Cajas que le debes a tu tata', n: String(suma(x.debo, y => y[1])), L: x.debo.map(([k, n]) => [pl_148(k), n]), nota: x.debo.length ? '' : 'No le debes ninguna.' } : false; }
+    if (tiene(/me (debe|deben)/)) { const L = plantas113().filter(x => x.deben.length && (!pl || x.c.id === pl.id)); return p ? { t: `Cajas tuyas que tiene ${p.nombre.trim()}`, n: String(tiene98(p.id)), L: [] } : { t: pl ? `Cajas que te debe ${nom148(pl)}` : 'Cajas que te deben las plantas', n: String(suma(L, x => suma(x.deben, y => y[1]))), L: L.map(x => [nom148(x.c), cx113(x.deben)]), nota: L.length ? '' : 'Ninguna planta te debe cajas.' }; }
+    if (tiene(/necesit|(llevar|subir|dejar|dejarle|dejo|dejarles|entregar|entregarle|pasar|pasarle|cargar)\b/) && !gana) { const x = plan141(); if (!x || !x.L.length) return false; const L = p ? x.L.filter(y => y.p.id === p.id) : x.L; return L.length ? { t: p ? `Cajas vacías para ${p.nombre.trim()}, ${tNom(x.d.f)}` : `Cajas vacías que tienes que llevar el ${tNom(x.d.f)}`, n: String(suma(L, y => y.deja)), L: p ? [['Ya tiene tuyas', tiene98(p.id)]] : L.map(y => [y.p.nombre.trim(), y.deja]), nota: 'Es una estimación según lo que entrega cada uno.' } : false; }
+    if (tiene(/\bpes(a|an|o)\b/) && !gana && tiene(/(cuanto|que) pesan? (la|una|cada|las)|peso de (la|una|cada) caja (azul|verde|vacia)/)) { const k = tiene(/verde/) ? 'Verde' : 'Azul', w = pesoReal(k); return { t: w ? `Tu caja ${k.toLowerCase()} vacía pesa` : 'Lo que se descuenta por caja', n: g147(w || S.cfg.taraBandeja), L: [['Tú al productor', g147(S.cfg.taraBandeja)], ['La planta, caja azul', g147(azul135())], ['La planta, caja verde', g147(VERDE135)]], nota: w ? '' : 'Todavía no pesas una caja vacía tuya.' }; }
+    if (gana && !cant && !tiene(/(por|cada|una) (caja|kilo)\b/)) { const r = peso100(S.compras.filter(c => ff(c.fecha) && (!p || c.prodId === p.id))); return { t: `${verbo100(r)} con el descuento de cajas${p ? ' de ' + p.nombre.trim() : ''}, ${t}`, n: clp(Math.abs(r.p)), L: [['Cajas', r.n], ['Kilos a tu favor', kg148(r.kg)], ['Tú descuentas', g147(S.cfg.taraBandeja)], ['La planta descuenta, azul', g147(azul135())]], nota: '' }; }
+    if (tiene(/me quedan|tengo en (la|mi) casa|hay en (la|mi) casa/)) { const s = stockCajas(); return { t: 'Cajas en tu casa', n: s.n === null ? 'Sin contar' : String(s.n), L: [], nota: s.n === null ? 'Cuéntalas una vez en Inicio y la app las va descontando.' : '' }; }
+    if (!p && !gana && tiene(/entregue|he entregado|lleve|he llevado|vend/)) return { t: `Cajas con fruta que entregaste${pl ? ' a ' + nom148(pl) : ''}, ${t}`, n: String(suma(V, v => num(v.cajas))), L: [['Entregas', V.length], ['Kilos', kg148(suma(V, v => quedo84(v).kg))]], nota: '' };
+    if (p && tiene(/\bdebo\b|devolver/)) { const n = suyas98(p.id); return { t: `Cajas de ${p.nombre.trim()} que tienes tú`, n: String(n), L: [['Tuyas que tiene', tiene98(p.id)]], nota: n ? 'Se las devuelves al cerrar la temporada.' : 'No le debes cajas.' }; }
+    return tiene(/prest/) ? false : null;
+  }
+  // ---- Clima y cosecha ----
+  if (tiene(/cosech|sacar fruta|\bllueve|llover|lluvia|\bclima\b|(como|que) (esta|estara|va a estar) el (tiempo|dia)/)) {
+    const D = dias112(); if (!D.length) return false; const h = HOY(), i = T_DIA.findIndex(x => q.includes(llano101(x))), f = tiene(/pasado manana/) ? tMas(h, 2) : tiene(/manana/) ? tMas(h, 1) : tiene(/\bhoy\b/) ? h : i >= 0 ? (D.find(d => new Date(d.f + 'T12:00:00Z').getUTCDay() === i) || {}).f : null, d = f ? D.find(x => x.f === f) : D.find(x => x.v === 'si'); if (!d) return false; const x = tTexto(d, D, h);
+    if (tiene(/llueve|llover|lluvia/)) { const mm = suma(d.hr || [], y => y[1]), H = (d.hr || []).map((y, k) => [k, y[1], y[0]]).filter(y => y[1] >= .1); return { t: `Lluvia ${f === h ? 'hoy' : tNom(d.f)}`, n: mm < .2 ? 'Casi nada' : coma135(Math.round(mm * 10) / 10) + ' mm', L: H.length ? [['Entre las', `${H[0][0]} y las ${H[H.length - 1][0] + 1}`]] : [], nota: x.t + '. ' + x.c }; }
+    return { t: f ? x.t : 'Próximo día para cosechar', n: f ? DIC112[d.vc ? 'duda' : d.v] || 'Ojo' : tNom(d.f).replace(/^./, c => c.toUpperCase()), L: [], nota: x.c };
+  }
+  // ---- Préstamos y cuentas ----
+  if (tiene(/\b(tata|abuelo|prestamo|presto|prestaron|prestado|capital)\b/) && !p) {
+    if (tiene(/brasco|mati\b/)) return false;
+    if (tiene(/me debe/)) { const x = cuentas().find(c => c.de === 'agricola' && c.a === 'frambuesa'); return { t: 'Te debe tu tata', n: clp(x ? Math.max(0, x.saldo) : 0), L: x ? [['Pusiste tú', clp(x.debe)], ['Ya te devolvió', clp(x.pagado)]] : [], nota: x && x.saldo > .5 ? '' : 'Está al día.' }; }
+    if (gana || tiene(/petroleo|combustible|diesel/)) return null;
+    const c = capitalResumen(), x = c.L.find(y => y.prestamo); if (!x) return false; return { t: 'Le debes a tu tata del préstamo', n: clp(Math.max(0, x.prest - x.devuelto)), L: [['Te prestó', clp(x.prest)], ['Le devolviste', clp(x.devuelto)], ...(x.puso - x.prest > .5 ? [['Puso como inversión', clp(x.puso - x.prest)]] : []), ['Tú pusiste', clp((c.L.find(y => y.quien === 'Yo') || {}).puso || 0)]], nota: '' };
+  }
+  if (tiene(/brasco/)) return false;
+  // ---- Cuándo pagan y cuándo paga ----
+  if (tiene(/\bcuando\b|que dia|que fecha/) && tiene(/\bpag/)) {
+    if (tiene(/me (paga|pagan|van a pagar)|paga(n)? (la|las) planta/) || pl) { const L = F().cobrar.filter(x => !pl || x.v.compId === pl.id).sort((a, b) => a.vence.localeCompare(b.vence)); return L.length ? { t: `${pl ? nom148(pl) : 'La primera planta'} te paga desde el`, n: tNom(L[0].vence).replace(/^./, c => c.toUpperCase()) + ' de ' + MES148[+L[0].vence.slice(5, 7) - 1], L: L.slice(0, 6).map(x => [dm98(x.vence) + (pl ? '' : ', ' + nom148(comp(x.v.compId))), clp(x.monto)]), nota: pl && !num(pl.diasPago) ? 'El plazo de esta planta no está anotado: se cuentan 30 días.' : '' } : { t: 'Pagos de plantas', n: 'Nada pendiente', L: [] }; }
+    const f = F(), L = f.pagar.filter(x => !p || x.pid === p.id); return { t: 'Te toca pagar el', n: tNom(f.pp).replace(/^./, c => c.toUpperCase()), L: L.map(x => [prod(x.pid).nombre.trim(), clp(x.monto)]), nota: L.length ? '' : 'Hoy no le debes a nadie.' };
+  }
+  if (tiene(/me (han|ha) pagado|me (pagaron|pago)\b|ya (cobre|pagaron)/) && !p) { const s = suma(V, v => suma((v.cobros || []).filter(c => c.medio !== 'retencion'), c => num(c.monto))), d = suma(F().cobrar.filter(x => !pl || x.v.compId === pl.id), x => x.monto); return { t: `Te ha pagado ${pl ? nom148(pl) : 'la planta'}, ${t}`, n: clp(s), L: [['Falta que te paguen', clp(d)]], nota: '' }; }
+  if (tiene(/(necesito|tengo que|tener que|hay que|me toca|voy a) .*pag|(necesito|pago|pagar) .*(lunes|semana)/) && !gana && !tiene(/\biva\b|cosech/)) { const f = F(), L = f.pagar.filter(x => !p || x.pid === p.id); return { t: `Tienes que pagar el ${tNom(f.pp)}`, n: clp(suma(L, x => x.monto)), L: [...L.map(x => [prod(x.pid).nombre.trim(), clp(x.monto)]), ['Tienes hoy', clp(f.plata)]], nota: L.length ? 'Se suma lo que compres antes de ese día.' : 'Hoy no le debes a nadie.' }; }
+  if (!p && !pl && tiene(/pag(ue|ado)\b/) && tiene(/productor|a todos|les (he|pague)/)) { const C = S.compras.filter(c => ff(c.fecha)), d = suma(C, c => Math.max(0, debeCompra(c))); return { t: `Le has pagado a los productores, ${t}`, n: clp(suma(C, totalCompra) - d), L: [['Falta pagar', clp(d)]], nota: '' }; }
+  if (tiene(/cuanto (llevo|he|va) vendido|cuanto vendi\b|(plata|total) (en|de) ventas/) && !tiene(/kilo/)) return { t: `Vendido${pl ? ' a ' + nom148(pl) : ''} sin IVA, ${t}`, n: clp(suma(V, netoReal)), L: [['Kilos', kg148(suma(V, v => quedo84(v).kg))], ['Entregas', V.length]], nota: '' };
+  if (p && tiene(/le (he pagado|pague)|ya (le )?pague/)) { const C = S.compras.filter(c => c.prodId === p.id && ff(c.fecha)); return { t: `Le has pagado a ${p.nombre.trim()}, ${t}`, n: clp(suma(C, c => totalCompra(c) - Math.max(0, debeCompra(c)))), L: [['Le debes', clp(Math.max(0, suma(C, debeCompra)))]], nota: '' }; }
+  // ---- Peso ----
+  if (tiene(/pesan?|pesaron|cuentan|contaron/) && tiene(/menos|diferencia|distinto/)) { const T = temp137().filter(x => !pl || x.i === pl.id); if (!T.length) return false; const d = suma(T, x => x.dif), m = suma(T, x => x.plata); return { t: `${pl ? nom148(pl) : 'Las plantas'} te ${pl ? 'cuenta' : 'cuentan'} de ${d < 0 ? 'menos' : 'más'}, esta temporada`, n: kg148(Math.abs(d)), L: [['En plata, sin IVA', clp(Math.abs(m))], ...T.map(x => [`${x.n}, ${x.L.length} ${x.L.length === 1 ? 'carga' : 'cargas'}`, mas135(x.dif) + ' kg'])], nota: '' }; }
+  if (tiene(/rechaz|\bblock\b|\bjugo\b|descart|analisis|calidad/)) return false;
+  // ---- Billetes, sobres y combustible ----
+  if (tiene(/billete|moneda/)) { const b = stockBill(), K = [20000, 10000, 5000, 2000, 1000, 500, 100, 50, 10], w = K.find(k => new RegExp(`\\b${k}\\b|\\b${k.toLocaleString('es-CL').replace('.', ' ')}\\b`).test(q)); return w ? { t: `${w >= 1000 ? 'Billetes' : 'Monedas'} de ${clp(w)}`, n: String(num(b[w])), L: [['Suman', clp(num(b[w]) * w)]], nota: '' } : { t: 'Tu efectivo contado', n: clp(suma(K, k => k * num(b[k])) + num(b.mon)), L: K.filter(k => num(b[k])).map(k => [`${num(b[k])} de ${clp(k)}`, clp(k * num(b[k]))]), nota: '' }; }
+  if (tiene(/\bsobres?\b/)) { const L = (S.cfg.sobres || []).filter(x => x.estado === 'listo'); return { t: 'Sobres listos por entregar', n: String(L.length), L: L.map(x => [String(x.nombre).trim(), clp(x.monto)]), nota: '' }; }
+  if (tiene(/petroleo|diesel|bencina|combustible/) && tiene(/precio|litro|(cuanto|a cuanto|a como) (esta|cuesta|vale|sale)/)) { const b = tiene(/bencina/) ? 'b' : 'd', L = est140(b); return L.length ? { t: `${b === 'b' ? 'Bencina 93' : 'Diésel'} en Coihueco, el litro`, n: clp(Math.min(...L.map(e => e[b]))), L: L.map(e => [e.n, clp(e[b])]), nota: b === 'd' ? `La app calcula tus viajes con ${clp(S.cfg.combustible)}.` : '' } : { t: 'La app calcula con', n: clp(S.cfg.combustible), L: [], nota: '' }; }
+  if (tiene(/kilometro|\bkms?\b/) && !cant) { const X = viajes80().filter(x => ff(x.f)); return { t: `Kilómetros, ${t}`, n: Math.round(suma(X, x => x.km)).toLocaleString('es-CL'), L: [['Viajes', X.length], ['Petróleo', clp(suma(X, x => x.full))], ['De eso pusiste tú', clp(suma(X, x => x.paga))]], nota: '' }; }
+  // ---- Ganancia ----
+  if (tiene(/(mejor|peor) (venta|carga|entrega|viaje)/)) { const R = V.map(v => ({ v, g: gano133(v).g })).sort((a, b) => b.g - a.g); if (!R.length) return false; const x = tiene(/peor/) ? R[R.length - 1] : R[0]; return { t: `Tu ${tiene(/peor/) ? 'peor' : 'mejor'} venta, ${t}`, n: pesos148(x.g), mal: x.g < 0, L: [['Fecha', dm98(x.v.fecha)], ['Planta', nom148(comp(x.v.compId))], ['Kilos', kg148(gano133(x.v).kg)]], nota: '' }; }
+  if (gana && tiene(/febrero|marzo|futuro|temporada fuerte/)) { const f = futuro146(); if (!f) return false; const i = pl ? Math.max(0, f.P.findIndex(x => x.n === nom148(pl))) : f.P[1] && f.P[1].kg > f.P[0].kg ? 1 : 0; return { t: `Febrero y marzo con 200 kilos al día, ${f.P[i].n}`, n: pesos148(f.E[1].gana[i]), mal: f.E[1].gana[i] < 0, L: f.E.map(e => [e.t, pesos148(e.gana[i])]), nota: `Es una estimación con los precios de hoy${f.P[i].cargas < 3 ? ' y pocas cargas probadas' : ''}, no una promesa.` }; }
+  if (gana && cant && kilos && !caja) { const c = cuenta147({ kilos, planta: q }); return c ? { t: `Por ${kg98(c.K)} en ${c.p.nom} te ${c.gana < 0 ? 'faltan' : 'quedan'}`, n: pesos148(c.gana), mal: c.gana < 0, L: [['Te pagan', clp(c.total)], ['La fruta te cuesta', clp(c.fruta)]], nota: `Sin contar petróleo.${c.p.n < 3 ? ' Ahí llevas pocas cargas pesadas.' : ''}` } : false; }
+  if (gana && !p && tiene(/(por|cada|un) kilo\b/)) { const g = ganancia101(ff), P = plantas136(), pr = grupo133()?.prom || 0; if (!g.n || !g.kg) return false; return { t: `Te ${g.tot < 0 ? 'faltan' : 'quedan'} por kilo, ${t}`, n: pesos148(g.tot / g.kg), mal: g.tot < 0, L: P.map(x => [`Hoy en ${x.nom}`, pesos148(x.real - pr)]), nota: 'Con lo que ya pasó y con los precios de hoy. Sin el petróleo que pone tu tata.' }; }
+  if (gana && pl && !p) { const s = suma(V, v => gano133(v).g); return { t: `${s < 0 ? 'Perdiste' : 'Te quedó'} en ${nom148(pl)}, ${t}`, n: clp(Math.abs(Math.round(s))), mal: s < 0, L: V.map(v => [dm98(v.fecha), pesos148(gano133(v).g)]), nota: 'Va con el peso más bajo entre tu guía y la planta.' }; }
+  if (gana && !p && tiene(/voy a|manana|proxim|si (llevo|vendo|compro|entrego)|\d/)) return false;
+  // ---- Precios ----
+  if (tiene(/precio|pag(o|a|an|ando)\b|a cuanto|a como/) && !tiene(/\bdebo\b|\bdebe/)) {
+    if (p) return { t: `Le pagas a ${p.nombre.trim()} por kilo`, n: clp(p.precio), L: [['Tu promedio', clp(Math.round(grupo133()?.prom || 0))]], nota: '' };
+    if (pl || tiene(/me (paga|pagan|estan pagando)|(paga|pagan) (la|las) planta/)) { const L = plantas136().filter(x => !pl || x.c.id === pl.id); if (L.length === 1) return { t: `${L[0].nom} te paga por kilo`, n: clp(L[0].precio), L: [['Lo que te deja de verdad', clp(Math.round(L[0].real))], ['Paga', dia136(L[0].c) || 'plazo sin anotar']], nota: 'Lo que te deja cuenta los kilos que pesan ellos y la caja.' }; if (L.length) { const m = L.reduce((a, b) => b.precio > a.precio ? b : a); return { t: 'La que más anuncia por kilo', n: clp(m.precio), L: L.map(x => [`${x.nom}, te deja ${clp(Math.round(x.real))}`, clp(x.precio)]), nota: '' }; } return false; }
+    if (tiene(/productor|les pago|estoy pagando|pago (el|por) kilo|a cuanto (compro|pago)/)) { const g = grupo133(); return g ? { t: 'Pagas en promedio por kilo', n: clp(Math.round(g.prom)), L: [...g.L].sort((a, b) => b.x - a.x).map(d => [d.p.nombre.trim(), clp(d.x)]), nota: `Tu tope es ${clp(Math.floor(g.tope))}.` } : false; }
+  }
+  // ---- Kilos ----
+  if (tiene(/quien.*menos|menos (fruta|kilos)/) && !p) { const L = S.productores.map(a => [a.nombre.trim(), suma(S.compras.filter(c => ff(c.fecha) && c.prodId === a.id), kgNeto)]).filter(x => x[1]).sort((a, b) => a[1] - b[1]); return L.length ? { t: `Quién te entrega menos, ${t}`, n: L[0][0], L: L.map(x => [x[0], kg148(x[1])]), nota: '' } : false; }
+  if (!p && tiene(/kilo|cuanta fruta/) && tiene(/vend|lleve|he llevado|entregue|he entregado/)) { const g = suma(V, v => quedo84(v).kg); return { t: `Kilos vendidos${pl ? ' a ' + nom148(pl) : ''}, ${t}`, n: kg148(g), L: [['Entregas', V.length], ['Cajas', suma(V, v => num(v.cajas))], ['Te pagan, sin IVA', clp(suma(V, netoReal))]], nota: '' }; }
+  if (!p && tiene(/banco|efectivo/) && !tiene(/(banco.*efectivo|efectivo.*banco)/) && tiene(/cuant|tengo|hay|queda/)) { const s = saldos(), b = tiene(/banco/); return { t: b ? 'Tienes en el banco' : 'Tienes en efectivo', n: clp(b ? s.banco : s.efectivo), L: [[b ? 'En efectivo' : 'En el banco', clp(b ? s.efectivo : s.banco)], ['Total', clp(s.banco + s.efectivo)]], nota: '' }; }
+  return null;
+}
+const MES148 = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], pl_148 = k => pl(k).replace(/^./, c => c.toUpperCase());
+// Lo que contestaba antes por parecido: solo pasa si de verdad es de lo que se preguntó
+const sirve148 = (r, q) => /^Tu plata ahora/.test(r.t) ? /efectivo|banco|cuanta plata (tengo|hay|me queda)|plata tengo|cuanto dinero|tengo (de )?plata|en (la )?caja/.test(q) : /^Kilos comprados/.test(r.t) ? /kilo|cuanta fruta|cuantas cajas|compr/.test(q) && !/rechaz|kilometro/.test(q) : /^Te deben las plantas/.test(r.t) ? !/brasco|tata|abuelo/.test(q) : true;
+local101 = (_l => function (preg) {
+  { const m = /^(.*\bcu[aá]nt[oa]s?\b.{6,}?)[\s,.]+porque\b/i.exec(String(preg)); if (m) preg = m[1]; }   // "cuánto gano por las cajas, porque yo descuento más": lo que sigue es la explicación
+  if (esSec()) { const q = llano101(preg); return /\b(cajas?|bandejas?)\b/.test(q) && /debe|debo|deben/.test(q) ? null : _l.apply(this, arguments); }
+  let e = null; try { e = exacto148(preg); } catch (x) { console.error('v148', x); } if (e) return e; if (e === false) return null;
+  const r = _l.call(this, preg); return r && sirve148(r, llano101(preg)) ? r : null;
+})(local101);
+// La misma ganancia en todas las pantallas
+resumen = (_r => function (f) { const r = _r.apply(this, arguments); try { const g = ganancia101(x => f({ fecha: x })); r.$V = g.neto; r.gan = g.tot; } catch (e) { console.error('v148', e); } return r; })(resumen);
+// Para decirlo en voz alta, con los montos ya redondeados
+const plata148 = s => String(s).replace(/([−-])?\s?\$\s?(\d[\d.]*)/g, (_, m, x) => `${m ? 'menos ' : ''}${voz147(num(x.replace(/\./g, '')))}`);
+const vozDato148 = r => plata148(`NÚMERO QUE PIDE: ${r.t}: ${r.n}.${r.L.length ? ` OTROS, solo si ayudan: ${r.L.slice(0, 6).map(x => x.join(' ')).join('; ')}.` : ''}${r.nota ? ` ${r.nota}` : ''}`);
+PANT146.dato = ['Lo que preguntaste', o => { const r = o?.r; return r ? `<div data-ojo><strong class="${r.mal ? 'mal' : ''}">${esc(r.n)}</strong></div>${r.L.slice(0, 7).map(([a, b]) => fi147(esc(a), esc(b))).join('')}${r.nota ? `<p>${esc(r.nota)}</p>` : ''}` : ''; }];
+// Qué cuenta va con la pregunta de la reunión: primero como la entendió Leonidas, después como la dijo él
+// Sus palabras mandan si se entienden solas; si es "¿y cuánto de plata?", sirve la versión completa de Leonidas
+const yo148 = q => { const t = llano101(q); return /\bdebe\b/.test(t) && !/me debe/.test(t) ? planta148(t) && !/debe (a|en)\b/.test(t) ? t.replace(/(le |se le )?\bdebe\b/, 'me debe') : t.replace(/\bdebe\b/, 'debo') : t; };
+function dato148(m) {
+  const S1 = [m.dijo, yo148(m.preg || '')].filter(Boolean); for (const q of S1) { const e = exacto148(q); if (e) return e; if (e === false && q !== m.dijo) return null; }
+  for (const q of S1.reverse()) { const r = local101(q); if (r && !r.G) return r; } return null;
+}
+render();
+
+//# sourceURL=v148.js
 </script>
 </body>
 </html>

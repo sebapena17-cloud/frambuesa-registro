@@ -36,7 +36,7 @@ const NOT146 = () => (DIARIO?.noticias || []).slice(0, 9);
 function pantalla146(id, frase, o) {
   const n = /^noticia(\d)$/.exec(id || ''); if (n) { const x = NOT146()[+n[1]]; if (!x) return null; let d = ''; try { d = new URL(x.url).hostname.replace(/^www\./, ''); } catch { }
     let r = String(x.resumen || ''), f = String(frase || '').trim(); if (f.length < 12 || !r.includes(f)) f = r.split(/(?<=\.)\s/)[0]; return { t: 'Noticia', web: d, h: `<h3>${esc(x.titulo)}</h3><p class="r146">${esc(r).replace(esc(f), `<mark data-ojo>${esc(f)}</mark>`)}</p><small>${esc(x.fuente || '')}, ${esc(x.fecha || '')}</small><a href="${esc(x.url)}" target="_blank" rel="noopener">Leer la noticia</a>` }; }
-  const p = PANT146[id]; if (!p) return null; try { const h = p[1](o || {}); return h ? { t: p[0], h } : null; } catch (e) { console.error('v146', e); return null; }
+  const p = PANT146[id]; if (!p) return null; try { const h = p[1](o || {}); return h ? { t: id === 'dato' ? o.r.t : p[0], h } : null; } catch (e) { console.error('v146', e); return null; }
 }
 
 // ---------- Lo que sabe cada uno ----------
@@ -98,7 +98,7 @@ async function dice146(R, t) {
 }
 // ---------- Quién habla y qué muestra ----------
 async function mesa146(R, { audio, texto }) {
-  const opc = [...Object.entries(PANT146).map(([k, p]) => `${k}: ${p[0]}`), ...NOT146().map((x, i) => `noticia${i}: ${x.titulo}. ${x.resumen}`)].join('\n'), ult = R.acta.slice(-1)[0];
+  const opc = [...Object.entries(PANT146).filter(([k]) => k !== 'dato').map(([k, p]) => `${k}: ${p[0]}`), ...NOT146().map((x, i) => `noticia${i}: ${x.titulo}. ${x.resumen}`)].join('\n'), ult = R.acta.slice(-1)[0];
   const p = `Organizas una reunión por voz del equipo de Sebastián, que compra y vende frambuesa. Decides quién habla, en qué orden y qué muestra en pantalla.
 EQUIPO: leonidas dirige y cierra; elena finanzas; raul compras y productores; victoria ventas y plantas; bruno terreno, clima, viajes, calidad y peso.
 LO ÚLTIMO QUE SE HABLÓ
@@ -109,10 +109,10 @@ ${audio ? 'Escucha el AUDIO. Primero decide "hay_voz": true solo si una persona 
 PANTALLAS
 ${opc}
 CÓMO ARMAS LA CONVERSACIÓN
-- Lo primero es entender qué quiere saber. En "pregunta" escríbelo en una línea, con la unidad que pidió: por caja, por kilo, por 100 kilos. Junta lo que viene diciendo en sus últimas intervenciones.
+- Lo primero es entender qué quiere saber. En "pregunta" escríbelo en una línea, en primera persona como lo diría él, por ejemplo "cuánta plata le debo a mi tata", con la unidad que pidió: por caja, por kilo, por 100 kilos. Junta lo que viene diciendo en sus últimas intervenciones.
 - Si pide un número o un dato puntual: "tipo" es "dato" y va 1 turno, máximo 2. Contesta quien lo sabe, directo. Nada de debate.
 - Si reclama, repite la pregunta o dice que no es eso: "tipo" es "dato", 1 solo turno, y habla alguien distinto al último que contestó mal.
-${audio ? '- Si la frase quedó a medias, como "si yo le llevo 100 kilos a El Huerto", pon "a_medias" true y "turnos" vacío.\n' : ''}- Si pregunta por el descuento de cajas, los gramos o cuánto les gana en el peso: muestra cajas. Si pregunta cuánto gana con cierta cantidad de kilos: muestra cuenta. En los dos llena "kilos", 100 si no dijo, y "planta" si la nombró. El primer turno es de elena.
+${audio ? '- Si la frase quedó a medias, como "si yo le llevo 100 kilos a El Huerto", pon "a_medias" true y "turnos" vacío.\n' : ''}- Si pregunta cuánta PLATA gana con el descuento de cajas, los gramos o el peso: muestra cajas. Cuántas cajas debe, tiene o necesita es otra cosa: ahí no muestres nada. Si pregunta cuánto gana con cierta cantidad de kilos: muestra cuenta. En los dos llena "kilos", 100 si no dijo, y "planta" si la nombró. El primer turno es de elena.
 - Si es una pregunta de fondo, de por qué, qué hacer o el futuro: "tipo" es "fondo" y van 4 a 6 turnos. Parte quien más sabe del tema. Otro lo interroga o le discute. El primero responde. Un tercero trae otro punto de vista. Cierra leonidas con un acuerdo concreto y una pregunta corta para Sebastián.
 - Si es algo chico, un sí o una aclaración: 1 a 3 turnos. Si nombra a alguien, esa persona parte. Si saluda, contesta leonidas y alguien más.
 - Nunca dos turnos seguidos de la misma persona. Que haya desacuerdo de verdad, no todos diciendo lo mismo.
@@ -124,7 +124,7 @@ JSON: {"hay_voz":true,"dijo":"lo que dijo Sebastián","a_medias":false,"pregunta
   // Si la primera consulta se demora, a los 3 segundos y medio va otra y gana la que llegue antes
   let ya = false; const a = pide(); a.then(() => ya = true, () => { }); const b = (async () => { for (let i = 0; i < 35; i++) { if (ya) return a; await new Promise(r => setTimeout(r, 100)); } return pide(); })();
   const j = await Promise.any([a, b]).catch(e => { throw e.errors?.[1] || e; }), o = json134(j.texto);
-  const T = (Array.isArray(o.turnos) ? o.turnos : []).filter(t => QUI146.includes(t?.k)).filter((t, i, L) => !i || L[i - 1].k !== t.k).slice(0, 6); if (o.tipo === 'dato') T.splice(2); if (!T.length && !audio) T.push({ k: 'leonidas', que: 'Contesta directo lo que dijo Sebastián.' }); if (o.fin === true && !T.length) T.push({ k: 'leonidas', que: 'Sebastián terminó la reunión. Despídete en una frase corta y recuérdale lo primero que tiene que hacer.' }); return { dijo: audio && (o.hay_voz === false || eco146(R, o.dijo)) ? '' : String(o.dijo || (audio ? '' : texto)).trim().slice(0, 900), T, fin: o.fin === true, medias: o.a_medias === true && !o.fin, preg: String(o.pregunta || '').slice(0, 240), cta: T.some(t => t.muestra === 'cajas' || t.muestra === 'cuenta') ? { kilos: num(o.kilos), planta: String(o.planta || ''), que: T.find(t => t.muestra === 'cajas' || t.muestra === 'cuenta').muestra } : null };
+  const T = (Array.isArray(o.turnos) ? o.turnos : []).filter(t => QUI146.includes(t?.k)).filter((t, i, L) => !i || L[i - 1].k !== t.k).slice(0, 6); if (o.tipo === 'dato') T.splice(2); if (!T.length && !audio) T.push({ k: 'leonidas', que: 'Contesta directo lo que dijo Sebastián.' }); if (o.fin === true && !T.length) T.push({ k: 'leonidas', que: 'Sebastián terminó la reunión. Despídete en una frase corta y recuérdale lo primero que tiene que hacer.' }); return { dijo: audio && (o.hay_voz === false || eco146(R, o.dijo)) ? '' : String(o.dijo || (audio ? '' : texto)).trim().slice(0, 900), T, fin: o.fin === true, tipo: o.tipo, medias: o.a_medias === true && !o.fin, preg: String(o.pregunta || '').slice(0, 240), cta: T.some(t => t.muestra === 'cajas' || t.muestra === 'cuenta') ? { kilos: num(o.kilos), planta: String(o.planta || ''), que: T.find(t => t.muestra === 'cajas' || t.muestra === 'cuenta').muestra } : null };
 }
 // ¿Es lo mismo que ya se dijo? Entonces es eco del parlante o la IA inventó con puro ruido
 function eco146(R, d) {
@@ -133,7 +133,7 @@ function eco146(R, d) {
 }
 // ---------- Tocar el sonido ----------
 // Si habla de una noticia, muestra esa misma, y a la voz le llega el título en vez del número
-const nuevo146 = (t, i, L, R) => { const N = NOT146(), q = String(t.que || 'Da tu opinión.').slice(0, 300), n = /noticia ?(\d)/i.exec(q), m = n && N[+n[1]] ? 'noticia' + n[1] : t.muestra, x = /^noticia(\d)$/.exec(m || ''), ct = R?.cta, pant = m ? pantalla146(m, t.frase, ct) : null; return { k: t.k, preg: R?.preg || '', cta: ct ? cuentaVoz147(ct, R?.preg) : '', que: q.replace(/(la )?noticia ?(\d)/gi, (a, b, d) => N[+d] ? `la noticia "${N[+d].titulo}"` : 'la noticia') + (pant?.web && x ? ` La noticia que muestras dice: ${N[+x[1]].resumen} Es de ${N[+x[1]].fuente}, ${N[+x[1]].fecha}. Di en una frase qué significa para su negocio.` : ''), pant, pcm: [], txt: '', pos: 0, hecho: false }; };
+const nuevo146 = (t, i, L, R) => { const N = NOT146(), q = String(t.que || 'Da tu opinión.').slice(0, 300), n = /noticia ?(\d)/i.exec(q), m = n && N[+n[1]] ? 'noticia' + n[1] : t.muestra, x = /^noticia(\d)$/.exec(m || ''), ct = R?.cta, pant = m ? pantalla146(m, t.frase, ct) : null; return { k: t.k, preg: R?.preg || '', cta: ct && (R.tipo !== 'fondo' || /^(cajas|cuenta)$/.test(t.muestra || '')) ? ct.r ? vozDato148(ct.r) : cuentaVoz147(ct, R?.preg) : '', que: q.replace(/(la )?noticia ?(\d)/gi, (a, b, d) => N[+d] ? `la noticia "${N[+d].titulo}"` : 'la noticia') + (pant?.web && x ? ` La noticia que muestras dice: ${N[+x[1]].resumen} Es de ${N[+x[1]].fuente}, ${N[+x[1]].fecha}. Di en una frase qué significa para su negocio.` : ''), pant, pcm: [], txt: '', pos: 0, hecho: false }; };
 const dur146 = t => t.pcm.reduce((a, b) => a + b.length, 0) / 24000;
 async function toca146(R, t) {
   const x = R.ctx; for (let i = 0; !t.pcm.length && !t.hecho && i < 300; i++) { if (t.corta || R !== R146) return; await new Promise(r => setTimeout(r, 60)); } if (!t.pcm.length) return;
@@ -170,7 +170,8 @@ async function oye146(R, o) {   // llega algo del jefe, hablado o escrito
   // Frase a medias: se espera el resto antes de contestar
   clearTimeout(R.tm); if (R.parte) { m.dijo = `${R.parte} ${m.dijo}`; R.parte = ''; }
   if (m.medias && !o.texto) { corta146(R); R.parte = m.dijo; R.estado = 'escucha'; pinta146(); R.tm = setTimeout(function f() { if (R !== R146 || !R.parte) return; if (R.oyendo || R.proc) return R.tm = setTimeout(f, 1500); const t = R.parte; R.parte = ''; oye146(R, { texto: t }); }, 5000); return; }
-  R.preg = m.preg || m.dijo; R.cta = m.cta;
+  R.preg = m.preg || m.dijo; if (m.tipo !== 'dato' && m.T.length && !m.fin) { try { if (exacto148(m.dijo)) { m.tipo = 'dato'; m.T.splice(2); } } catch (e) { console.error('v146', e); } }   // si la app tiene la cuenta, se contesta y no se debate
+  R.cta = m.cta; R.tipo = m.tipo; if (m.tipo === 'dato' && m.T.length) { let r = null; try { r = dato148(m); } catch (e) { console.error('v146', e); } if (r && !(m.cta && /las cajas te dejan|Por cada caja|^Por [\d.,]+ kg en/.test(r.t))) { R.cta = { r }; m.T[0].muestra = 'dato'; m.T.slice(1).forEach(t => t.muestra = ''); } } m.T.forEach(t => { if (t.muestra === 'dato' && !R.cta?.r) t.muestra = ''; });
   if (!o.texto) { corta146(R); R.cortado = h || ''; for (let i = 0; R.habla && i < 20; i++) await new Promise(r => setTimeout(r, 50)); } R.acta.push({ k: 'yo', t: m.dijo }); R.tuyo = m.dijo; pinta146(); ronda146(R, m.T, m.fin);
 }
 // ---------- Micrófono ----------
@@ -220,7 +221,7 @@ function pinta146() {
   const tx = R.aviso || (R.oyendo ? 'Te escucho' : R.proc ? 'Entendiendo lo que dijiste' : R.pausa ? '' : R.habla ? '' : R.espera ? `${nom146(R.espera)} va a hablar` : R.estado === 'entra' ? 'Conectando' : R.estado === 'piensa' ? 'Se están poniendo de acuerdo' : R.sinMic ? 'Sin micrófono. Dale permiso o escríbeles.' : R.mudo ? 'Tu micrófono está apagado' : R.parte ? 'Te sigo escuchando' : 'Te toca, habla'); if (!R.habla || R.pausa || R.aviso) $('#le146').innerHTML = `<p class="es146">${tx}</p>`;
   $('#mu146').innerHTML = `${ic146(R.mudo || R.sinMic ? 'no' : 'mic')}<small>${R.mudo ? 'Activar' : 'Silenciar'}</small>`; $('#mu146').className = R.mudo ? 'ap' : ''; const s = !!R.habla; $('#in146').innerHTML = `${ic146(s ? 'mano' : 'mic')}<small>${s ? R.solo ? 'Toca y habla' : 'Interrumpir' : R.mudo ? 'Hablar' : 'Te escucho'}</small>`; $('#in146').className = 'gr' + (s ? '' : ' es');
 }
-function apunta146() { setTimeout(() => { const v = $('#pa146 .ve146'), o = v?.querySelector('[data-ojo]'), r = v?.querySelector('.ra146'); if (!r) return; if (!o) { r.remove(); return; } const c = v.querySelector('.cu146'); o.classList.add('ojo146'); c.scrollTop = Math.max(0, o.offsetTop - 60); const a = v.getBoundingClientRect(), b = o.getBoundingClientRect(); r.style.transform = `translate(${Math.min(a.width - 90, b.left - a.left + b.width * .55)}px,${Math.min(a.height - 34, b.bottom - a.top - 6)}px)`; r.classList.add('ya'); }, 500); }
+function apunta146() { setTimeout(() => { const v = $('#pa146 .ve146'), o = v?.querySelector('[data-ojo]'), r = v?.querySelector('.ra146'); if (!r) return; if (!o) { r.remove(); return; } const c = v.querySelector('.cu146'); o.classList.add('ojo146'); c.scrollTop = Math.max(0, o.offsetTop - 60); const a = v.getBoundingClientRect(), b = o.getBoundingClientRect(); r.style.transform = `translate(${Math.min(a.width - 90, b.left - a.left + b.width * .55)}px,${Math.min(a.height - 34, b.bottom - a.top - (b.height > 40 ? 30 : 6))}px)`; r.classList.add('ya'); }, 500); }
 function letra146(R, t) {
   const s = t.txt.replace(/\s+/g, ' ').trim(); if (!s || R.pausa || R.aviso) return; const d = t.hecho ? dur146(t) : Math.max(dur146(t), s.length / 15), n = Math.min(s.length, Math.ceil(s.length * Math.min(1, (t.oido + .35) / Math.max(.1, d)))), F = s.match(/[^.!?…]+[.!?…]*\s*/g) || [s]; let a = 0, f = F[0]; for (const x of F) { f = x; if (a + x.length >= n) break; a += x.length; }
   if (t.fr !== f) { t.fr = f; $('#le146').innerHTML = `<p><b>${nom146(t.k)}</b>${esc(f.trim())}</p>`; }

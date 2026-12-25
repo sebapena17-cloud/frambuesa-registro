@@ -6,7 +6,7 @@ S.compradores.forEach(c => { if (/huerto/i.test(c.nombre) && c.mira == null) c.m
 function presta136() {
   const C = S.movs.filter(m => m.capital), Q = [...new Set(C.filter(m => m.clase === 'prestamo').map(m => m.quien))];
   const debe = suma(Q, q => Math.max(0, suma(C.filter(m => m.quien === q && m.tipo === 'aporte' && m.clase === 'prestamo'), m => num(m.monto)) - suma(C.filter(m => m.quien === q && m.tipo !== 'aporte'), m => num(m.monto))));
-  const viene = suma(S.ventas, v => { const b = brutoVenta(v), d = Math.max(0, debeVenta(v)); if (d <= 1 || !b) return 0; const kf = kgFacturados(v), kp = num(v.kgRec), n = totalVenta(v) - (kp && kf - kp > .3 ? (kf - kp) * num(v.precio) : 0); return n * d / b; });
+  const viene = suma(S.ventas, v => { const b = brutoVenta(v), d = Math.max(0, debeVenta(v)); if (d <= 1 || !b) return 0; return netoReal(v) * d / b; });
   return { debe: Math.round(debe), viene: Math.round(viene) };
 }
 const dia136 = c => num(c.diasPago) ? ({ 7: 'cada semana', 15: 'cada quincena', 30: 'a 30 días' }[num(c.diasPago)] || `a ${num(c.diasPago)} días`) : '';

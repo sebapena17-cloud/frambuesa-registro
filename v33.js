@@ -5,18 +5,18 @@ const esCap = m => m && m.capital;
 function capitalResumen() {
   const P = {};
   S.movs.filter(esCap).forEach(m => {
-    const q = m.quien || 'Yo', p = P[q] ||= { quien: q, puso: 0, devuelto: 0, prestamo: false };
-    if (m.tipo === 'aporte') { p.puso += num(m.monto); if (m.clase === 'prestamo') p.prestamo = true; } else p.devuelto += num(m.monto);
+    const q = m.quien || 'Yo', p = P[q] ||= { quien: q, puso: 0, devuelto: 0, prest: 0, prestamo: false };
+    if (m.tipo === 'aporte') { p.puso += num(m.monto); if (m.clase === 'prestamo') { p.prestamo = true; p.prest += num(m.monto); } } else p.devuelto += num(m.monto);
   });
   const L = Object.values(P).sort((a, b) => b.puso - a.puso);
-  return { L, puso: suma(L, p => p.puso), devuelto: suma(L, p => p.devuelto), porDevolver: suma(L.filter(p => p.prestamo), p => Math.max(0, p.puso - p.devuelto)) };
+  return { L, puso: suma(L, p => p.puso), devuelto: suma(L, p => p.devuelto), porDevolver: suma(L.filter(p => p.prestamo), p => Math.max(0, p.prest - p.devuelto)) };   // solo se devuelve lo prestado, no lo que puso como inversión
 }
 function hojaCapital() {
   const R = capitalResumen(), M = S.movs.filter(esCap).sort((a, b) => b.fecha.localeCompare(a.fecha));
   hoja(`<h3>Capital de inversión</h3><p class="sub">La plata que se pone para partir y para pagar a los productores mientras la planta te paga a 30 días. Va aparte de las ventas.</p>
   <div class="card" style="text-align:center"><span class="sub">Capital puesto</span><br><b style="font-size:32px">${clp(R.puso - R.devuelto)}</b>
    <div class="sub">Entró ${clp(R.puso)}${R.devuelto ? ' · devuelto ' + clp(R.devuelto) : ''}${R.porDevolver ? ' · <b>falta devolver ' + clp(R.porDevolver) + '</b>' : ''}</div></div>
-  ${R.L.length ? `<label>Quién ha puesto plata</label>${R.L.map(p => `<div class="item"><div><div class="t">${esc(p.quien)}</div><div class="d">${p.prestamo ? 'Préstamo' : 'Inversión'} · puso ${clp(p.puso)}${p.devuelto ? ' · devuelto ' + clp(p.devuelto) : ''}</div></div><div class="m">${clp(p.puso - p.devuelto)}</div></div>`).join('')}` : `<div class="aviso">Todavía no anotas capital. Empieza con la plata con que partes.</div>`}
+  ${R.L.length ? `<label>Quién ha puesto plata</label>${R.L.map(p => `<div class="item"><div><div class="t">${esc(p.quien)}</div><div class="d">${p.prestamo ? p.puso - p.prest > .5 ? `Préstamo de ${clp(p.prest)} e inversión de ${clp(p.puso - p.prest)}` : 'Préstamo' : 'Inversión'} · puso ${clp(p.puso)}${p.devuelto ? ' · devuelto ' + clp(p.devuelto) : ''}</div></div><div class="m">${clp(p.puso - p.devuelto)}</div></div>`).join('')}` : `<div class="aviso">Todavía no anotas capital. Empieza con la plata con que partes.</div>`}
   <div class="row"><div><button class="btn p" onclick="editCapital(null,'aporte')">Agregar capital</button></div><div><button class="btn" onclick="editCapital(null,'retiro')">Devolver plata</button></div></div>
   ${M.length ? `<label>Movimientos</label>${M.map(m => `<div class="item" onclick="editCapital('${m.id}')"><div><div class="t">${m.tipo === 'aporte' ? 'Entró de ' : 'Devuelto a '}${esc(m.quien || 'Yo')}</div><div class="d">${fec(m.fecha)} · ${m.medio === 'transferencia' ? 'banco' : 'efectivo'}${m.nota ? ' · ' + esc(m.nota) : ''}${(m.fotos || []).length ? ' · foto' : ''}</div></div><div class="m" style="color:var(--${m.tipo === 'aporte' ? 'ok' : 'bad'})">${m.tipo === 'aporte' ? '+' : '−'}${clp(m.monto)}</div></div>`).join('')}` : ''}
   <button class="btn" onclick="cerrar()">Cerrar</button>`);

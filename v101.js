@@ -18,8 +18,8 @@ function prod101(q) {
 }
 function ganancia101(ff) {
   const R = S.ventas.filter(v => ff(v.fecha)).map(quedo84), s = k => suma(R, r => r[k]);
-  const otros = suma(S.viajes.filter(x => ff(x.fecha)), fleteDe) + suma(S.gastos.filter(x => ff(x.fecha) && x.cat !== 'Combustible'), x => num(x.monto));
-  return { n: R.length, neto: s('neto'), fruta: s('fruta'), comb: s('flB') + s('flE'), otros, kg: s('kg'), tot: s('gan') - otros };
+  const otros = suma(S.viajes.filter(x => ff(x.fecha)), fleteDe) + suma(S.gastos.filter(x => ff(x.fecha) && x.cat !== 'Combustible' && esPropio(x)), x => num(x.monto));
+  return { n: R.length, neto: s('neto'), fruta: s('fruta'), comb: s('flB') + s('flE'), otros, kg: s('kg'), tot: s('gan') - otros, sube: s('subeP'), baja: s('bajaP') };
 }
 function precios101(ff, p) {
   const C = S.compras.filter(c => ff(c.fecha) && (!p || c.prodId === p.id)), V = S.ventas.filter(v => ff(v.fecha)), kc = suma(C, kgPagar), kv = suma(V, kgFacturados);
@@ -35,7 +35,7 @@ function ventas101(q, ff, t) {
   const R = V.map(v => ({ v, q: quedo84(v), c: caja101(v) })), otros = d || V.length === 1 ? 0 : ganancia101(ff).otros;
   return { t: V.length === 1 ? `Te quedó en esa venta` : `Te quedó sumando tus ${V.length} ventas, ${t}`, n: clp(suma(R, x => x.q.gan)), mal: suma(R, x => x.q.gan) < 0, L: [],
     G: R.map(({ v, q: k, c }) => ({ t: `${dm98(v.fecha)}, ${comp(v.compId).nombre.trim()}, ${kg(k.kg)}`, n: clp(k.gan), mal: k.gan < 0, L: [['Te pagan', clp(k.neto)], ['Pagaste por la fruta', '− ' + clp(k.fruta)], ...(k.flB + k.flE > 0 ? [['Petróleo que pusiste', '− ' + clp(k.flB + k.flE)]] : []), [c < 0 ? 'La caja te quitó' : 'La caja te ayudó con', clp(Math.abs(c))], ['Sin la caja', k.gan - c < 0 ? 'perdías ' + clp(c - k.gan) : 'ganabas ' + clp(k.gan - c)]] })),
-    nota: `La parte de la caja es${V.length > 1 ? ` ${clp(suma(R, x => x.c))} en total` : ' aproximada'} y ya está incluida.${suma(R, x => num((x.v.cxt || {}).Verde)) ? ' En las verdes puede ser menos, falta confirmar cuánto descuenta la planta.' : ''}${otros ? ` Aparte tienes ${clp(otros)} de otros gastos.` : ''}` };
+    nota: `El descuento de cajas te ayudó con ${clp(suma(R, x => x.c))}${V.length > 1 ? ' en total' : ''}.${otros ? ` Aparte tienes ${clp(otros)} de otros gastos.` : ''}` };
 }
 const RP101 = /(cada|por) (productor|persona)|(productores|personas) (uno por uno|por separado)|cada uno de (los|mis) productores/;
 function productores101(ff, t) {
@@ -54,7 +54,7 @@ function local101(pregunta) {
     return { t: `${verbo100(r)} por el peso de la caja${de}, ${t}`, n: clp(Math.abs(r.p)), L: [['Cajas', r.n], ['Kilos a tu favor', kg(r.kg)], ['Le descuentas al productor', g100(S.cfg.taraBandeja)], ['Te descuenta la planta', g100(S.cfg.taraPlanta)]],
       nota: '' };
   }
-  if (/me (deben|debe|falta que|tienen que pagar)|por cobrar/.test(q)) { const f = finanzas(); return { t: 'Te deben las plantas', n: clp(f.totCobrar), L: f.cobrar.map(x => [`${comp(x.v.compId).nombre.trim()}, vence ${dm98(x.vence)}`, clp(x.monto)]), nota: f.cobrar.length ? '' : 'Nadie te debe por fruta.' }; }
+  if (/me (deben|debe|falta que|tienen que pagar)|por cobrar/.test(q)) { const f = finanzas(), pl = planta148(q); if (pl) f.cobrar = f.cobrar.filter(x => x.v.compId === pl.id); return { t: pl ? `Te debe ${pl.nombre.trim()}` : 'Te deben las plantas', n: clp(suma(f.cobrar, x => x.monto)), L: f.cobrar.map(x => [`${comp(x.v.compId).nombre.trim()}, vence ${dm98(x.vence)}`, clp(x.monto)]), nota: f.cobrar.length ? '' : 'Nadie te debe por fruta.' }; }
   if (/\bdebo\b|por pagar|tengo que pagar|pagarle|falta pagar/.test(q)) { const f = finanzas(), L = f.pagar.filter(x => !p || x.pid === p.id); return { t: 'Debes' + (p ? ' a ' + p.nombre.trim() : ' a los productores'), n: clp(suma(L, x => x.monto)), L: p ? [] : L.map(x => [prod(x.pid).nombre.trim(), clp(x.monto)]), nota: L.length ? '' : 'Estás al día.' }; }
   if (/petroleo|combustible|diesel|bencina|\bfletes?\b/.test(q)) { const X = viajes80().filter(x => ff(x.f)), full = suma(X, x => x.full), yo = suma(X, x => x.paga); return { t: `Combustible, ${t}`, n: clp(full), L: [['Pagaste tú', clp(yo)], ['Puso tu tata', clp(full - yo)], ['Kilómetros', Math.round(suma(X, x => x.km)).toLocaleString('es-CL')], ['Viajes', X.length]] }; }
   if (/cuantas cajas|cajas (tiene|tienen|tengo|hay|quedan)|\bbandejas\b/.test(q) && !/compr|vend|entreg/.test(q)) {
@@ -63,7 +63,7 @@ function local101(pregunta) {
   }
   if (/precio|margen|por kilo|diferencia/.test(q)) { const x = precios101(ff, p); return { t: `Diferencia por kilo${de}, ${t}`, n: x.c && x.v ? clp(Math.round(x.v - x.c)) : 'Sin datos', L: [['Te pagan por kilo, sin IVA', clp(Math.round(x.v))], ['Pagas por kilo', clp(Math.round(x.c))]], nota: 'Es antes del combustible y otros gastos.' }; }
   if (/quien|mejor productor|ranking|cual productor/.test(q)) { const L = S.productores.map(a => ({ a, k: suma(S.compras.filter(c => ff(c.fecha) && c.prodId === a.id), kgNeto) })).filter(x => x.k).sort((a, b) => b.k - a.k); return { t: `Quién te entrega más, ${t}`, n: L[0]?.a.nombre.trim() || 'Sin compras', L: L.map(x => [x.a.nombre.trim(), kg(x.k)]) }; }
-  if (/gan(o|e|ar|ando|ado|ancia|ancias|amos)\b|me quedo|me queda|utilidad|perdiendo/.test(q) && !p) { const g = ganancia101(ff); return { t: `Te quedó ${t}`, n: clp(g.tot), mal: g.tot < 0, L: [['La planta te paga, sin IVA', clp(g.neto)], ['Pagaste por esa fruta', '− ' + clp(g.fruta)], ['Combustible que pusiste tú', '− ' + clp(g.comb)], ...(g.otros ? [['Otros gastos', '− ' + clp(g.otros)]] : [])], nota: `De ese total, ${clp(peso100(C).p)} vienen del peso de la caja.` }; }
+  if (/gan(o|e|ar|ando|ado|ancia|ancias|amos)\b|me quedo|me queda|utilidad|perdiendo/.test(q) && !p) { const g = ganancia101(ff); return { t: `Te quedó ${t}`, n: clp(g.tot), mal: g.tot < 0, L: [['La planta te paga, sin IVA', clp(g.neto)], ['Pagaste por esa fruta', '− ' + clp(g.fruta)], ...(g.comb > 0 ? [['Combustible que pusiste tú', '− ' + clp(g.comb)]] : []), ...(g.otros ? [['Otros gastos', '− ' + clp(g.otros)]] : []), ...(g.sube > 50 ? [['Si pagan los kilos de la planta', sg133(g.tot + g.sube)]] : []), ...(g.baja > 50 ? [['Si pagan los kilos de tu guía', sg133(g.tot + g.baja)]] : [])], nota: (c => c > 0 ? `El descuento de cajas te ayudó con ${clp(c)}.${g.tot > 0 && g.tot < c ? ` Sin eso habrías perdido ${clp(c - g.tot)}.` : ''}` : '')(Math.round(peso100(C).p)) }; }
   if (/kilo|compr|vend|entreg|cuanta fruta|cuantas cajas/.test(q)) return { t: `Kilos comprados${de}, ${t}`, n: kg(suma(C, kgNeto)), L: [['Cajas compradas', suma(C, c => num(c.bandejas))], ['Lo que cuestan', clp(suma(C, totalCompra))], ...(p ? [] : [['Kilos vendidos', kg(suma(V, kgFacturados))], ['Cajas entregadas', suma(V, v => num(v.cajas))]])] };
   if (/efectivo|banco|cuanta plata|cuanto dinero|\bcaja\b/.test(q)) { const s = saldos(); return { t: 'Tu plata ahora', n: clp(s.banco + s.efectivo), L: [['Efectivo', clp(s.efectivo)], ['Banco', clp(s.banco)]] }; }
   return null;
@@ -72,7 +72,7 @@ function local101(pregunta) {
 function datos101() {
   const T = f => f >= S.cfg.temporadaDesde, g = ganancia101(T), x = precios101(T), f = finanzas(), s = saldos(), C = S.compras.filter(enTemporada), r = peso100(C), st = stockCajas(), n = v => num(v).toLocaleString('es-CL', { maximumFractionDigits: 1 }), P = v => clp(Math.round(num(v)));
   const A = [`Hoy ${HOY()}. Temporada desde ${S.cfg.temporadaDesde}. Montos en pesos chilenos.`,
-    `GANANCIA temporada ${P(g.tot)}: plantas pagan sin IVA ${P(g.neto)}, fruta ${P(g.fruta)}, combustible propio ${P(g.comb)}, otros gastos ${P(g.otros)}.`,
+    `GANANCIA temporada ${P(g.tot)}: plantas pagan sin IVA ${P(g.neto)}, fruta ${P(g.fruta)}, combustible propio ${P(g.comb)}, otros gastos ${P(g.otros)}. Va con el peso más bajo entre la guía y la planta. Si pagan los kilos de la planta serían ${P(g.tot + g.sube)}; si pagan los de la guía, ${P(g.tot + g.baja)}.`,
     `POR KILO: Sebastián paga ${P(x.c)} al productor y la planta le paga ${P(x.v)}. Diferencia ${P(x.v - x.c)} por kilo antes de gastos. Subir esa diferencia o mover más kilos es lo que más cambia su ganancia.`,
     `PESO DE CAJA: Sebastián ${r.p < 0 ? 'PIERDE' : 'GANA'} ${P(Math.abs(r.p))} con esto en ${r.n} cajas (${n(Math.abs(r.kg))} kg) en la temporada. Es una parte de su ganancia: si pregunta cuánto gana con las cajas, dale este número y no le digas que ya está incluido. Él descuenta ${Math.round(S.cfg.taraBandeja * 1000)} gramos por caja al productor y la planta le descuenta solo ${Math.round(S.cfg.taraPlanta * 1000)} gramos a él. ${r.p > 0 ? 'No es una pérdida. El riesgo es que un productor pese la caja y reclame.' : ''} En cajas verdes descuenta 320, comprobado con sus hojas. Parte de esto se pierde porque la planta pesa menos que él.`,
     `PLATA: efectivo ${P(s.efectivo)}, banco ${P(s.banco)}. Le deben las plantas ${P(f.totCobrar)}${f.cobrar[0] ? ` (es normal: pagan a plazo, lo primero vence el ${f.cobrar[0].vence}, vencido hoy ${P(f.vencido)})` : ''}. Debe a productores ${P(f.totPagar)}.`,
