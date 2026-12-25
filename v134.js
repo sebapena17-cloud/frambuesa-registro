@@ -99,7 +99,7 @@ async function junta134(j) {
       if ((j.quienes || []).length < 2) { j.quienes = [...OP134]; }
       graba();
     }
-    if (!j.web && !j.sinWeb && fuera149(j.q)) { j.fase = 'Buscan en internet'; pon(); try { j.web = await busca149(j.q); } catch (e) { if (e.message === 'sin_senal') throw e; j.sinWeb = 1; } graba(); }
+    const an = jun134().filter(y => y !== j && y.fecha === j.fecha).at(-1), sg = an && sigue149(j.q, an.sg || an.q); if (sg) j.sg = an.sg || an.q; if (!j.web && !j.sinWeb && (sg || fuera149(j.q))) { j.fase = 'Buscan en internet'; pon(); try { j.web = await busca149(j.q, sg ? j.sg : ''); } catch (e) { if (e.message === 'sin_senal') throw e; j.sinWeb = 1; } graba(); }
     j.ops ||= {}; const van = j.quienes.filter(k => !j.ops[k] || j.ops[k].err);
     if (van.length) {
       j.fase = j.solo ? `${EQ134[j.solo].n} está revisando tus datos` : 'Cada uno piensa por su cuenta'; j.piensan = [...van]; pon(); let ult;

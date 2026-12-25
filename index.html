@@ -11049,7 +11049,7 @@ function act107(L) {
 
 // ---------- Pensar ----------
 ia101 = async function (q, i = P101.L.length - 1) {
-  if (fuera149(q)) return chat149(q, i);
+  const pv = P101.L[i - 1]; if (fuera149(q) || pv?.inv && sigue149(q, pv.sg || pv.q)) { if (!fuera149(q) && P101.L[i]) P101.L[i].sg = pv.sg || pv.q; return chat149(q, i); }
   const antes = P101.L.slice(0, i).filter(x => x.r || x.ia).slice(-10).map(x => `${A101.yo}: ${x.q}\n${A101.n}: ${x.ia || `${x.r.t}: ${x.r.n}. ${(x.r.L || []).slice(0, 6).map(l => l.join(' ')).join(', ')}`}`.slice(0, 900)).join('\n').slice(-5000);
   let ex = ''; try { const r = local101(q) || (sigue101(q) || {}).r; if (r) ex = `\n\nCUENTA EXACTA DE LA APP que podría servir para lo último que preguntó, si es de eso: ${JSON.stringify({ titulo: r.t, valor: r.n, detalle: r.L, partes: (r.G || []).slice(0, 12), nota: r.nota })}`.slice(0, 3500); } catch (e) { console.error('v107', e); }
   const ini = PIDE107() + '\n\nDATOS\n', fin = `${ex}\n\nCONVERSACIÓN\n${antes}\n${A101.yo}: ${q.slice(0, 1200)}\n${A101.n}:`, texto = ini + todo107().slice(0, 38500 - ini.length - fin.length) + fin;
@@ -12916,7 +12916,7 @@ async function junta134(j) {
       if ((j.quienes || []).length < 2) { j.quienes = [...OP134]; }
       graba();
     }
-    if (!j.web && !j.sinWeb && fuera149(j.q)) { j.fase = 'Buscan en internet'; pon(); try { j.web = await busca149(j.q); } catch (e) { if (e.message === 'sin_senal') throw e; j.sinWeb = 1; } graba(); }
+    const an = jun134().filter(y => y !== j && y.fecha === j.fecha).at(-1), sg = an && sigue149(j.q, an.sg || an.q); if (sg) j.sg = an.sg || an.q; if (!j.web && !j.sinWeb && (sg || fuera149(j.q))) { j.fase = 'Buscan en internet'; pon(); try { j.web = await busca149(j.q, sg ? j.sg : ''); } catch (e) { if (e.message === 'sin_senal') throw e; j.sinWeb = 1; } graba(); }
     j.ops ||= {}; const van = j.quienes.filter(k => !j.ops[k] || j.ops[k].err);
     if (van.length) {
       j.fase = j.solo ? `${EQ134[j.solo].n} está revisando tus datos` : 'Cada uno piensa por su cuenta'; j.piensan = [...van]; pon(); let ult;
@@ -14108,7 +14108,7 @@ async function dice146(R, t) {
     const z = await voz146(R, t.k); if (t.corta || R !== R146) { t.hecho = true; return; }
     for (let i = 0; z.turno && i < 60; i++) await new Promise(r => setTimeout(r, 100)); if (!z.lista) continue;
     Object.assign(t, { pcm: [], txt: '', hecho: false, cayo: false }); z.turno = t; const d = z.visto ? z.visto : Math.max(0, R.acta.length - 14);
-    z.w.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: `${R.acta.length > d ? `LO QUE SE DIJO\n${acta146(R, d)}\n\n` : ''}${t.antes ? `JUSTO ANTES, ${nom146(t.antes.k)} está diciendo: ${t.antes.txt}\n\n` : ''}${t.preg ? `LO QUE SEBASTIÁN QUIERE SABER: ${t.preg}\n` : ''}${t.cta ? `CUENTA DE LA APP, PARA CONTESTARLE: ${t.cta} Di estos números tal cual y ningún otro. No calcules nada.\n` : ''}Te toca hablar. ${t.que}${t.pant ? ` Estás mostrando en la pantalla: ${t.pant.t}${t.pant.web ? `, de ${t.pant.web}` : ''}. Menciónalo con naturalidad.` : ''}` }] }], turnComplete: true } })); z.visto = R.acta.length;
+    z.w.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: `${R.acta.length > d ? `LO QUE SE DIJO\n${acta146(R, d)}\n\n` : ''}${t.antes ? `JUSTO ANTES, ${nom146(t.antes.k)} está diciendo: ${t.antes.txt}\n\n` : ''}${t.preg ? `LO QUE SEBASTIÁN QUIERE SABER: ${t.preg}\n` : ''}${t.cta ? `CUENTA DE LA APP, PARA CONTESTARLE: ${t.cta} Di estos números tal cual y ningún otro. No calcules nada.\n` : ''}${R.acta.some(x => x.k !== 'yo') ? 'Ya se saludaron: no saludes, no des la bienvenida, anda al grano. ' : ''}Te toca hablar. ${t.que}${t.pant ? ` Estás mostrando en la pantalla: ${t.pant.t}${t.pant.web ? `, de ${t.pant.web}` : ''}. Menciónalo con naturalidad.` : ''}` }] }], turnComplete: true } })); z.visto = R.acta.length;
     for (let i = 0; !t.hecho && !t.pcm.length && i < 150; i++) await new Promise(r => setTimeout(r, 100)); if (t.corta || t.pcm.length) return;
     if (z.turno === t) z.turno = null; try { z.w.close(1000); } catch { }
   }
@@ -14123,7 +14123,7 @@ LO ÚLTIMO QUE SE HABLÓ
 ${acta146(R, -12) || 'Recién empieza la reunión.'}
 ${R.cortado ? `Sebastián interrumpió a ${nom146(R.cortado)}.` : ''}
 ${R.parte ? `Recién dijo a medias: "${R.parte}". Lo que viene ahora es la continuación.` : ''}
-${audio ? 'Escucha el AUDIO. Primero decide "hay_voz": true solo si una persona dice palabras que se entienden. Motor, viento, golpes, música, silencio o la voz de alguien del equipo repitiendo lo último es false, y entonces "dijo" y "turnos" van vacíos. Si hay voz es Sebastián, en español de Chile: escribe tal cual lo que se oye. Nunca copies en "dijo" algo de LO ÚLTIMO QUE SE HABLÓ.' : `SEBASTIÁN DICE: ${texto}`}
+${audio ? 'Escucha el AUDIO. Primero decide "hay_voz": true solo si una persona dice palabras que se entienden. Motor, viento, golpes, música, silencio o la voz de alguien del equipo repitiendo lo último es false, y entonces "dijo" y "turnos" van vacíos. Si hay voz es Sebastián, en español de Chile: escribe tal cual lo que se oye. Palabras que usa mucho: ' + [...new Set((S.compradores || []).map(c => String(c.nombre || '').trim()).filter(Boolean))].slice(0, 6).join(', ') + ', frambuesa, cajas, bandejas, kilos, productores, mi tata, flete, petróleo. Si suena parecido a una de esas, es esa. Nunca copies en "dijo" algo de LO ÚLTIMO QUE SE HABLÓ.' : `SEBASTIÁN DICE: ${texto}`}
 PANTALLAS
 ${opc}
 CÓMO ARMAS LA CONVERSACIÓN
@@ -14133,7 +14133,9 @@ CÓMO ARMAS LA CONVERSACIÓN
 ${audio ? '- Si la frase quedó a medias, como "si yo le llevo 100 kilos a El Huerto", pon "a_medias" true y "turnos" vacío.\n' : ''}- Si pregunta cuánta PLATA gana con el descuento de cajas, los gramos o el peso: muestra cajas. Cuántas cajas debe, tiene o necesita es otra cosa: ahí no muestres nada. Si pregunta cuánto gana con cierta cantidad de kilos: muestra cuenta. En los dos llena "kilos", 100 si no dijo, y "planta" si la nombró. El primer turno es de elena.
 - Si es una pregunta de fondo, de por qué, qué hacer o el futuro: "tipo" es "fondo" y van 4 a 6 turnos. Parte quien más sabe del tema. Otro lo interroga o le discute. El primero responde. Un tercero trae otro punto de vista. Cierra leonidas con un acuerdo concreto y una pregunta corta para Sebastián.
 - Si la respuesta está fuera de su negocio, como precios de la frambuesa en otros países o mercados, el dólar, plagas, variedades, leyes, trámites o algo que pide investigar: en "busca" escribe la pregunta completa para internet, sin nombres de personas, "tipo" es "dato" y va 1 turno de quien lo va a buscar. Si es de sus compras, ventas, plata, cajas, clima o plantas, "busca" va vacío.
-- Si es algo chico, un sí o una aclaración: 1 a 3 turnos. Si nombra a alguien, esa persona parte. Si saluda, contesta leonidas y alguien más.
+- Ya se saludaron: nadie vuelve a saludar, a dar la bienvenida ni a presentarse. Si solo dice hola o pregunta si lo escuchan: 1 turno de leonidas que le confirma que lo escuchan y le pregunta qué necesita.
+- Si lo que dijo no tiene sentido para la reunión, seguramente se oyó mal: 1 turno de leonidas que le repite lo que entendió y le pide que lo diga de nuevo.
+- Si es algo chico, un sí o una aclaración: 1 a 3 turnos. Si nombra a alguien, esa persona parte.
 - Nunca dos turnos seguidos de la misma persona. Que haya desacuerdo de verdad, no todos diciendo lo mismo.
 - "que" le dice qué punto tocar y a quién contesta, máximo 25 palabras. No le escribas el diálogo, no describas interrupciones y no inventes hechos ni números: cada uno tiene los datos.
 - "muestra" solo cuando ayuda, en 1 a 3 turnos, con el nombre exacto de la lista, y tiene que ser lo mismo de lo que habla ese turno. Si pregunta por noticias, el primer turno muestra la noticia que más le importa a su negocio. Si se habla del futuro usa futuro. Si una noticia viene al caso úsala y copia en "frase" el pedazo exacto del resumen que importa.
@@ -14181,10 +14183,18 @@ async function ronda146(R, T, fin) {
 function espera146(R) { R.estado = 'escucha'; R.habla = null; R.cola = []; pinta146(); }
 function falla146(R, e) { if (R !== R146) return; R.estado = 'escucha'; R.habla = null; R.espera = ''; R.aviso = e === 'sin_senal' ? 'Se cortó la señal. Cuando vuelva, habla de nuevo.' : e === 'limite' ? 'Se acabó el uso gratis de las voces por ahora. Espera un minuto o sigue por el chat del equipo.' : 'El equipo no alcanzó a contestar. Pregunta de nuevo.'; pinta146(); }
 function corta146(R) { R.cortado = R.habla?.k || ''; if (R.habla) R.habla.corta = true; (R.cola || []).forEach(t => t.corta = true); Object.entries(R.voces).forEach(([k, z]) => { if (z?.turno) { z.turno = null; delete R.voces[k]; try { z.w.close(1000); } catch { } if (R === R146) voz146(R, k).catch(() => { }); } }); R.ron = null; R.pausa = false; R.espera = ''; }
+// Segunda escucha, solo para escribir lo que dijo
+async function claro146(R, audio) { try { const j = await nube146({ partes: [{ text: 'Escribe palabra por palabra lo que dice esta persona, en español de Chile. Compra y vende frambuesa: puede nombrar cajas, kilos, productores, Vitafood, El Huerto, precios. Si de verdad no se entiende ninguna palabra, deja "dijo" vacío. No inventes. JSON: {"dijo":""}' }, { inline_data: { mime_type: 'audio/wav', data: audio } }], json: true, rapido: true, nivel: 'low', modelo: 'gemini-3.5-flash-lite' }, 15000), t = String(json134(j.texto).dijo || '').trim().slice(0, 900); return eco146(R, t) ? '' : t; } catch { return ''; } }
 async function oye146(R, o) {   // llega algo del jefe, hablado o escrito
-  const seguia = !!R.habla || R.estado === 'piensa'; if (o.texto) corta146(R); if (!seguia || o.texto) { R.estado = 'piensa'; } R.oyendo = false; R.aviso = ''; R.bus = null; R.proc = true; pinta146(); const h = R.habla?.k;
+  const seguia = !!R.habla || R.estado === 'piensa'; if (o.texto) corta146(R); if (!seguia || o.texto) { R.estado = 'piensa'; } if (!R.mano && o.texto) R.oyendo = false; if (o.texto) { R.parte = ''; R.pend = []; clearTimeout(R.tm); } R.aviso = ''; R.bus = null; R.proc = true; pinta146(); const h = R.habla?.k;
   let m; try { m = await mesa146(R, o); } catch (e) { R.proc = false; if (R !== R146) return; if (R.pausa) { R.pausa = false; return pinta146(); } return falla146(R, e.message); }
   R.proc = false; if (R !== R146) return;
+  if (!o.texto && (R.pend?.length || R.oyendo && !R.habla)) {
+    if (m.dijo) R.parte = `${R.parte || ''} ${m.dijo}`.trim(); const q = R.pend?.shift(); if (q) return oye146(R, q); if (!seguia) R.estado = 'escucha'; pinta146();
+    if (R.parte) { clearTimeout(R.tm); R.tm = setTimeout(function f() { if (R !== R146 || !R.parte) return; if (R.oyendo || R.proc) return R.tm = setTimeout(f, 700); const t = R.parte; R.parte = ''; oye146(R, { texto: t }); }, 1500); } return;
+  }
+  if (!m.dijo && !seguia && o.audio) { R.proc = true; const t = await claro146(R, o.audio); R.proc = false; if (R !== R146) return; if (t) return oye146(R, { texto: `${R.parte || ''} ${t}`.trim() }); if (R.parte) { const y = R.parte; R.parte = ''; return oye146(R, { texto: y }); } const q = R.pend?.shift(); if (q) return oye146(R, q); if (R.oyendo) return pinta146(); R.aviso = 'No te entendí. Dilo de nuevo, o toca Hablar.'; R.estado = 'escucha'; return pinta146(); }
+  if (o.audio && seguia && m.dijo && /^[¿¡\s]*(hola|al[oó]|ya|s[ií]|ok|okey|ah|eh|mm+|dale|bueno|claro|me escuchan?|est[aá]n? ah[ií])([\s,.]+(hola|al[oó]|ya|s[ií]|ok|dale|bueno|claro|equipo|leonidas))*[\s.,!?]*$/i.test(m.dijo)) { R.pausa = false; return pinta146(); }   // un "hola" mientras contestan no corta la respuesta
   if (!m.dijo) { R.falsas = (R.falsas || 0) + 1; if (R.pausa) { R.pausa = false; if (R.falsas >= 2) R.solo = true; } else if (!seguia) espera146(R); return pinta146(); }   // era ruido: siguen donde iban
   // Frase a medias: se espera el resto antes de contestar
   clearTimeout(R.tm); if (R.parte) { m.dijo = `${R.parte} ${m.dijo}`; R.parte = ''; }
@@ -14197,21 +14207,31 @@ async function oye146(R, o) {   // llega algo del jefe, hablado o escrito
 const wav146 = L => { const n = L.reduce((a, b) => a + b.length, 0), b = new ArrayBuffer(44 + n * 2), v = new DataView(b), t = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); t(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); t(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); t(36, 'data'); v.setUint32(40, n * 2, true); let o = 44; L.forEach(f => f.forEach(x => { v.setInt16(o, Math.max(-1, Math.min(1, x)) * 32767, true); o += 2; })); const u = new Uint8Array(b); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
 const baja146 = (d, r) => { const k = r / 16000, n = Math.floor(d.length / k), f = new Float32Array(n); for (let i = 0; i < n; i++) { let a = 0, c = 0; for (let j = Math.floor(i * k); j < Math.floor((i + 1) * k) && j < d.length; j++) { a += d[j]; c++; } f[i] = c ? a / c : 0; } return f; };
 async function micro146(R) {
+  clearInterval(R.vig); try { R.nodo?.disconnect(); R.str?.getTracks().forEach(t => t.stop()); } catch { }
   try { R.str = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch { R.sinMic = true; return; }
   if (R !== R146) return R.str.getTracks().forEach(t => t.stop());
-  const x = R.ctx, u = URL.createObjectURL(new Blob(["registerProcessor('m146',class extends AudioWorkletProcessor{constructor(){super();this.b=[];this.n=0}process(i){const c=i[0][0];if(c){this.b.push(c.slice());this.n+=c.length;if(this.n>=2048){const f=new Float32Array(this.n);let o=0;this.b.forEach(z=>{f.set(z,o);o+=z.length});this.port.postMessage(f,[f.buffer]);this.b=[];this.n=0}}return true}})"], { type: 'text/javascript' }));
-  await x.audioWorklet.addModule(u); URL.revokeObjectURL(u); const s = x.createMediaStreamSource(R.str), n = new AudioWorkletNode(x, 'm146', { numberOfOutputs: 1 }), z = x.createGain(); z.gain.value = 0; s.connect(n); n.connect(z); z.connect(x.destination); R.nodo = n;
-  let piso = .006, voz = 0, sil = 0, tot = 0, pre = [], buf = null; const ms = d => d.length / x.sampleRate * 1000;
-  R.suelta = () => { buf = null; voz = sil = tot = 0; pre = []; };
+  const x = R.ctx; if (x.state !== 'running') x.resume();   // el iPhone detiene el sonido al prender el micrófono
+  if (!R.mod) { const u = URL.createObjectURL(new Blob(["registerProcessor('m146',class extends AudioWorkletProcessor{constructor(){super();this.b=[];this.n=0}process(i){const c=i[0][0];if(c){this.b.push(c.slice());this.n+=c.length;if(this.n>=2048){const f=new Float32Array(this.n);let o=0;this.b.forEach(z=>{f.set(z,o);o+=z.length});this.port.postMessage(f,[f.buffer]);this.b=[];this.n=0}}return true}})"], { type: 'text/javascript' })); await x.audioWorklet.addModule(u); URL.revokeObjectURL(u); R.mod = true; }
+  const s = x.createMediaStreamSource(R.str), h = x.createBiquadFilter(), n = new AudioWorkletNode(x, 'm146', { numberOfOutputs: 1 }), z = x.createGain(); h.type = 'highpass'; h.frequency.value = 110; z.gain.value = 0; s.connect(h); h.connect(n); n.connect(z); z.connect(x.destination); R.nodo = n; R.sinMic = false; R.ult = R.vivo = Date.now();
+  let piso = .004, voz = 0, sil = 0, tot = 0, pre = [], buf = null, dur = 0, W = []; const ms = d => d.length / x.sampleRate * 1000;
+  const manda = () => { const L = buf, ok = tot > 260 || R.mano && tot > 90; buf = null; voz = sil = dur = 0; R.oyendo = false; R.mano = false; if (ok) { avisa146(R); const o = { audio: wav146(L) }; if (R.proc) (R.pend = R.pend || []).push(o); else oye146(R, o); } else { R.pausa = false; pinta146(); } tot = 0; };
+  R.suelta = () => { buf = null; voz = sil = tot = dur = 0; pre = []; R.mano = false; R.oyendo = false; };
+  R.graba = () => { buf = pre.slice(-4); pre = []; voz = sil = tot = dur = 0; R.mano = true; R.oyendo = true; R.aviso = ''; pinta146(); };
+  R.manda = () => { if (buf) { tot = Math.max(tot, 100); manda(); } };
   n.port.onmessage = ({ data: d }) => {
-    if (R !== R146) return; let q = 0; for (let i = 0; i < d.length; i++) q += d[i] * d[i]; const r = Math.sqrt(q / d.length), l = ms(d), hab = !!R.habla && !R.pausa; R.nivel = R.mudo ? 0 : r;
-    if (R.mudo || R.proc || (hab && R.solo)) { buf = null; voz = 0; pre = []; return; }
-    if (!buf && !hab) piso = piso * .97 + Math.min(r, .03) * .03; const um = hab ? Math.max(.05, piso * 7) : Math.max(.011, piso * 2.6), si = r > (buf ? um * .55 : um); pre.push(baja146(d, x.sampleRate)); if (!buf && pre.length > 12) pre.shift();
-    if (!buf) { voz = si ? voz + l : Math.max(0, voz - l); if (voz > (hab ? 330 : 170)) { buf = pre.slice(); pre = []; sil = 0; tot = voz; R.oyendo = true; if (R.habla) R.pausa = true; pinta146(); } return; }   // al hablar encima, el equipo se calla al tiro
-    buf.push(pre.pop()); pre = []; if (si) { sil = 0; tot += l; } else sil += l;
-    if (sil > 1400 || buf.length * l > 45000) { const L = buf, ok = tot > 300; buf = null; voz = sil = 0; R.oyendo = false; if (ok) oye146(R, { audio: wav146(L) }); else { R.pausa = false; pinta146(); } tot = 0; }
+    if (R !== R146 || R.nodo !== n) return; let q = 0; for (let i = 0; i < d.length; i++) q += d[i] * d[i]; const r = Math.sqrt(q / d.length), l = ms(d), hab = !!R.habla && !R.pausa; R.nivel = R.mudo ? 0 : r; R.ult = Date.now(); if (r > 1e-6) R.vivo = R.ult;
+    if (R.mudo || (hab && (R.solo || (R.habla.oido || 0) < .8))) { buf = null; voz = 0; pre = []; return; }   // al partir cada voz se cuela eco del parlante
+    if (!hab) { W.push(r); if (W.length > 60) W.shift(); piso = Math.min([...W].sort((a, b) => a - b)[Math.floor(W.length * .2)], Math.min(...W.slice(-14)) * 1.4); }   // el ruido de fondo es lo más bajo que se oye, no el promedio
+    const um = hab ? Math.max(.05, piso * 7) : Math.max(Math.min(.028, Math.max(.006, piso * 2.6)), piso * 1.8), si = r > (buf ? Math.max(um * .6, piso * 1.45) : um); pre.push(baja146(d, x.sampleRate)); if (!buf && pre.length > 14) pre.shift();
+    if (!buf) { voz = si ? voz + l : Math.max(0, voz - l * .6); if (voz > (hab ? 330 : 130)) { buf = pre.slice(); pre = []; sil = dur = 0; tot = voz; R.oyendo = true; R.aviso = ''; if (R.habla) R.pausa = true; pinta146(); } return; }   // al hablar encima, el equipo se calla al tiro
+    buf.push(pre.pop()); pre = []; dur += l; if (si) { sil = 0; tot += l; } else sil += l;
+    if (R.mano) { if (tot < 200 ? dur > 8000 : sil > 2200 || dur > 40000) manda(); } else if (sil > 1150 || dur > 40000) manda();
   };
+  // Si el teléfono corta el micrófono o el sonido, se vuelve a prender solo
+  R.vig = setInterval(() => { if (R !== R146) return clearInterval(R.vig); if (document.hidden) return; if (x.state !== 'running') x.resume(); const a = Date.now(); if (a - R.ult < 2500 && a - R.vivo < 5000) { R.reab = 0; return; } R.reab = (R.reab || 0) + 1; if (R.reab > 3) { clearInterval(R.vig); R.sinMic = true; return pinta146(); } R.ult = R.vivo = a; micro146(R).then(() => pinta146(), () => { }); }, 1000);
 }
+// Un toque corto, para que sepa que lo escucharon aunque no esté mirando
+function avisa146(R) { const x = R.ctx, o = x.createOscillator(), g = x.createGain(), t = x.currentTime; o.frequency.setValueAtTime(620, t); o.frequency.setValueAtTime(880, t + .07); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .02); g.gain.linearRampToValueAtTime(0, t + .17); o.connect(g); g.connect(x.destination); o.start(t); o.stop(t + .18); }
 // ---------- La sala ----------
 const IC146 = { mic: '<path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zM5 11a7 7 0 0 0 14 0M12 18v3"/>', no: '<path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zM5 11a7 7 0 0 0 14 0M12 18v3M4 3l16 18"/>', mano: '<path d="M7 5v14M17 5v14"/>', txt: '<path d="M4 6h16v10H9l-5 4z"/>', fin: '<path d="M6 6l12 12M18 6L6 18"/>' }, ic146 = k => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC146[k]}</svg>`;
 const boca146 = k => cara134(k).replace(/<\/svg>\s*$/, '<ellipse class="bo146" cx="60" cy="80" rx="7.500" ry="6" fill="#5B1F1B"/></svg>');
@@ -14230,15 +14250,15 @@ async function entra146(tema) {
   ['elena', 'raul', 'victoria', 'bruno'].forEach((k, i) => setTimeout(() => { if (R === R146) voz146(R, k).catch(() => { }); }, 600 + i * 500));   // entran de a uno, así responden sin demora
 }
 function mudo146() { const R = R146; R.mudo = !R.mudo; if (R.mudo) { R.suelta?.(); R.oyendo = false; R.pausa = false; } pinta146(); }
-function interrumpe146() { const R = R146; if (R.habla || R.estado === 'piensa' && !R.proc) { R.bus = null; corta146(R); R.mudo = false; R.suelta?.(); R.aviso = ''; setTimeout(() => { if (R === R146) espera146(R); }, 90); } else if (R.mudo) mudo146(); }
+async function interrumpe146() { const R = R146; R.ctx.resume(); if (R.oyendo) return R.manda?.(); if (R.proc) return; if (R.sinMic) { R.reab = 0; await micro146(R).catch(() => { R.sinMic = true; }); if (R !== R146 || R.sinMic) return pinta146(); } if (R.habla || R.estado === 'piensa') { R.bus = null; corta146(R); R.suelta?.(); await new Promise(r => setTimeout(r, 90)); if (R !== R146) return; espera146(R); } R.mudo = false; R.aviso = ''; R.graba?.(); }
 function abreTexto146() { const f = $('#fo146'); f.hidden = !f.hidden; if (!f.hidden) $('#tx146').focus(); }
 function escribe146() { const i = $('#tx146'), t = i.value.trim(); if (!t || R146.proc) return; i.value = ''; i.blur(); $('#fo146').hidden = true; oye146(R146, { texto: t }); }
 function pinta146() {
   const R = R146, c = $('#reu146'); if (!R || !c || !$('#me146')) return; const p = R.pant, e = $('#pa146'), id = p ? p.k + p.t + p.h.length : '';
   c.classList.toggle('con', !!p); if (e.dataset.i !== id) { e.dataset.i = id; e.hidden = !p; if (p) { e.innerHTML = `<div class="ca146"><b>${nom146(p.k)} muestra</b><button type="button" aria-label="Quitar" onclick="R146.pant=null;pinta146()">${ic146('fin')}</button></div><div class="ve146">${p.web ? `<div class="na146"><i></i><i></i><i></i><span>${esc(p.web)}</span></div>` : `<h3 class="tt146">${esc(p.t)}</h3>`}<div class="cu146">${p.h}</div><div class="ra146"><svg viewBox="0 0 20 22" width="20" height="22"><path d="M2 1l15 11-7 1-4 7z" fill="${p.k === 'leonidas' ? '#A8124A' : EQ134[p.k].ropa}" stroke="#fff" stroke-width="1.5"/></svg><b style="background:${p.k === 'leonidas' ? '#A8124A' : EQ134[p.k].ropa}">${nom146(p.k)}</b></div></div>`; apunta146(); } }
   const h = R.habla && !R.pausa ? R.habla.k : R.oyendo ? 'yo' : ''; c.querySelectorAll('.ti146').forEach(t => { t.classList.toggle('on', t.dataset.k === h); t.classList.toggle('pi', t.dataset.k === R.espera); });
-  const tx = R.aviso || (R.oyendo ? 'Te escucho' : R.proc ? 'Entendiendo lo que dijiste' : R.pausa ? '' : R.habla ? '' : R.espera ? `${nom146(R.espera)} va a hablar` : R.estado === 'entra' ? 'Conectando' : R.estado === 'piensa' ? 'Se están poniendo de acuerdo' : R.sinMic ? 'Sin micrófono. Dale permiso o escríbeles.' : R.mudo ? 'Tu micrófono está apagado' : R.parte ? 'Te sigo escuchando' : 'Te toca, habla'); if (!R.habla || R.pausa || R.aviso) $('#le146').innerHTML = `<p class="es146">${tx}</p>`;
-  $('#mu146').innerHTML = `${ic146(R.mudo || R.sinMic ? 'no' : 'mic')}<small>${R.mudo ? 'Activar' : 'Silenciar'}</small>`; $('#mu146').className = R.mudo ? 'ap' : ''; const s = !!R.habla; $('#in146').innerHTML = `${ic146(s ? 'mano' : 'mic')}<small>${s ? R.solo ? 'Toca y habla' : 'Interrumpir' : R.mudo ? 'Hablar' : 'Te escucho'}</small>`; $('#in146').className = 'gr' + (s ? '' : ' es');
+  const tx = R.aviso || (R.oyendo ? 'Te escucho' + (R.mano ? '. Toca Enviar cuando termines' : '') : R.proc ? 'Entendiendo lo que dijiste' : R.pausa ? '' : R.habla ? '' : R.espera ? `${nom146(R.espera)} va a hablar` : R.estado === 'entra' ? 'Conectando' : R.estado === 'piensa' ? 'Se están poniendo de acuerdo' : R.sinMic ? 'Sin micrófono. Toca Hablar o escríbeles.' : R.mudo ? 'Tu micrófono está apagado' : R.parte ? 'Te sigo escuchando' : 'Te toca, habla'); if (!R.habla || R.pausa || R.aviso) $('#le146').innerHTML = `<p class="es146">${tx}</p>`;
+  $('#mu146').innerHTML = `${ic146(R.mudo || R.sinMic ? 'no' : 'mic')}<small>${R.mudo ? 'Activar' : 'Silenciar'}</small>`; $('#mu146').className = R.mudo ? 'ap' : ''; const s = !!R.habla; $('#in146').innerHTML = `${R.oyendo ? '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>' : ic146(s ? 'mano' : 'mic')}<small>${R.oyendo ? 'Enviar' : R.proc ? 'Espera' : s ? 'Interrumpir' : 'Hablar'}</small>`; $('#in146').className = 'gr' + (R.proc ? ' es' : '');
 }
 function apunta146() { setTimeout(() => { const v = $('#pa146 .ve146'), o = v?.querySelector('[data-ojo]'), r = v?.querySelector('.ra146'); if (!r) return; if (!o) { r.remove(); return; } const c = v.querySelector('.cu146'); o.classList.add('ojo146'); c.scrollTop = Math.max(0, o.offsetTop - 60); const a = v.getBoundingClientRect(), b = o.getBoundingClientRect(); r.style.transform = `translate(${Math.min(a.width - 90, b.left - a.left + b.width * (o.querySelector('strong') ? .72 : .55))}px,${Math.min(a.height - 34, b.bottom - a.top - (b.height > 40 ? 30 : 6))}px)`; r.classList.add('ya'); }, 500); }
 function letra146(R, t) {
@@ -14248,10 +14268,10 @@ function letra146(R, t) {
 function anima146(R) {
   const b = new Uint8Array(R.an.fftSize); let u = 0; const f = () => {
     if (R !== R146) return; R.an.getByteTimeDomainData(b); let q = 0; for (let i = 0; i < b.length; i++) q += ((b[i] - 128) / 128) ** 2; const n = Math.min(1, Math.sqrt(q / b.length) * 6), k = R.habla && !R.pausa ? R.habla.k : ''; u = u * .5 + n * .5;
-    document.querySelectorAll('.ti146').forEach(t => { const y = t.dataset.k; if (y === 'yo') t.style.setProperty('--n', R.oyendo ? Math.min(1, (R.nivel || 0) * 9) : 0); else { const m = y === k ? u : 0; t.style.setProperty('--n', m); t.style.setProperty('--b', m < .06 ? 0 : (.25 + m * .9).toFixed(2)); } });
+    document.querySelectorAll('.ti146').forEach(t => { const y = t.dataset.k; if (y === 'yo') t.style.setProperty('--n', R.oyendo ? Math.min(1, (R.nivel || 0) * 12) : R.estado === 'escucha' && !R.proc ? Math.min(.6, (R.nivel || 0) * 12) : 0); else { const m = y === k ? u : 0; t.style.setProperty('--n', m); t.style.setProperty('--b', m < .06 ? 0 : (.25 + m * .9).toFixed(2)); } });
     const s = Math.floor((Date.now() - R.t0) / 1000), e = $('#re146'), z = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (e && e.textContent !== z) e.textContent = z; requestAnimationFrame(f); }; f();
 }
-function cierra146(R) { corta146(R); R146 = null; Object.values(R.voces).forEach(z => { if (z?.w) try { z.w.close(1000); } catch { } else z?.then?.(s => { try { s.w.close(1000); } catch { } }, () => { }); }); R.str?.getTracks().forEach(t => t.stop()); try { R.luz?.release(); } catch { } try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch { } R.ctx.close().catch(() => { }); }
+function cierra146(R) { clearInterval(R.vig); corta146(R); R146 = null; Object.values(R.voces).forEach(z => { if (z?.w) try { z.w.close(1000); } catch { } else z?.then?.(s => { try { s.w.close(1000); } catch { } }, () => { }); }); R.str?.getTracks().forEach(t => t.stop()); try { R.luz?.release(); } catch { } try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch { } R.ctx.close().catch(() => { }); }
 // Al terminar queda el acuerdo en el chat del equipo, para aprobarlo o devolverlo
 async function termina146() {
   const R = R146; if (!R) return sale146(); cierra146(R); const mio = R.acta.filter(x => x.k === 'yo'); if (!mio.length || R.acta.length < 3) return sale146();
@@ -14440,6 +14460,8 @@ render();
 // v149: Leonidas, el equipo y la reunión investigan en internet lo que no está en la app: precios en otros países, dólar, plagas, variedades. Siempre con las fuentes.
 const AFUERA149 = /\b(europa|europe[oa]s?|serbia|polonia|ucrania|kosovo|espana|francia|alemania|holanda|estados unidos|eeuu|canada|china|mexico|peru|argentina|marruecos|mundo|mundial(es|mente)?|internacional(es)?|extranjero|otros paises|afuera de chile|dolar(es)?|euros?|odepa|lo valledor|investig\w+|averigu\w+|internet|google|googlea\w*)\b/;
 const fuera149 = q => { const t = llano101(q); return AFUERA149.test(t) && !/\b(excel|planilla|cuadratura)\b/.test(t); };
+// "¿y en Serbia?" o "aproximado a cuánto se vende" después de una pregunta de afuera: sigue siendo de afuera
+const sigue149 = (q, antes) => { const t = llano101(q); if (!antes || !fuera149(antes) || t.split(/\s+/).length > 9 || /\b(yo|me|mi|mis|nos|tata|vitafood|huerto|deb[eo]|deben|he|tengo|tenemos|gan[aeo]\w*|perd\w*|cajas?|bandejas?|pago|pague|productor(es)?|compr[aeo]\w*|vendo|vendi|cosech\w*|llueve|petroleo|diesel|hola|gracias|excel)\b/.test(t)) return false; try { return !exacto148(q); } catch { return true; } };
 // A internet va solo la pregunta: sin nombres de productores, RUT, teléfonos ni correos
 function limpia149(q) {
   let t = String(q || '').replace(/\S+@\S+/g, '').replace(/\b\d{1,2}\.?\d{3}\.?\d{3}-?[\dkK]\b|\+?\d[\d ]{7,}\d/g, '');
@@ -14450,7 +14472,7 @@ function limpia149(q) {
 const pesos149 = j => /mill[oó]n/i.test(j.numero) || !j.pesos ? '' : /tonelada|\/t\b/i.test(j.numero) ? (() => { const L = (j.pesos.match(/\$[\d.]+/g) || []).map(x => clp(Math.round(num(x.slice(1).replace(/\./g, '')) / 10000) * 10)); return L.length > 1 ? `Entre ${L[0]} y ${L[1]} el kilo en pesos chilenos` : L.length ? `Unos ${L[0]} el kilo en pesos chilenos` : ''; })() : j.pesos;
 const GUA149 = {};
 async function busca149(q, antes) {
-  const p = limpia149(antes && llano101(q).split(' ').length < 7 ? `LO QUE PREGUNTA AHORA: ${q} Antes preguntó: ${antes}` : q), k = HOY() + llano101(p); if (GUA149[k]) return GUA149[k];
+  const p = limpia149(antes && llano101(q).split(' ').length < 10 ? `LO QUE PREGUNTA AHORA: ${q} Antes preguntó: ${antes}` : q), k = HOY() + llano101(p); if (GUA149[k]) return GUA149[k];
   const j = await nube146({ buscar: p }, 58000); if (!j.texto) throw new Error('vacia');
   return GUA149[k] = { titulo: j.titulo, numero: j.sirve ? j.numero : '', pesos: j.sirve ? pesos149(j) : '', filas: j.filas || [], texto: String(j.texto).replace(/^hola[^.!]{0,20}[.!]\s*/i, ''), para: j.para, fuentes: (j.fuentes || []).filter(x => /^https?:\/\//.test(x.u)), sirve: j.sirve, general: j.general };
 }

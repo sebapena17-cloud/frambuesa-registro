@@ -100,7 +100,7 @@ function act107(L) {
 
 // ---------- Pensar ----------
 ia101 = async function (q, i = P101.L.length - 1) {
-  if (fuera149(q)) return chat149(q, i);
+  const pv = P101.L[i - 1]; if (fuera149(q) || pv?.inv && sigue149(q, pv.sg || pv.q)) { if (!fuera149(q) && P101.L[i]) P101.L[i].sg = pv.sg || pv.q; return chat149(q, i); }
   const antes = P101.L.slice(0, i).filter(x => x.r || x.ia).slice(-10).map(x => `${A101.yo}: ${x.q}\n${A101.n}: ${x.ia || `${x.r.t}: ${x.r.n}. ${(x.r.L || []).slice(0, 6).map(l => l.join(' ')).join(', ')}`}`.slice(0, 900)).join('\n').slice(-5000);
   let ex = ''; try { const r = local101(q) || (sigue101(q) || {}).r; if (r) ex = `\n\nCUENTA EXACTA DE LA APP que podría servir para lo último que preguntó, si es de eso: ${JSON.stringify({ titulo: r.t, valor: r.n, detalle: r.L, partes: (r.G || []).slice(0, 12), nota: r.nota })}`.slice(0, 3500); } catch (e) { console.error('v107', e); }
   const ini = PIDE107() + '\n\nDATOS\n', fin = `${ex}\n\nCONVERSACIÓN\n${antes}\n${A101.yo}: ${q.slice(0, 1200)}\n${A101.n}:`, texto = ini + todo107().slice(0, 38500 - ini.length - fin.length) + fin;

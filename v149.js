@@ -2,6 +2,8 @@
 // v149: Leonidas, el equipo y la reunión investigan en internet lo que no está en la app: precios en otros países, dólar, plagas, variedades. Siempre con las fuentes.
 const AFUERA149 = /\b(europa|europe[oa]s?|serbia|polonia|ucrania|kosovo|espana|francia|alemania|holanda|estados unidos|eeuu|canada|china|mexico|peru|argentina|marruecos|mundo|mundial(es|mente)?|internacional(es)?|extranjero|otros paises|afuera de chile|dolar(es)?|euros?|odepa|lo valledor|investig\w+|averigu\w+|internet|google|googlea\w*)\b/;
 const fuera149 = q => { const t = llano101(q); return AFUERA149.test(t) && !/\b(excel|planilla|cuadratura)\b/.test(t); };
+// "¿y en Serbia?" o "aproximado a cuánto se vende" después de una pregunta de afuera: sigue siendo de afuera
+const sigue149 = (q, antes) => { const t = llano101(q); if (!antes || !fuera149(antes) || t.split(/\s+/).length > 9 || /\b(yo|me|mi|mis|nos|tata|vitafood|huerto|deb[eo]|deben|he|tengo|tenemos|gan[aeo]\w*|perd\w*|cajas?|bandejas?|pago|pague|productor(es)?|compr[aeo]\w*|vendo|vendi|cosech\w*|llueve|petroleo|diesel|hola|gracias|excel)\b/.test(t)) return false; try { return !exacto148(q); } catch { return true; } };
 // A internet va solo la pregunta: sin nombres de productores, RUT, teléfonos ni correos
 function limpia149(q) {
   let t = String(q || '').replace(/\S+@\S+/g, '').replace(/\b\d{1,2}\.?\d{3}\.?\d{3}-?[\dkK]\b|\+?\d[\d ]{7,}\d/g, '');
@@ -12,7 +14,7 @@ function limpia149(q) {
 const pesos149 = j => /mill[oó]n/i.test(j.numero) || !j.pesos ? '' : /tonelada|\/t\b/i.test(j.numero) ? (() => { const L = (j.pesos.match(/\$[\d.]+/g) || []).map(x => clp(Math.round(num(x.slice(1).replace(/\./g, '')) / 10000) * 10)); return L.length > 1 ? `Entre ${L[0]} y ${L[1]} el kilo en pesos chilenos` : L.length ? `Unos ${L[0]} el kilo en pesos chilenos` : ''; })() : j.pesos;
 const GUA149 = {};
 async function busca149(q, antes) {
-  const p = limpia149(antes && llano101(q).split(' ').length < 7 ? `LO QUE PREGUNTA AHORA: ${q} Antes preguntó: ${antes}` : q), k = HOY() + llano101(p); if (GUA149[k]) return GUA149[k];
+  const p = limpia149(antes && llano101(q).split(' ').length < 10 ? `LO QUE PREGUNTA AHORA: ${q} Antes preguntó: ${antes}` : q), k = HOY() + llano101(p); if (GUA149[k]) return GUA149[k];
   const j = await nube146({ buscar: p }, 58000); if (!j.texto) throw new Error('vacia');
   return GUA149[k] = { titulo: j.titulo, numero: j.sirve ? j.numero : '', pesos: j.sirve ? pesos149(j) : '', filas: j.filas || [], texto: String(j.texto).replace(/^hola[^.!]{0,20}[.!]\s*/i, ''), para: j.para, fuentes: (j.fuentes || []).filter(x => /^https?:\/\//.test(x.u)), sirve: j.sirve, general: j.general };
 }
