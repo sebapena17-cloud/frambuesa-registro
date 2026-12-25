@@ -12,30 +12,163 @@
   "texto": "El precio de exportación subió y en Europa falta fruta: no pagues menos ni aceptes que la planta te baje. Pero con el dólar bajo tampoco subas a ciegas. Pregunta a Vitafoods y a otra planta cuánto pagan esta semana, convencional y orgánica, y negocia con el +22% en la mano."
  },
  "numeros": [
-  {"nombre": "Dólar viernes (18-12)", "valor": "~$1.013", "fuente": "Portal Innova"},
-  {"nombre": "Frambuesa congelada Chile ene-oct", "valor": "US$124,3 millones (+51%)", "fuente": "Chilealimentos / Portal Agro Chile"},
-  {"nombre": "Precio export. frambuesa congelada ene-oct", "valor": "+22%", "fuente": "Chilealimentos / Portal Agro Chile"},
-  {"nombre": "Cosecha Polonia 2026", "valor": "59.700 t (−24,4%)", "fuente": "Ukragroconsult"},
-  {"nombre": "Ucrania, cosecha nueva", "valor": "€5,50-5,80/kg", "fuente": "FreshPlaza"},
-  {"nombre": "IQF México 90/10 Texas (19-11)", "valor": "US$5.952/t", "fuente": "Ukragroconsult"},
-  {"nombre": "Fresca Lo Valledor 2 kg (01-12)", "valor": "$8.000 a $12.000", "fuente": "ODEPA"}
+  {
+   "nombre": "Dólar viernes (18-12)",
+   "valor": "~$1.013",
+   "fuente": "Portal Innova"
+  },
+  {
+   "nombre": "Frambuesa congelada Chile ene-oct",
+   "valor": "US$124,3 millones (+51%)",
+   "fuente": "Chilealimentos / Portal Agro Chile"
+  },
+  {
+   "nombre": "Precio export. frambuesa congelada ene-oct",
+   "valor": "+22%",
+   "fuente": "Chilealimentos / Portal Agro Chile"
+  },
+  {
+   "nombre": "Cosecha Polonia 2026",
+   "valor": "59.700 t (−24,4%)",
+   "fuente": "Ukragroconsult"
+  },
+  {
+   "nombre": "Congelada de Ucrania a Europa, jun. a sept.",
+   "valor": "€4,38/kg",
+   "fuente": "EastFruit"
+  },
+  {
+   "nombre": "IQF México 90/10 Texas (19-11)",
+   "valor": "US$5.952/t",
+   "fuente": "Ukragroconsult"
+  },
+  {
+   "nombre": "Fresca Lo Valledor 2 kg (01-12)",
+   "valor": "$8.000 a $12.000",
+   "fuente": "ODEPA"
+  }
  ],
  "noticias": [
-  {"seccion": "Chile y Ñuble", "titulo": "Exportaciones agroindustriales superan los US$3.000 millones con mejores precios", "resumen": "La frambuesa congelada fue la que más empujó: +51% en valor a octubre.", "fuente": "Portal Agro Chile", "fecha": "19-11-2026", "url": "https://www.portalagrochile.cl/2026/11/19/exportaciones-agroindustriales-superan-los-us-3-000-millones-impulsadas-por-mejores-precios/"},
-  {"seccion": "Chile y Ñuble", "titulo": "Frambuesas congeladas crecen 62% y lideran las exportaciones agroindustriales", "resumen": "En el primer semestre sumaron US$84 millones.", "fuente": "Diario Talca", "fecha": "09-2026", "url": "https://diariotalca.cl/frambuesas-congeladas-crecen-62-y-lideran-expansion-de-las-exportaciones-agroindustriales/"},
-  {"seccion": "Chile y Ñuble", "titulo": "Las frambuesas de Ñuble buscan nuevos compradores en semana de negocios", "resumen": "Rueda de negocios de INDAP en Chillán para la agricultura familiar.", "fuente": "Hortidaily", "fecha": "10-2026", "url": "https://www.hortidaily.es/article/9887091/las-frambuesas-de-nuble-buscan-nuevas-oportunidades-comerciales-en-una-semana-de-negocios/"},
-  {"seccion": "Chile y Ñuble", "titulo": "ODEPA: cambios en la oferta de frambuesa congelada de exportación", "resumen": "Por qué cayó la frambuesa y señales de recuperación.", "fuente": "ODEPA", "fecha": "2026", "url": "https://www.odepa.gob.cl/publicaciones/articulos/cambios-en-la-oferta-de-frambuesa-congelada-de-exportacion"},
-  {"seccion": "Mundo", "titulo": "Polonia cosechará casi un cuarto menos de frambuesa en 2026", "resumen": "59.700 t (−24,4%) y sus importaciones suben 45%.", "fuente": "Ukragroconsult", "fecha": "2026", "url": "https://ukragroconsult.com/en/news/polands-raspberry-production-to-decline-by-nearly-a-quarter-in-2026/"},
-  {"seccion": "Mundo", "titulo": "Ucrania espera exportar más berries gracias al precio de la frambuesa", "resumen": "Ganaron por precio, no volumen; cosecha nueva a €5,50-5,80/kg.", "fuente": "FreshPlaza", "fecha": "12-2026", "url": "https://www.freshplaza.com/article/9902894/ukraine-s-berry-exports-set-to-grow-in-2026-as-raspberry-prices-drive-revenue/"},
-  {"seccion": "Mundo", "titulo": "Berries congelados con precios dispares", "resumen": "IQF mexicana 90/10 a ~US$5.952/t en Texas.", "fuente": "Ukragroconsult", "fecha": "12-2026", "url": "https://ukragroconsult.com/en/news/global-frozen-berry-and-fruit-markets-show-divergent-price-trends/"},
-  {"seccion": "Mundo", "titulo": "México sube envíos de frambuesa; El Niño golpea a Perú", "resumen": "Más competencia mexicana en EE. UU.", "fuente": "FreshFruitPortal", "fecha": "15-10-2026", "url": "https://www.freshfruitportal.com/news/2026/10/15/mx-berry/"},
-  {"seccion": "Mundo", "titulo": "Kirguistán: riesgo de precio por más frambuesa congelada", "resumen": "Serbia ~25.000 t frente a 80-100 mil t de Ucrania.", "fuente": "FreshPlaza", "fecha": "2026", "url": "https://www.freshplaza.com/asia/article/9855706/kyrgyzstan-berry-exporters-face-price-risks-amid-rising-frozen-supply-in-2026/"},
-  {"seccion": "Dólar", "titulo": "Dólar registra caída marginal de $0,50", "resumen": "El viernes 18 cerró casi sin cambio.", "fuente": "Diario Estrategia", "fecha": "18-12-2026", "url": "https://www.diarioestrategia.cl/texto-diario/mostrar/6138387/dolar-divisa-registro-caida-marginal-050-esta-jornada"},
-  {"seccion": "Dólar", "titulo": "El dólar cierra una semana a la baja", "resumen": "En torno a $1.013 el viernes 18.", "fuente": "Portal Innova", "fecha": "18-12-2026", "url": "https://portalinnova.cl/dolar-semana-baja-wall-street-pierde-impulso/"},
-  {"seccion": "Campo", "titulo": "Donde más llovió fue en Maule y Ñuble", "resumen": "Balance del último sistema frontal; ojo con calidad y Drosophila.", "fuente": "Emol", "fecha": "13-12-2026", "url": "https://emol.com/noticias/Nacional/2026/12/13/1219857/clima-meteorologia-pronostico-lluvias-tiempo.html"},
-  {"seccion": "Mercado fresco", "titulo": "Huelva lleva más de 10 millones de kilos de berries a Europa en Navidad", "resumen": "La frambuesa fue la más exportada en diciembre pasado.", "fuente": "Huelva Red", "fecha": "10-12-2026", "url": "https://huelvared.com/2026/12/10/huelva-lleva-mas-de-10-millones-de-kilos-de-frutos-rojos-a-europa-esta-navidad/"},
-  {"seccion": "Mercado fresco", "titulo": "Yumio, ¿una nueva frambuesa?", "resumen": "Marca basada en la variedad Rubin (nota con tono publicitario).", "fuente": "ACTUAL FruVeg", "fecha": "20-12-2026", "url": "https://actualfruveg.com/2026/12/20/yumio-frambuesa"},
-  {"seccion": "Mercado fresco", "titulo": "Frambuesa fresca en Lo Valledor", "resumen": "Bandeja 2 kg de Curicó entre $8.000 y $12.000 según calidad.", "fuente": "ODEPA", "fecha": "01-12-2026", "url": "https://www.odepa.gob.cl/wp-content/uploads/2026/11/Boletin_Diario_de_Frutas_y_Hortalizas_20261201.pdf"}
+  {
+   "seccion": "Chile y Ñuble",
+   "titulo": "Exportaciones agroindustriales superan los US$3.000 millones con mejores precios",
+   "resumen": "La frambuesa congelada fue la que más empujó: +51% en valor a octubre.",
+   "fuente": "Portal Agro Chile",
+   "fecha": "19-11-2026",
+   "url": "https://www.portalagrochile.cl/2026/11/19/exportaciones-agroindustriales-superan-los-us-3-000-millones-impulsadas-por-mejores-precios/"
+  },
+  {
+   "seccion": "Chile y Ñuble",
+   "titulo": "Frambuesas congeladas crecen 62% y lideran las exportaciones agroindustriales",
+   "resumen": "En el primer semestre sumaron US$84 millones.",
+   "fuente": "Diario Talca",
+   "fecha": "09-2026",
+   "url": "https://diariotalca.cl/frambuesas-congeladas-crecen-62-y-lideran-expansion-de-las-exportaciones-agroindustriales/"
+  },
+  {
+   "seccion": "Chile y Ñuble",
+   "titulo": "Las frambuesas de Ñuble buscan nuevos compradores en semana de negocios",
+   "resumen": "Rueda de negocios de INDAP en Chillán para la agricultura familiar.",
+   "fuente": "Hortidaily",
+   "fecha": "10-2026",
+   "url": "https://www.hortidaily.es/article/9887091/las-frambuesas-de-nuble-buscan-nuevas-oportunidades-comerciales-en-una-semana-de-negocios/"
+  },
+  {
+   "seccion": "Chile y Ñuble",
+   "titulo": "ODEPA: cambios en la oferta de frambuesa congelada de exportación",
+   "resumen": "Por qué cayó la frambuesa y señales de recuperación.",
+   "fuente": "ODEPA",
+   "fecha": "2026",
+   "url": "https://www.odepa.gob.cl/publicaciones/articulos/cambios-en-la-oferta-de-frambuesa-congelada-de-exportacion"
+  },
+  {
+   "seccion": "Mundo",
+   "titulo": "Polonia cosechará casi un cuarto menos de frambuesa en 2026",
+   "resumen": "59.700 t (−24,4%) y sus importaciones suben 45%.",
+   "fuente": "Ukragroconsult",
+   "fecha": "2026",
+   "url": "https://ukragroconsult.com/en/news/polands-raspberry-production-to-decline-by-nearly-a-quarter-in-2026/"
+  },
+  {
+   "seccion": "Mundo",
+   "titulo": "Ucrania espera exportar más berries gracias al precio de la frambuesa",
+   "resumen": "Ganaron por precio más que por volumen: €3,96/kg promedio en 2025/26.",
+   "fuente": "FreshPlaza",
+   "fecha": "16-12-2026",
+   "url": "https://www.freshplaza.com/article/9902894/ukraine-s-berry-exports-set-to-grow-in-2026-as-raspberry-prices-drive-revenue/"
+  },
+  {
+   "seccion": "Mundo",
+   "titulo": "Berries congelados con precios dispares",
+   "resumen": "IQF mexicana 90/10 a ~US$5.952/t en Texas.",
+   "fuente": "Ukragroconsult",
+   "fecha": "12-2026",
+   "url": "https://ukragroconsult.com/en/news/global-frozen-berry-and-fruit-markets-show-divergent-price-trends/"
+  },
+  {
+   "seccion": "Mundo",
+   "titulo": "México sube envíos de frambuesa; El Niño golpea a Perú",
+   "resumen": "Más competencia mexicana en EE. UU.",
+   "fuente": "FreshFruitPortal",
+   "fecha": "15-10-2026",
+   "url": "https://www.freshfruitportal.com/news/2026/10/15/mx-berry/"
+  },
+  {
+   "seccion": "Mundo",
+   "titulo": "Kirguistán: riesgo de precio por más frambuesa congelada",
+   "resumen": "Serbia ~25.000 t frente a 80-100 mil t de Ucrania.",
+   "fuente": "FreshPlaza",
+   "fecha": "2026",
+   "url": "https://www.freshplaza.com/asia/article/9855706/kyrgyzstan-berry-exporters-face-price-risks-amid-rising-frozen-supply-in-2026/"
+  },
+  {
+   "seccion": "Dólar",
+   "titulo": "Dólar registra caída marginal de $0,50",
+   "resumen": "El viernes 18 cerró casi sin cambio.",
+   "fuente": "Diario Estrategia",
+   "fecha": "18-12-2026",
+   "url": "https://www.diarioestrategia.cl/texto-diario/mostrar/6138387/dolar-divisa-registro-caida-marginal-050-esta-jornada"
+  },
+  {
+   "seccion": "Dólar",
+   "titulo": "El dólar cierra una semana a la baja",
+   "resumen": "En torno a $1.013 el viernes 18.",
+   "fuente": "Portal Innova",
+   "fecha": "18-12-2026",
+   "url": "https://portalinnova.cl/dolar-semana-baja-wall-street-pierde-impulso/"
+  },
+  {
+   "seccion": "Campo",
+   "titulo": "Donde más llovió fue en Maule y Ñuble",
+   "resumen": "Balance del último sistema frontal; ojo con calidad y Drosophila.",
+   "fuente": "Emol",
+   "fecha": "13-12-2026",
+   "url": "https://emol.com/noticias/Nacional/2026/12/13/1219857/clima-meteorologia-pronostico-lluvias-tiempo.html"
+  },
+  {
+   "seccion": "Mercado fresco",
+   "titulo": "Huelva lleva más de 10 millones de kilos de berries a Europa en Navidad",
+   "resumen": "La frambuesa fue la más exportada en diciembre pasado.",
+   "fuente": "Huelva Red",
+   "fecha": "10-12-2026",
+   "url": "https://huelvared.com/2026/12/10/huelva-lleva-mas-de-10-millones-de-kilos-de-frutos-rojos-a-europa-esta-navidad/"
+  },
+  {
+   "seccion": "Mercado fresco",
+   "titulo": "Yumio, ¿una nueva frambuesa?",
+   "resumen": "Marca basada en la variedad Rubin (nota con tono publicitario).",
+   "fuente": "ACTUAL FruVeg",
+   "fecha": "20-12-2026",
+   "url": "https://actualfruveg.com/2026/12/20/yumio-frambuesa"
+  },
+  {
+   "seccion": "Mercado fresco",
+   "titulo": "Frambuesa fresca en Lo Valledor",
+   "resumen": "Bandeja 2 kg de Curicó entre $8.000 y $12.000 según calidad.",
+   "fuente": "ODEPA",
+   "fecha": "01-12-2026",
+   "url": "https://www.odepa.gob.cl/wp-content/uploads/2026/11/Boletin_Diario_de_Frutas_y_Hortalizas_20261201.pdf"
+  }
  ],
  "nota": "No encontré el dólar de hoy lunes, precio de planta publicado en Ñuble ni noticias de heladas, SAG o licitaciones de estos días."
 }
