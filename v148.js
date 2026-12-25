@@ -74,7 +74,7 @@ function exacto148(preg) {
 }
 const MES148 = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], pl_148 = k => pl(k).replace(/^./, c => c.toUpperCase());
 // Lo que contestaba antes por parecido: solo pasa si de verdad es de lo que se preguntó
-const sirve148 = (r, q) => /^Tu plata ahora/.test(r.t) ? /efectivo|banco|cuanta plata (tengo|hay|me queda)|plata tengo|cuanto dinero|tengo (de )?plata|en (la )?caja/.test(q) : /^Kilos comprados/.test(r.t) ? /kilo|cuanta fruta|cuantas cajas|compr/.test(q) && !/rechaz|kilometro/.test(q) : /^Te deben las plantas/.test(r.t) ? !/brasco|tata|abuelo/.test(q) : true;
+const sirve148 = (r, q) => /^Tu plata ahora/.test(r.t) ? /efectivo|banco|cuanta plata (tengo|hay|me queda)|plata tengo|cuanto dinero|tengo (de )?plata|en (la )?caja/.test(q) : /^Kilos comprados/.test(r.t) ? /kilo|cuanta fruta|cuantas cajas|\bcompr(e|o|as|aste|amos|ado|ando|as?te)\b/.test(q) && !/rechaz|kilometro/.test(q) : /^Te deben las plantas/.test(r.t) ? !/brasco|tata|abuelo/.test(q) : true;
 local101 = (_l => function (preg) {
   { const m = /^(.*\bcu[aá]nt[oa]s?\b.{6,}?)[\s,.]+porque\b/i.exec(String(preg)); if (m) preg = m[1]; }   // "cuánto gano por las cajas, porque yo descuento más": lo que sigue es la explicación
   if (esSec()) { const q = llano101(preg); return /\b(cajas?|bandejas?)\b/.test(q) && /debe|debo|deben/.test(q) ? null : _l.apply(this, arguments); }

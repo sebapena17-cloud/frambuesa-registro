@@ -170,7 +170,7 @@ async function masIA101(i) {
   const x = P101.L[i], v = P101.L; if (!x || x.esp) return; x.esp = true; x.err = ''; x.lento = false; pintar101();
   const l = setTimeout(() => { x.lento = true; pintar101(); }, 7000);
   try { x.ia = await ia101(x.q, i); if (!x.ia) throw new Error('vacia'); }
-  catch (e) { if (x.plan && !x.r) { x.r = x.plan; x.base = x.q; } else x.err = e.message === 'sin_senal' ? 'No hay señal. Las preguntas de números te las contesto igual sin internet.' : e.message === 'limite' ? 'Hoy se acabaron las respuestas gratis de la IA. Prueba más tarde. Los números te los contesto igual.' : 'Ahora no pude pensarlo bien, la IA está ocupada. Prueba de nuevo en un rato.'; }
+  catch (e) { if (x.plan && !x.r) { x.r = x.plan; x.base = x.q; } else x.err = e.message === 'sin_senal' ? 'No hay señal. Las preguntas de números te las contesto igual sin internet.' : e.message === 'limite' ? 'La IA llegó a su límite gratis. Prueba en un minuto; si sigue igual, vuelve mañana. Los números te los contesto igual.' : 'Ahora no pude pensarlo bien, la IA está ocupada. Prueba de nuevo en un rato.'; }
   clearTimeout(l); x.esp = false; delete x.lento; delete x.plan; if (P101.L !== v) return; guarda101(); pintar101(P101.L.indexOf(x));
 }
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#chat101')) cerrar101(); });

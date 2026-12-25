@@ -24,12 +24,6 @@ const ficha149 = w => `${w.titulo ? `<span class="t101">${esc(w.titulo)}</span>`
 const llano149 = (w, voz) => `${w.general ? 'Conocimiento general' : 'En internet'}, ${w.titulo}: ${w.numero} ${w.pesos}. ${w.filas.map(x => x.join(' ')).join('; ')}. ${w.texto} ${w.para || ''}${w.fuentes.length ? ` Fuentes: ${w.fuentes.map(x => x.n + (voz ? '' : fecha149(x.f))).join('; ')}.` : ''}`.replace(/\s+/g, ' ');
 
 // ---------- Chat con Leonidas ----------
-async function chat149(q, i) {
-  const x = P101.L[i], a = P101.L.slice(0, i).reverse().find(y => y.inv); if (x) { x.bus = true; pintar101(); }
-  try { const w = await busca149(q, a && P101.L.indexOf(a) >= i - 2 ? a.q : ''); if (x) x.inv = w; return llano149(w); }
-  catch (e) { if (e.message === 'sin_fuentes') return 'Busqué en internet y no encontré un dato confiable de eso. Prueba preguntándolo de otra forma, con el país o la fruta.'; throw e; }
-  finally { if (x) delete x.bus; }
-}
 resp101 = (_r => function (x, i) {
   if (x.esp && x.bus) return `<div class="b101 yo" data-i="${i}">${esc(x.q)}</div><div class="b101 ella" role="status"><span class="pt101" aria-hidden="true"><i></i><i></i><i></i></span><p class="p101">Buscando en internet</p></div>`;
   if (!x.inv || x.esp) return _r.apply(this, arguments);
@@ -45,8 +39,8 @@ async function reunion149(R, m, q) {
   let w = null, er = null; const b = busca149(q, a).then(x => w = x, e => er = e);
   await ronda146(R, [{ k, que: 'Dile solo que lo vas a buscar en internet, en menos de 8 palabras. No des ningún número ni opinión.' }]); if (!sigo()) return;
   if (!w && !er) { R.estado = 'piensa'; R.aviso = 'Buscando en internet'; pinta146(); await b; if (!sigo()) return; }
-  R.aviso = ''; if (er && er.message !== 'sin_fuentes') return falla146(R, er.message);
-  if (!w) return ronda146(R, [{ k, que: 'Dile que buscaste en internet y no encontraste un dato confiable. Pídele que lo pregunte de otra forma. No inventes ningún número.' }]);
+  R.aviso = ''; if (er?.message === 'sin_senal') return falla146(R, er.message);
+  if (!w || w.sirve === false && !w.general) { R.preg = q; return ronda146(R, [{ k, que: 'Dile en media frase que no encontraste un dato confiable en internet. Después contéstale igual con lo que sabes en general, sin inventar cifras ni fechas.' }]); }
   R.web149 = q; R.cta = { r: { t: w.titulo || 'Lo que encontramos', n: w.numero, L: [...(w.pesos ? [['En pesos', w.pesos.replace(/ en pesos chilenos$/, '')]] : []), ...w.filas], nota: w.texto, web: w.fuentes, voz: `${llano149(w, 1)} ${w.general ? 'Di que es conocimiento general y que lo confirme con un agrónomo.' : 'Es de internet: di el precio también en pesos, el nombre de la fuente y el mes al que corresponde cada precio, tal como sale arriba.'}` } };
   R.preg = q; await ronda146(R, [{ k, muestra: 'dato', que: 'Cuéntale lo que encontraste, partiendo por el dato que pidió.' }, ...(w.para ? [{ k: o2, que: `Di en una frase qué significa para su negocio: ${w.para}` }] : [])]);
 }
