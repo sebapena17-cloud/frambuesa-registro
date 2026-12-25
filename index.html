@@ -10824,7 +10824,7 @@ function reservado106() {   // en la copia que ella ve, los apuntes de las corre
   ((S.cfg || {}).billLog || []).forEach(m => { m.nota = limpia106(m.nota); }); (S.log || []).forEach(m => { m.que = limpia106(m.que); });
 }
 if (PREV89) subirEstado = async function () { };   // la vista previa nunca sube nada
-const CAJA106 = /peso de (la|las|mi|mis) caja|gramo|\btara\b|la caja (le|te)|sin la caja|parte de la caja|descuent\w* por caja|gana\w* (con|por) (la|las) caja/;
+const CAJA106 = /descuento de (las )?cajas?|peso de (la|las|mi|mis) caja|gramo|\btara\b|la caja (le|te)|sin la caja|parte de la caja|descuent\w* por caja|gana\w* (con|por) (la|las) caja/;
 const _loc106 = local101;
 local101 = function (q) {
   if (!esSec()) return _loc106(q);
