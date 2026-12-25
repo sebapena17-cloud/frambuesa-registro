@@ -42,8 +42,11 @@ mesa146 = (_m => async function (R, o) {
   try { if (Date.now() - TOPE150 < 12e4) throw new Error('limite'); return await _m.apply(this, arguments); }
   catch (e) {
     if (e.message !== 'limite') throw e; TOPE150 = Date.now(); let d = o.texto || ''; if (!d) { d = await vivo150({ audio: o.audio }).catch(() => { throw e; }); if (eco146(R, d, true)) d = ''; }
-    const q = llano101(d), k = QUI146.find(k => new RegExp(`\\b${k}\\b`).test(q)) || (/plata|deb[oe]|gan|iva|prestamo|banco|sii/.test(q) ? 'elena' : /productor|compr|caja/.test(q) ? 'raul' : /planta|vitafood|huerto|vend|precio/.test(q) ? 'victoria' : /lluev|cosech|clima|viaje|petroleo|peso|pesa/.test(q) ? 'bruno' : 'leonidas');
-    const pena = PENA150.test(q); return { dijo: d, T: d ? [{ k: pena ? 'leonidas' : k, que: pena ? 'Te está contando cómo se siente. Escúchalo como un amigo mayor y pregúntale qué le pasó hoy.' : 'Contesta directo y completo lo que te preguntó.' }] : [], fin: /\b(chao|terminemos|terminar la reunion|eso era todo)\b/.test(q), tipo: 'dato', medias: false, busca: d && fuera149(d) ? d : '', preg: d, cta: null };
+    const q = llano101(d), k = QUI146.find(k => new RegExp(`\\b${k}\\b`).test(q)) || ((S.productores || []).some(p => { const n = llano101(p.nombre).split(' ')[0]; return n.length > 3 && new RegExp(`\\b${n}\\b`).test(q); }) || /productor/.test(q) ? 'raul' : /plata|deb[oe]|gan|iva|prestamo|banco|sii/.test(q) ? 'elena' : /compr|caja/.test(q) ? 'raul' : /planta|vitafood|huerto|vend|precio/.test(q) ? 'victoria' : /lluev|cosech|clima|viaje|petroleo|peso|pesa/.test(q) ? 'bruno' : 'leonidas');
+    const pena = PENA150.test(q), hola = /^(hola|buenas|alo|wena|como estan?)\b.{0,24}$/.test(q), pide = /\?|^(oye |ya |y |pero |leonidas |elena |raul |victoria |bruno )*(que|quien|quienes|cual|cuales|cuanto|cuanta|cuantos|cuantas|como|cuando|donde|por ?que|dime|dame|explica\w*)\b/.test(o.texto ? d + ' ' + q : d + ' ' + q), decide = pide && decide151(d), sigue = /^y /.test(q) && q.split(' ').length < 8 && R.preg;
+    const T = !d ? [] : pena ? [{ k: 'leonidas', que: 'Te está contando cómo se siente. Escúchalo como un amigo mayor y pregúntale qué le pasó hoy.' }] : hola ? [{ k: 'leonidas', que: 'Solo está saludando. Contéstale como cuando un conocido entra a la llamada, en una frase corta, y pregúntale qué anda viendo.' }] : /no te pregunte|no pregunte|no (era|es) eso|no me (referia|refiero)/.test(q) ? [{ k: 'leonidas', que: 'Reclama que no era eso. Dale la razón y contesta lo que de verdad preguntó antes, distinto a lo ya dicho. Si no está claro qué quería, pregúntaselo en una frase.' }] : !pide ? [{ k, que: 'No preguntó nada, te está contando algo. Reacciona a eso como persona, en una frase, y hazle una sola pregunta corta sobre lo que contó.' }] : [{ k, que: decide ? 'Dale tu opinión clara, sí, no o depende de qué, con la razón que más pesa.' : 'Contesta directo lo que te preguntó y nada más.' }];
+    if (decide && k !== 'leonidas') T.push({ k: 'leonidas', que: `Ya opinó ${nom146(k)}. Sin repetirlo, cierra en una o dos frases con lo que se hace, o con la pregunta que falta para decidir.` });
+    return { dijo: d, T, fin: /\b(chao|terminemos|terminar la reunion|eso era todo)\b/.test(q), tipo: decide ? 'fondo' : pide ? 'dato' : 'charla', medias: false, busca: d && fuera149(d) ? d : '', preg: sigue ? `${R.preg} ${d}` : d, cta: null };
   }
 })(mesa146);
 
@@ -73,7 +76,7 @@ Contestas todo lo que te pregunte, también lo que no es de tu puesto, siempre c
 const nom150 = k => k === 'leonidas' ? 'Leonidas' : EQ134[k].n;
 const antes150 = (j, k) => { const L = jun134(), i = L.indexOf(j); return L.slice(0, i < 0 ? L.length : i).filter(x => (x.ch || x.inv || x.fin) && (!j.solo || x.uno === k)).slice(-6).map(x => `Sebastián: ${x.q}\n${x.fin ? `Acuerdo del equipo: ${x.fin.decision}` : `${nom150(x.uno)}: ${x.ch || llano149(x.inv)}`}`.slice(0, 800)).join('\n').slice(-3600); };
 async function charla150(j, k) {
-  j.run = true; delete j.err; delete j.pasoMalo; j.uno = k; j.piensan = [k]; j.fase = ''; const pon = () => { if ($('#sala134')) sala134(); };
+  Q151 = j.q; j.run = true; delete j.err; delete j.pasoMalo; j.uno = k; j.piensan = [k]; j.fase = ''; const pon = () => { if ($('#sala134')) sala134(); };
   pon();
   try {
     const hola = /^(hola|buenas|buenos dias|buenas tardes|buenas noches|holi|wena)\b.{0,12}$/.test(llano101(j.q)), gr = /^(muchas )?gracias\b.{0,12}$|^(ya|ok|dale|listo|vale|bacan|buena)( gracias)?$/.test(llano101(j.q));
@@ -107,7 +110,7 @@ junta134 = (_j => async function (j) {
   if (j.run) return; const nueva = !j.ops && !j.fin && !j.rev && !j.todos;
   if (j.uno || j.solo && nueva) return charla150(j, j.uno || j.solo);
   if (nueva) { j.run = true; j.fase = 'Leonidas ve quién te contesta'; j.piensan = ['leonidas']; if ($('#sala134')) sala134(); let k = ''; try { k = await quien150(j); } catch (e) { if (e.message === 'sin_senal' || e.message === 'limite') k = 'leonidas'; } delete j.run; if (k) return charla150(j, k); j.todos = 1; }
-  await _j.call(this, j); if (S.juntas.length > 24) { const Q = S.juntas, a = Q.filter(x => !x.uno).slice(-25), c = Q.filter(x => x.uno).slice(-15); S.juntas = Q.filter(x => a.includes(x) || c.includes(x)); }
+  Q151 = j.q; await _j.call(this, j); if (S.juntas.length > 24) { const Q = S.juntas, a = Q.filter(x => !x.uno).slice(-25), c = Q.filter(x => x.uno).slice(-15); S.juntas = Q.filter(x => a.includes(x) || c.includes(x)); }
 })(junta134);
 function todos150(i) { const q = bus134(i)?.q; if (!q || jun134().some(x => x.run)) return toast('Deja que terminen con la anterior'); J134.solo = ''; const j = { id: id(), fecha: HOY(), q, todos: 1 }; jun134().push(j); J134.abre = j.id; junta134(j); ver134(j.id); }
 previa134 = (_p => function (j) { const L = jun134(), i = L.indexOf(j), x = L[(i < 0 ? L.length : i) - 1], r = _p.apply(this, arguments); return x && (x.ch || x.inv) ? `${r}\nJefe: ${x.q}\n${nom150(x.uno)}: ${(x.ch || llano149(x.inv)).slice(0, 700)}`.trim() : r; })(previa134);
@@ -126,7 +129,7 @@ sala134 = (_s => function () { _s.apply(this, arguments); const m = $('#ms134'),
 // Si las voces gratis se acaban o se cortan en la reunión, igual te contestan: por escrito, en la pantalla
 falla146 = (_f => async function (R, e) {
   if (R !== R146 || e === 'sin_senal' || !R.dijo) return _f.apply(this, arguments);
-  const q = R.dijo, k = R.quien || 'leonidas', cal = () => R === R146 && !R.oyendo && !R.proc && R.estado === 'piensa'; R.dijo = ''; R.estado = 'piensa'; R.habla = null; R.espera = k; R.aviso = ''; pinta146(); let o;
+  const q = R.dijo, k = R.quien || 'leonidas', cal = () => R === R146 && !R.oyendo && !R.proc && R.estado === 'piensa'; Q151 = q; R.dijo = ''; R.estado = 'piensa'; R.habla = null; R.espera = k; R.aviso = ''; pinta146(); let o;
   try { o = await piensa150({ q, antes: acta146(R, -9), cab: PIDE107().replace(A101.rol, () => persona150(k)), quien: nom150(k), base: hechos134(k === 'leonidas' ? '' : k).slice(0, 9000) + '\n' }); } catch (x) { return cal() ? _f.call(this, R, e) : undefined; }
   if (!cal()) return; const t = (o.inv ? llano149(o.inv) : o.txt).replace(/\*/g, ''); R.acta.push({ k, t }); R.pant = { k, t: 'Te contesta por escrito', h: o.inv ? ficha149(o.inv) : `<div class="es150">${lim107(o.txt)}</div>` }; R.estado = 'escucha'; R.espera = ''; R.aviso = 'Las voces gratis se acabaron por un rato. Sigue preguntando, te contestan por escrito.'; pinta146();
 })(falla146);

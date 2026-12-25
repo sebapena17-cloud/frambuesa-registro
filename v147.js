@@ -1,6 +1,9 @@
 'use strict';
 // v147: cuánto dejan las cajas, en la unidad que se pregunte. Al productor se le descuenta más por caja que lo que descuenta la planta,
 // así que por cada 100 kilos que él compra la planta cuenta unos kilos más. Aquí está esa cuenta, sola, para la pantalla, la reunión y el chat.
+// Solo la recibe el equipo cuando la pregunta es de eso: si está siempre en los datos, la sueltan en cualquier respuesta
+let Q151 = '';
+const pideCajas151 = q => { const t = llano101(q || ''); return /\b(gramos?|taras?|despunte)\b|\b(100|cien) ?(kg|kilos?)\b/.test(t) || /\bcajas?\b|\bbandejas?\b/.test(t) && /descuent|descont|\bgan\w*|\bdej(a|an|o)\b|a favor|\bpes(o|a|an)\b/.test(t); };
 function cuenta147(o) {
   const P = plantas136().filter(p => p.precio > 0); if (!P.length) return null; const K = Math.min(20000, num(o?.kilos) || 100), q = llano101(o?.planta || '');
   const p = (q && P.find(x => llano101(x.nom).split(' ').some(w => w.length > 4 && w !== 'agricola' && q.includes(w)))) || P.reduce((a, b) => b.real > a.real ? b : a), C = S.compras.filter(c => enTemporada(c) && num(c.bandejas) && kgNeto(c) > 0), nb = suma(C, c => num(c.bandejas)), kc = nb ? suma(C, kgNeto) / nb : 2.1;
@@ -17,16 +20,17 @@ function cuentaVoz147(o, preg) {
   const c = cuenta147(o); if (!c) return ''; const q = llano101(preg || ''), P = c.p.nom, sola = c.p.n < 3 ? ` Es con ${c.p.n} sola carga pesada ahí.` : '';
   const cj = `las cajas le dejan unos ${voz147(c.exP)} por cada ${c.K} kilos`, uno = `cada caja azul le deja unos ${voz147(c.xc)} y cada verde unos ${voz147(c.xv)}`, kilo = `las cajas le dejan unos ${voz147(porK147(c))} por kilo`;
   if (o.que === 'cuenta') return `NÚMERO QUE PIDE: por ${c.K} kilos en ${P} ${c.gana < 0 ? 'PIERDE' : 'le quedan'} unos ${voz147(c.gana)}. Ya cuenta las cajas, que ponen unos ${voz147(c.exP)}${c.pesa < -.2 ? `, y lo que la planta pesa de menos, unos ${voz147(c.pesaP)}` : ''}.${sola}`;
+  if (!num(o.kilos) && !/\b(por|cada|una|un) (cajas?|kilos?)\b/.test(q)) return `NÚMERO QUE PIDE: con el descuento de cajas lleva ganados unos ${voz147(c.T.p)} en la temporada. Razón: él descuenta ${g147(c.yo)} por caja y la planta ${g147(c.ella)}.`;
   const pide = /\b(por|cada|una) cajas?\b/.test(q) && !/kilo/.test(q) ? uno : /(por|cada|un) kilo\b/.test(q) ? kilo : cj;
-  return `NÚMERO QUE PIDE: ${pide}. OTROS: ${[cj, uno, kilo].filter(x => x !== pide).join('; ')}. Razón: él descuenta ${g147(c.yo)} por caja y la planta ${g147(c.ella)}.`;
+  return `NÚMERO QUE PIDE: ${pide}. Razón: él descuenta ${g147(c.yo)} por caja y la planta ${g147(c.ella)}.`;
 }
 const fi147 = (a, b, x) => `<div class="fi147 ${x || ''}"><span>${a}</span><b>${b}</b></div>`;
-const caj147 = o => { const c = cuenta147(o); if (!c) return ''; return `<div data-ojo><h4>Por cada ${kg98(c.K)}</h4><strong class="ok">+${clp(c.exP)}</strong></div>${fi147(`Cajas azules`, c.cajas)}${fi147('Tú descuentas', g147(c.yo))}${fi147(`${esc(c.p.nom)} descuenta`, g147(c.ella))}${fi147('Te quedan a favor', coma135(c.ex) + ' kg')}${fi147('Por cada caja azul', '+' + clp(c.xc), 'ok')}${fi147('Por cada caja verde', '+' + clp(c.xv), 'ok')}<p>Es como si te pagaran ${clp(c.como)} por kilo, si las dos pesas marcan igual.</p>`; };
+const caj147 = o => { const c = cuenta147(o); if (!c) return ''; const sk = !num(o?.kilos); return `<div data-ojo><h4>${sk ? 'En la temporada' : `Por cada ${kg98(c.K)}`}</h4><strong class="ok">+${clp(sk ? c.T.p : c.exP)}</strong></div>${fi147(sk ? 'Cajas' : 'Cajas azules', sk ? c.T.n : c.cajas)}${fi147('Tú descuentas', g147(c.yo))}${fi147(`${esc(c.p.nom)} descuenta`, g147(c.ella))}${fi147('Te quedan a favor', coma135(sk ? c.T.kg : c.ex) + ' kg')}${fi147('Por cada caja azul', '+' + clp(c.xc), 'ok')}${fi147('Por cada caja verde', '+' + clp(c.xv), 'ok')}<p>Es como si te pagaran ${clp(c.como)} por kilo, si las dos pesas marcan igual.</p>`; };
 const cue147 = o => { const c = cuenta147(o); if (!c) return ''; return `<h4>${esc(c.p.nom)}, ${kg98(c.K)}</h4>${fi147(`La fruta a ${clp(c.p.precio)}`, clp(c.base))}${fi147('Lo que suman las cajas', '+' + clp(c.exP), 'ok')}${Math.abs(c.pesaP) > 50 ? fi147(c.pesa < 0 ? 'Lo que pesan de menos' : 'Lo que pesan de más', sg133(c.pesaP).replace(/^\$/, '+$'), c.pesa < 0 ? 'mal' : 'ok') : ''}${fi147('Te pagan', clp(c.total))}${fi147('Pagas a los productores', '−' + clp(c.fruta))}<div data-ojo><h4>Te queda</h4><strong class="${c.gana < 0 ? 'mal' : 'ok'}">${sg133(c.gana)}</strong></div>${c.p.n < 3 ? `<p>Con ${c.p.n} carga pesada ahí. Falta comprobarlo.</p>` : ''}`; };
 PANT146.cajas = ['Lo que ganas con las cajas', caj147]; PANT146.cuenta = ['Cuánto te queda', cue147];
 // El equipo y Leonidas en el chat también la saben
-hechos134 = (_h => function (k) { const r = _h.apply(this, arguments); try { return k === 'raul' || k === 'bruno' || k === 'victoria' || k === 'elena' || !k ? cuenta147T({ kilos: 100 }) + '\n' + r : r; } catch (e) { console.error('v147', e); return r; } })(hechos134);
-datos101 = (_d => function () { const r = _d.apply(this, arguments); if (typeof r !== 'string' || esSec()) return r; try { return cuenta147T({ kilos: 100 }) + '\n' + r; } catch { return r; } })(datos101);
+hechos134 = (_h => function (k) { const r = _h.apply(this, arguments); if (!pideCajas151(Q151)) return r; try { return k === 'raul' || k === 'bruno' || k === 'victoria' || k === 'elena' || !k ? cuenta147T({ kilos: 100 }) + '\n' + r : r; } catch (e) { console.error('v147', e); return r; } })(hechos134);
+datos101 = (_d => function () { const r = _d.apply(this, arguments); if (typeof r !== 'string' || esSec() || !pideCajas151(Q151)) return r; try { return cuenta147T({ kilos: 100 }) + '\n' + r; } catch { return r; } })(datos101);
 // Leonidas contesta al tiro "cuánto gano por las cajas en 100 kilos", "por caja" o "por kilo"
 local101 = (_l => function (preg) {
   const q = llano101(preg); if (!esSec() && /\bcajas?\b|gramos?|descuento|despunte|\btara\b/.test(q) && /gan|suma|deja|a favor|cuanta plata|cuantos pesos/.test(q) && /(\d+) ?(kilos?|kg)\b|(por|cada|una) (caja|kilo)\b/.test(q) && !/debo|deben|tiene|faltan|por ?que/.test(q)) {
