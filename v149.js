@@ -1,6 +1,6 @@
 'use strict';
 // v149: Leonidas, el equipo y la reunión investigan en internet lo que no está en la app: precios en otros países, dólar, plagas, variedades. Siempre con las fuentes.
-const AFUERA149 = /\b(europa|europe[oa]s?|serbia|polonia|ucrania|kosovo|espana|francia|alemania|holanda|estados unidos|eeuu|canada|china|mexico|peru|argentina|marruecos|mundo|mundial(es|mente)?|internacional(es)?|extranjero|otros paises|afuera de chile|dolar(es)?|euros?|odepa|lo valledor|investig\w+|averigu\w+|internet|google|googlea\w*)\b/;
+const AFUERA149 = /\b(europa|europe[oa]s?|serbia|polonia|ucrania|kosovo|espana|francia|alemania|holanda|estados unidos|eeuu|canada|china|mexico|peru|argentina|marruecos|mundo|mundial(es|mente)?|internacional(es)?|extranjero|otros paises|afuera de chile|dolar(es)?|euros?|odepa|lo valledor|investig\w+|averigu\w+|internet|la web|en linea|paginas? web|google|googlea\w*)\b/;
 const fuera149 = q => { const t = llano101(q); return AFUERA149.test(t) && !/\b(excel|planilla|cuadratura)\b/.test(t); };
 // "¿y en Serbia?" o "aproximado a cuánto se vende" después de una pregunta de afuera: sigue siendo de afuera
 const sigue149 = (q, antes) => { const t = llano101(q); if (!antes || !fuera149(antes) || t.split(/\s+/).length > 9 || /\b(yo|me|mi|mis|nos|tata|vitafood|huerto|deb[eo]|deben|he|tengo|tenemos|gan[aeo]\w*|perd\w*|cajas?|bandejas?|pago|pague|productor(es)?|compr[aeo]\w*|vendo|vendi|cosech\w*|llueve|petroleo|diesel|hola|gracias|excel)\b/.test(t)) return false; try { return !exacto148(q); } catch { return true; } };
@@ -8,14 +8,14 @@ const sigue149 = (q, antes) => { const t = llano101(q); if (!antes || !fuera149(
 function limpia149(q) {
   let t = String(q || '').replace(/\S+@\S+/g, '').replace(/\b\d{1,2}\.?\d{3}\.?\d{3}-?[\dkK]\b|\+?\d[\d ]{7,}\d/g, '');
   S.productores.flatMap(p => [p.nombre.trim(), ...p.nombre.trim().split(/\s+/)]).filter(n => n.length > 2).sort((a, b) => b.length - a.length).forEach(n => { t = t.replace(new RegExp('(^|[^\\p{L}])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}])', 'giu'), '$1un productor'); });
-  return t.replace(/\s+/g, ' ').trim().slice(0, 380);
+  if (!/frambuesa/i.test(t) && !/cereza|frutilla|ar[aá]ndano|mora\b|manzana|uva|kiwi|palta|nuez|nueces|avellana/i.test(t)) t = t.replace(/\b(la )?fruta\b/i, 'la frambuesa'); return t.replace(/\s+/g, ' ').trim().slice(0, 380);
 }
 // En pesos solo lo que se paga por kilo o litro; lo que viene por tonelada se pasa a kilo
 const pesos149 = j => /mill[oó]n/i.test(j.numero) || !j.pesos ? '' : /tonelada|\/t\b/i.test(j.numero) ? (() => { const L = (j.pesos.match(/\$[\d.]+/g) || []).map(x => clp(Math.round(num(x.slice(1).replace(/\./g, '')) / 10000) * 10)); return L.length > 1 ? `Entre ${L[0]} y ${L[1]} el kilo en pesos chilenos` : L.length ? `Unos ${L[0]} el kilo en pesos chilenos` : ''; })() : j.pesos;
 const GUA149 = {};
 async function busca149(q, antes) {
-  const p = limpia149(antes && llano101(q).split(' ').length < 10 ? `LO QUE PREGUNTA AHORA: ${q} Antes preguntó: ${antes}` : q), k = HOY() + llano101(p); if (GUA149[k]) return GUA149[k];
-  const j = await nube146({ buscar: p }, 58000); if (!j.texto) throw new Error('vacia');
+  const p = limpia149(antes && llano101(q).split(' ').length < 10 && !(fuera149(q) && /frambuesa|fruta|dolar|euro\b/.test(llano101(q))) ? `LO QUE PREGUNTA AHORA: ${q} Antes preguntó: ${antes}` : q), k = HOY() + llano101(p); if (GUA149[k]) return GUA149[k];
+  const j = await nube146({ buscar: p }, 58000); if (j.crudo) return GUA149[k] = await lee152(p, j.crudo); if (!j.texto) throw new Error('vacia');
   return GUA149[k] = { titulo: j.titulo, numero: j.sirve ? j.numero : '', pesos: j.sirve ? pesos149(j) : '', filas: j.filas || [], texto: String(j.texto).replace(/^hola[^.!]{0,20}[.!]\s*/i, ''), para: j.para, fuentes: (j.fuentes || []).filter(x => /^https?:\/\//.test(x.u)), sirve: j.sirve, general: j.general };
 }
 const fecha149 = f => /^\d{4}-\d\d-\d\d$/.test(f || '') ? ', ' + fec(f) : '';
@@ -40,7 +40,7 @@ async function reunion149(R, m, q) {
   await ronda146(R, [{ k, que: 'Dile solo que lo vas a buscar en internet, en menos de 8 palabras. No des ningún número ni opinión.' }]); if (!sigo()) return;
   if (!w && !er) { R.estado = 'piensa'; R.aviso = 'Buscando en internet'; pinta146(); await b; if (!sigo()) return; }
   R.aviso = ''; if (er?.message === 'sin_senal') return falla146(R, er.message);
-  if (!w || w.sirve === false && !w.general) { R.preg = q; return ronda146(R, [{ k, que: 'Dile en media frase que no encontraste un dato confiable en internet. Después contéstale igual con lo que sabes en general, sin inventar cifras ni fechas.' }]); }
+  if (!w || w.sirve === false && !w.general) { R.preg = q; return ronda146(R, [{ k, que: (er ? 'Dile en media frase que la búsqueda no respondió y que lo pregunte de nuevo en un rato.' : 'Dile en media frase que no encontraste un dato confiable en internet.') + ' Después contéstale igual con lo que sabes en general, sin inventar cifras ni fechas.' }]); }
   R.web149 = q; R.cta = { r: { t: w.titulo || 'Lo que encontramos', n: w.numero, L: [...(w.pesos ? [['En pesos', w.pesos.replace(/ en pesos chilenos$/, '')]] : []), ...w.filas], nota: w.texto, web: w.fuentes, voz: `${llano149(w, 1)} ${w.general ? 'Di que es conocimiento general y que lo confirme con un agrónomo.' : 'Es de internet: di el precio también en pesos, el nombre de la fuente y el mes al que corresponde cada precio, tal como sale arriba.'}` } };
   R.preg = q; await ronda146(R, [{ k, muestra: 'dato', que: 'Cuéntale lo que encontraste, partiendo por el dato que pidió.' }, ...(w.para ? [{ k: o2, que: `Di en una frase qué significa para su negocio: ${w.para}` }] : [])]);
 }
