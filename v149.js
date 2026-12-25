@@ -1,7 +1,7 @@
 'use strict';
 // v149: Leonidas, el equipo y la reunión investigan en internet lo que no está en la app: precios en otros países, dólar, plagas, variedades. Siempre con las fuentes.
 const AFUERA149 = /\b(europa|europe[oa]s?|serbia|polonia|ucrania|kosovo|espana|francia|alemania|holanda|estados unidos|eeuu|canada|china|mexico|peru|argentina|marruecos|mundo|mundial(es|mente)?|internacional(es)?|extranjero|otros paises|afuera de chile|dolar(es)?|euros?|odepa|lo valledor|investig\w+|averigu\w+|internet|la web|en linea|paginas? web|google|googlea\w*)\b/;
-const fuera149 = q => { const t = llano101(q); return AFUERA149.test(t) && !/\b(excel|planilla|cuadratura)\b/.test(t); };
+const fuera149 = q => { const t = llano101(q); return AFUERA149.test(t) && !/\b(excel|planilla|cuadratura)\b/.test(t) && !noti153(t); };
 // "¿y en Serbia?" o "aproximado a cuánto se vende" después de una pregunta de afuera: sigue siendo de afuera
 const sigue149 = (q, antes) => { const t = llano101(q); if (!antes || !fuera149(antes) || t.split(/\s+/).length > 9 || /\b(yo|me|mi|mis|nos|tata|vitafood|huerto|deb[eo]|deben|he|tengo|tenemos|gan[aeo]\w*|perd\w*|cajas?|bandejas?|pago|pague|productor(es)?|compr[aeo]\w*|vendo|vendi|cosech\w*|llueve|petroleo|diesel|hola|gracias|excel)\b/.test(t)) return false; try { return !exacto148(q); } catch { return true; } };
 // A internet va solo la pregunta: sin nombres de productores, RUT, teléfonos ni correos

@@ -25,7 +25,7 @@ function junta152(f) {
 const red152 = n => n >= 20 ? Math.round(n / 5) * 5 : Math.round(n);
 // ¿Pregunta cuánta fruta va a juntar o a llevar? "plata" en vez de "planta" también vale, el teléfono lo escribe así
 function lleva152(q) {
-  if (/\b(ayer|pasad[oa]s?|he|entregue|lleve|compre|junte|vendi|recibi|retire)\b/.test(futu152(q)) || /\b(pago|pagar\w*|pagan|cuanta plata|gan\w+|precio|petroleo|diesel|vacias?|me deben?|le debo|prest\w+)\b/.test(q)) return false;
+  if (/\b(ayer|pasad[oa]s?|he|entregue|lleve|compre|junte|vendi|recibi|retire)\b/.test(futu152(q)) || /\b(pag\w+|cuanta plata|gan\w+|precio|petroleo|diesel|vacias?|me deben?|le debo|prest\w+)\b/.test(q)) return false;
   if (/\b(cajas?|bandejas?)\b/.test(q) && !/\b(fruta|kilos?|planta|vitafood|huerto)\b/.test(q)) return false;
   const cu = /\b(cuant[oa]s?|que cantidad|kilos?|numero)\b/.test(q), ve = /\b(llev|junt|entreg|retir|recib|compr|sac|tra[ei]|carg|cosech|sal(dr|ir|e)|van a dar|va a dar|tener|tendr)\w*/.test(q), fu = /\b(plantas?|plata|vitafood|huerto|fruta|frambuesas?|kilos?|carga|productor(es)?|ellos|entregando|cada uno|junt\w+)\b/.test(q);
   return cu && ve && fu && (!!dia152(q) || /\b(aprox\w*|mas o menos|probable\w*|estim\w*|calcul\w*|proxim[oa]|semana)\b/.test(q));
@@ -52,7 +52,7 @@ function largo152(q) {
 const deja152 = () => { const P = suma(S.productores.filter(p => S.compras.some(c => c.prodId === p.id && enTemporada(c))), p => num(p.precio) * suma(S.compras.filter(c => c.prodId === p.id && enTemporada(c)), kgNeto)), k = suma(S.compras.filter(enTemporada), kgNeto); return { pr: k ? P / k : 0, E: plantas136().filter(e => e.real) }; };
 function cuentaLarga152(q, L) {
   const gana = /\bgan\w+|\bquedar\w+/.test(q), r5 = n => n >= 100 ? Math.round(n / 10) * 10 : red152(n), fuerte = L.m === 1 || L.m === 2, a = r5(L.kg * .7), z = r5(L.kg * 1.3);
-  if (gana && fuerte) return null; const pie = fuerte ? ' Queda corto: tu tata calcula de 200 a 400 kilos diarios en febrero y marzo.' : L.m === 0 ? ' Puede ser menos si alguno para antes de la segunda flor.' : '';
+  if (fuerte) return null; const pie = L.m === 0 ? ' Puede ser menos si alguno para antes de la segunda flor.' : '';
   if (gana) { const D = deja152(); if (!D.E.length || !D.pr) return null; const G = D.E.map(e => ({ n: e.nom, g: Math.round(L.kg * (e.real - D.pr) / 1000) * 1000 })).sort((a, b) => b.g - a.g); return { t: `Ganarías ${L.t}, más o menos`, n: pesos148(G[0].g), mal: G[0].g < 0, L: [...G.map(x => [`Llevando a ${x.n}`, pesos148(x.g)]), ['Kilos', `unos ${r5(L.kg)} kg`]], nota: `Al ritmo que llevas y con los precios de hoy, sin otros gastos.${pie}` }; }
   return { t: `Juntarías ${L.t}, más o menos`, n: `${r5(L.kg)} kg`, L: [['Lo más probable', `${a} a ${z} kg`], ['Tu ritmo', `${r5(L.sm)} kg por semana`]], nota: `Al ritmo que llevas esta temporada.${pie}` };
 }
@@ -61,13 +61,13 @@ function gana152(q) {
   if (ANTES152.test(futu152(q)) || !/\b(gan(o|ar|are|aria|aremos)|me quedar(ia|a|ian))\b/.test(q) || /\b(kilo|precio|pago|pagar)\b/.test(q) || /\d+ ?(kilos|kg|cajas)/.test(q)) return null;
   const f = dia152(q); if (!f) return null; const J = junta152(f); if (!J.L.length) return null; const pago = suma(J.L, x => x.kg * num(x.p.precio)), G = plantas136().filter(e => e.real && cPlanta(cal137()[e.c.id] || {}, f) !== 'no').map(e => ({ n: e.nom, g: J.kg * e.real - pago })).sort((a, b) => b.g - a.g); if (!G.length) return null;
   const r = n => Math.round(n / 500) * 500, du = plantas136().filter(e => cPlanta(cal137()[e.c.id] || {}, f) === 'duda').map(e => e.nom);
-  return { t: `Ganarías ${f === HOY() ? 'hoy' : 'el ' + tNom(f)}, más o menos`, n: pesos148(r(G[0].g)), mal: G[0].g < 0, L: [...G.map(x => [`Llevando a ${x.n}`, pesos148(r(x.g))]), ['Con fruta de todos', `unos ${red152(J.kg)} kg`], ['Pagas a productores', clp(r(pago))]], nota: `Es una estimación con los precios de hoy y lo que pesa cada planta, sin otros gastos.${du.length ? ` Pregunta antes si ${du.join(' o ')} ${du.length > 1 ? 'reciben' : 'recibe'} ese día.` : ''}` };
+  return { t: `Ganarías ${f === HOY() ? 'hoy' : 'el ' + tNom(f)}, más o menos`, n: pesos148(r(G[0].g)), mal: G[0].g < 0, L: [...G.map(x => [`Llevando a ${x.n}`, pesos148(r(x.g))]), ['Con fruta de todos', `unos ${Math.round(J.kg)} kg`], ['Pagas a productores', clp(r(pago))]], nota: `Es una estimación con los precios de hoy y lo que pesa cada planta, sin otros gastos.${du.length ? ` Pregunta antes si ${du.join(' o ')} ${du.length > 1 ? 'reciben' : 'recibe'} ese día.` : ''}` };
 }
 exacto148 = (_e => function (preg) { const q = llano101(preg); if (!esSec()) try { const L = largo152(q), y = L ? cuentaLarga152(q, L) : gana152(q); if (y) return y; } catch (e) { console.error('v152', e); } if (!esSec() && lleva152(q)) { try { const r = cuenta152(q); if (r) return r; } catch (e) { console.error('v152', e); } } return _e.apply(this, arguments); })(exacto148);
 // La misma cuenta la tienen el equipo y las voces, para cuando pregunten de otra forma
 function T152() {
   if (esSec()) return ''; const h = HOY(), D = [1, 2, 3, 4, 5].map(i => tMas(h, i)).map(junta152).filter(j => j.L.length); if (!D.length) return ''; const b = D[1] || D[0];
-  return `KILOS QUE JUNTARÍA, CUENTA APROXIMADA de la app según las últimas entregas, si pasa donde todos y no compra antes: ${D.map(j => `${tNom(j.f)} unos ${red152(j.kg)} kg, entre ${red152(j.a)} y ${red152(j.z)}`).join('; ')}. Por persona el ${tNom(b.f)}: ${b.L.map(x => `${x.nom} ${Math.round(x.kg)} kg`).join(', ')}. Si pide un aproximado, usa estos números.`;
+  return `KILOS QUE JUNTARÍA, CUENTA APROXIMADA de la app según las últimas entregas, si pasa donde todos y no compra antes: ${D.map(j => `${tNom(j.f)} unos ${Math.round(j.kg)} kg, entre ${red152(j.a)} y ${red152(j.z)}`).join('; ')}. Por persona el ${tNom(b.f)}: ${b.L.map(x => `${x.nom} ${Math.round(x.kg)} kg${x.te ? `, ${x.te}` : ''}`).join('; ')}. LO QUE HA ENTREGADO CADA UNO, día y kilos, el último es el más nuevo: ${b.L.map(x => `${x.nom.split(' ')[0]} ${hist153(x.p.id, b.f).slice(-5).map(y => `el ${Number(y.f.slice(8))} ${kg148(y.kg).replace(' kg', '')}`).join(', ')}`).join('; ')}. Si pide un aproximado, usa estos números.`;
 }
 hechos134 = (_h => function () { const r = _h.apply(this, arguments); try { const t = T152(); return t ? r + '\n' + t : r; } catch (e) { console.error('v152', e); return r; } })(hechos134);
 TEMA151.push([/llev|junt|entreg|kilos|aprox|mas o menos|cuanta fruta|carga|sabado|proxim|semana/, /^KILOS QUE JUNTARÍA/]);
@@ -84,10 +84,10 @@ busca149 = (_b => async function (q, antes) {
   try { const e = await _b.call(this, '¿A cuánto se vende la frambuesa en Europa?'); if (!e.numero) return w; const n = L ? L[1].replace(/(^| )./g, x => x.toUpperCase()).replace('Espana', 'España').replace('Mexico', 'México').replace('Peru', 'Perú').replace('Japon', 'Japón').replace('Canada', 'Canadá').replace('Eeuu', 'Estados Unidos') : ''; return { ...e, ref: 1, sirve: true, texto: `${n ? `De ${n} no hay un precio confiable. Lo más cercano es Europa.` : 'Es la referencia más cercana.'} ${e.texto}` }; } catch { return w; }
 })(busca149);
 // "Ya, pero dame un número aproximado": habla de lo que preguntó recién
-const pideAprox152 = t => t.split(' ').length <= 9 && /\b(aprox\w*|mas o menos|estimado|al ojo|un numero)\b/.test(t) && !/\b(kilos?|cajas?|fruta|planta|vitafood|huerto|precio|europa|lunes|martes|miercoles|jueves|viernes|sabado|domingo|manana|hoy|semana|mes|marina|gan\w+|pag\w+)\b/.test(t);
+const pideAprox152 = t => t.split(' ').length <= 16 && /\b(aprox\w*|mas o menos|estimado|al ojo|(un|el) (numero|dato|promedio)|una cifra|juegatela)\b/.test(t) && !/\b(kilos?|cajas?|fruta|planta|vitafood|huerto|precio|europa|productor\w*|cada uno|dolar|noticias?|lunes|martes|miercoles|jueves|viernes|sabado|domingo|manana|hoy|semana|mes|marina|gan\w+|pag\w+)\b/.test(t);
 const conAntes152 = (q, antes) => antes && pideAprox152(llano101(q)) ? `${String(antes).replace(/[¿?]/g, '').trim()}, aproximado` : '';
 oye146 = (_o => function (R, o) {
-  if (R && o && o.texto) { const c = conAntes152(o.texto, R.q152); if (c) o = { ...o, texto: c }; else if (o.texto.trim().split(/\s+/).length > 2) R.q152 = o.texto; } return _o.call(this, R, o);
+  if (R && o && o.texto) { const c = conAntes152(o.texto, R.q152); if (c) o = { ...o, texto: c }; else { const t = llano101(o.texto); if (t.split(' ').length > 3) R.q152 = !noti153(t) && (fuera149(o.texto) || exacto148(o.texto) || /\b(cuant\w+|precio|a como|que tan|cual)\b/.test(t)) ? o.texto : ''; } } return _o.call(this, R, o);
 })(oye146);
 preguntar101 = (_p => function (q) { const a = P101.L.length ? P101.L[P101.L.length - 1].q : '', c = conAntes152(q || '', a); const p = c || String(q || '').trim(), n = llano101(p); let r = null;
   if (!esSec() && n.split(' ').length > 11) try { const L = largo152(n); r = L ? cuentaLarga152(n, L) : gana152(n) || (lleva152(n) ? cuenta152(n) : null); } catch (e) { console.error('v152', e); }   // larga pero clara: la cuenta sale al tiro
