@@ -1,0 +1,38 @@
+{
+ "fecha": "2026-12-26",
+ "titular": "El dólar termina la semana de Navidad casi igual que como empezó",
+ "bajada": "El observado del lunes 28 será $1.015,18. El diésel ya bajó $32,9 por litro y no tendría otro cambio normal hasta el 14 de enero.",
+ "importante": [
+  "El dólar subió y bajó en la semana, pero terminó casi donde empezó.",
+  "El diésel bajó $32,9 por litro desde el jueves 24. El próximo cambio normal sería el jueves 14 de enero.",
+  "Polonia compra más frambuesa congelada que nunca, pero Marruecos casi triplicó lo que le vende."
+ ],
+ "recomendacion": {
+  "accion": "Mantener",
+  "texto": "El dólar no cambió lo suficiente como para que la planta te baje el precio, y afuera la frambuesa congelada se vendió más cara que el año pasado. Tampoco hay un dato nuevo que justifique pagarle más al productor. El lunes vuelve a moverse el dólar: pregunta a Vitafoods y a otra planta cuánto pagan por convencional y por orgánica, y compara."
+ },
+ "numeros": [
+  {"nombre": "Diésel desde el jueves 24", "valor": "baja $32,9 por litro", "fuente": "ENAP vía El Pingüino"},
+  {"nombre": "Dólar observado (24-12)", "valor": "$1.017,05", "fuente": "Banco Central vía DivisaChile"},
+  {"nombre": "Dólar observado (lunes 28-12)", "valor": "$1.015,18", "fuente": "Banco Central vía DivisaChile"},
+  {"nombre": "Fresca a público en el Maule (14 al 18-12)", "valor": "$6.333/kg", "fuente": "ODEPA"},
+  {"nombre": "Congelada de Ucrania a Europa, jun. a sept.", "valor": "€4,38/kg", "fuente": "EastFruit"}
+ ],
+ "noticias": [
+  {"seccion": "Chile y Ñuble", "titulo": "Diésel baja $32,9 por litro en el último ajuste del año", "resumen": "Rige desde el jueves 24. El promedio de referencia queda en $1.493; cada bencinera pone su precio final.", "fuente": "El Pingüino", "fecha": "25-12-2026", "url": "https://www.elpinguino.com/nacional/bencinas-al-alza-y-diesel-a-la-baja-enap-aplica-el-ultimo-ajuste-de-combustibles-de-2026/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Así cambiaron los combustibles en diciembre", "resumen": "El diésel no se movió en tres ajustes y bajó en el último. La bencina de 93 terminó el mes $26,4 más barata.", "fuente": "Duplos", "fecha": "25-12-2026", "url": "https://duplos.cl/dato-util/combustibles-hoy-25-diciembre-2026-bencinas-diesel-balance-precios-mes/297766/2026/12/25/"},
+  {"seccion": "Chile y Ñuble", "titulo": "¿Cuándo es el próximo cambio de las bencinas?", "resumen": "Según el cálculo de este medio, sería el jueves 14 de enero. Todavía no se sabe si sube o baja.", "fuente": "Duplos", "fecha": "24-12-2026", "url": "https://duplos.cl/dato-util/bencinas-ano-nuevo-cuando-proximo-ajuste-enap-enero-2027/297518/2026/12/24/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Agricultores de Ñuble reclaman por cambios de Agrichile", "resumen": "Es por la avellana: la principal compradora subió las exigencias de calidad. Sirve de aviso para pedir por escrito las condiciones de tu planta.", "fuente": "La Discusión", "fecha": "24-12-2026", "url": "https://ladiscusion.cl/no-nos-parece-bien-que-agrichile-haga-estos-cambios-de-un-dia-para-otro/"},
+  {"seccion": "Chile y Ñuble", "titulo": "$900 millones para agricultores de Ñuble", "resumen": "INDAP abre concursos para mejorar suelos. Se postula desde este martes 29 hasta el 10 de febrero.", "fuente": "Radio Contacto", "fecha": "22-12-2026", "url": "https://radiocontacto.cl/2026/12/22/900-millones-para-agricultores-de-nuble-conoce-como-postular/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Chile espera exportar 70.000 toneladas de arándano congelado", "resumen": "Lo dijo Gonzalo Bachelet, gerente general de Vitafoods. No habla de frambuesa ni de precios.", "fuente": "FreshPlaza", "fecha": "09-11-2026", "url": "https://www.freshplaza.com/north-america/article/9890510/chile-expects-to-export-70-000-tons-of-frozen-blueberries-in-2026-27-season/"},
+  {"seccion": "Mundo", "titulo": "Serbia: menos frambuesa y buen precio este año", "resumen": "Un experto dice que la cosecha fue mucho menor que en 2025, por heladas y sequía.", "fuente": "Biznis.rs", "fecha": "10-12-2026", "url": "https://biznis.rs/vesti/srbija/keserovic-manje-kajsije-sljive-i-visnje-u-2027-ali-dobre-cene-za-proizvodjace/"},
+  {"seccion": "Mundo", "titulo": "Ucrania vende más frambuesa congelada a Europa, y más cara", "resumen": "De junio a septiembre vendió 26% más y el precio subió de €3,70 a €4,38 el kilo.", "fuente": "EastFruit", "fecha": "04-12-2026", "url": "https://east-fruit.com/en/news/ukrainian-frozen-raspberry-exports-to-the-eu-rise-26-prices-increase-18/"},
+  {"seccion": "Mundo", "titulo": "Marruecos casi triplica su frambuesa congelada a Polonia", "resumen": "Le vendió 5.100 toneladas en la temporada 2025/26. Polonia importó un récord de 43.000.", "fuente": "FreshPlaza", "fecha": "20-11-2026", "url": "https://www.freshplaza.com/north-america/article/9894840/moroccan-frozen-raspberry-exports-to-poland-nearly-triple-to-5-100-tons/"},
+  {"seccion": "Dólar", "titulo": "El dólar sube y baja, y termina donde empezó", "resumen": "El lunes cerró en $1.003,40, el martes en $1.017,50 y el jueves entre $1.013 y $1.016, según la fuente.", "fuente": "Portal Innova", "fecha": "24-12-2026", "url": "https://portalinnova.cl/resumen-semanal-dolar-navidad/"},
+  {"seccion": "Dólar", "titulo": "Valor del dólar observado, día por día", "resumen": "El último es $1.017,05, del jueves 24. Para el lunes 28 aparece $1.015,18.", "fuente": "DivisaChile", "fecha": "26-12-2026", "url": "https://divisachile.cl/dolar/2026"},
+  {"seccion": "Campo", "titulo": "Pronóstico de Chillán a 14 días", "resumen": "Hoy, 25 °C y viento sur de hasta 58 km/h; mañana, 29 °C; el jueves 31, 33 °C. Para saber si se cosecha, mira Clima en la app.", "fuente": "Meteored", "fecha": "26-12-2026", "url": "https://www.meteored.cl/tiempo-en_Chillan-America+Sur-Chile-Biobio--1-18264.html"},
+  {"seccion": "Campo", "titulo": "INIA de Chillán estudia plagas que atacan la frambuesa", "resumen": "Entre sus cinco estudios está el seguimiento con trampas de la mosca de alas manchadas en Maule y Ñuble.", "fuente": "La Discusión", "fecha": "21-12-2026", "url": "https://ladiscusion.cl/investigaciones-buscan-nuevas-respuestas-al-desafio-de-las-plagas-en-la-fruticultura-chilena/"},
+  {"seccion": "Mercado fresco", "titulo": "Frambuesa a $6.333 el kilo en ferias y comercio de barrio del Maule", "resumen": "Es precio a público de la semana del 14 al 18 de diciembre. En la Región Metropolitana estaba en $6.320.", "fuente": "ODEPA", "fecha": "18-12-2026", "url": "https://www.odepa.gob.cl/precios/mejores-alimentos-de-temporada"}
+ ],
+ "nota": "Es fin de semana de Navidad y hay pocas noticias nuevas, así que algunas son de contexto y llevan su fecha real. No encontré precio de planta ni de productor en Ñuble, ni noticias nuevas de compra de frambuesa de Vitafoods, Olmué, Agrofrío u Hortifrut."
+}
