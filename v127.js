@@ -1,7 +1,7 @@
 'use strict';
 // v127: Clima tiene su pantalla. En Inicio queda una tarjeta corta que se toca; adentro el día se recorre con el dedo, hora por hora, y se ve por qué no conviene cosechar.
 let CL127 = null, HS127 = null, AN127 = 0;   // día elegido, hora elegida, animación
-const moj127 = (d, h) => !!d.sec && d.sec[h] / d.n < .5, llu127 = x => !!x && x[0] / x[2] >= .5 && x[1] >= .1;
+const moj127 = (d, h) => !!d.sec && (d.sec[h] / d.n < .5 || typeof H162 !== 'undefined' && (H162?.d?.[d.f]?.[h]?.[1] ?? 0) >= 90), llu127 = x => !!x && x[0] / x[2] >= .5 && x[1] >= .1;
 // "de 9 a 21, más fuerte de 11 a 15". Vacío si no queda lluvia ese día
 function tx127(d) {
   const a = d.f === HOY() ? new Date().getHours() : 0, L = (d.hr || []).map((x, h) => [x, h]).filter(([x, h]) => h >= a && llu127(x)), F = L.filter(([x]) => x[1] >= 1);
@@ -57,6 +57,7 @@ function cuerpo127() {
    <div class="ej127"><small>0</small><small>6</small><small>12</small><small>18</small><small>24</small></div>
    <div class="le127"><span><i class="a"></i>Lluvia</span><span><i class="m"></i>Fruta mojada</span><span><i class="s"></i>Fruta seca</span></div>
    <strong class="to127">${tl127(d)}</strong></section>
+  ${typeof horas163 === 'function' ? horas163(d.f) : ''}
   ${porque127(d)}
   ${quien128(d)}
   <section class="cj93">${cua124(d)}</section>
@@ -72,7 +73,7 @@ V.m_clima = () => `<header class="hc127"><div><h1>Clima</h1><p class="sub">Coihu
 function pon127(h) {
   const d = dias112().find(x => x.f === CL127), e = $('#es127'), l = $('#li127'); if (!d || !e || !l) return; HS127 = h; const x = d.hr[h] || [0, 0, d.n], ll = llu127(x), qz = !ll && x[0] / x[2] >= 1 / 3, m = moj127(d, h), n = ll ? Math.min(14, 4 + Math.round(x[1] * 5)) : 0;
   const k = `${n}|${m}`; if (e.dataset.k !== k) { e.dataset.k = k; e.innerHTML = `<div class="ce127 ${ll ? 'll' : ''}">${Array.from({ length: n }, (_, i) => `<i style="left:${(i * 37 + 9) % 96}%;animation-delay:-${(i * .23 % 1).toFixed(2)}s"></i>`).join('')}${fru127(m)}</div><div class="le"></div>`; }
-  e.lastElementChild.innerHTML = `<small>De ${h} a ${h + 1}</small><b>${ll ? MM126(x[1]) + ' mm' : qz ? 'Quizás llueve' : 'Sin lluvia'}</b><span class="${m ? 'm' : ''}">${m ? 'Fruta mojada' : 'Fruta seca'}</span><small>${x[0] ? `${x[0]} de ${x[2]} ven lluvia` : 'Ninguno ve lluvia'}</small>`;
+  e.lastElementChild.innerHTML = `<small>De ${h} a ${h + 1}</small>${typeof grados163 === 'function' ? grados163(d.f, h) : ''}<b>${ll ? MM126(x[1]) + ' mm' : qz ? 'Quizás llueve' : 'Sin lluvia'}</b><span class="${m ? 'm' : ''}">${m ? 'Fruta mojada' : 'Fruta seca'}</span><small>${x[0] ? `${x[0]} de ${x[2]} ven lluvia` : 'Ninguno ve lluvia'}</small>`;
   l.querySelectorAll('.ba127 i,.hu127 i').forEach((q, i) => q.classList.toggle('on', i % 24 === h)); l.setAttribute('aria-valuenow', h); l.setAttribute('aria-valuetext', `${h} horas, ${ll ? MM126(x[1]) + ' milímetros' : 'sin lluvia'}`);
 }
 function vivo127(corre) {
