@@ -21,7 +21,7 @@ function ritmo110(pid, nueva, prox) {   // nueva: { id, fecha, bandejas } de la 
 }
 const dejo110 = (pid, sin) => { const a = lunes(HOY()); return suma(S.compras.filter(c => c.prodId === pid && c.id !== sin && c.fecha >= a && c.fecha <= HOY()), c => num(c.bDejadas)) + suma(S.cajas.filter(m => m.quien === 'p:' + pid && m.mov === 'entregue' && !m.cierre && m.tipo !== 'Pallet' && m.fecha >= a && m.fecha <= HOY()), m => num(m.n)); };
 // Lo que falta dejarle. Si ya le dejó esta semana y le alcanza para la próxima, no se insiste, salvo que venga entregando más.
-const pide110 = (R, hay, dejo) => dejo && hay >= Math.round(R.vez) && R.tend <= 0 ? 0 : Math.max(0, R.meta - hay);
+const pide110 = (R, hay, dejo) => dejo && !R.prox169 && hay >= Math.round(R.vez) && R.tend <= 0 ? 0 : Math.max(0, R.meta - hay);
 const _pl109 = plan98;
 plan98 = function () {
   const D = _pl109.apply(this, arguments);
