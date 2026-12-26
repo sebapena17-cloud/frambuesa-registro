@@ -170,7 +170,7 @@ async function toca146(R, t) {
   R.habla = t; R.espera = ''; if (t.pant) R.pant = { ...t.pant, k: t.k }; pinta146(); let sig = x.currentTime + .06; t.en = [];
   while (R === R146 && !t.corta) {
     if (R.pausa) { const h = x.currentTime; const f = t.en.find(e => e.a + e.d > h); t.en.forEach(e => { try { e.s.stop(); } catch { } }); if (f) t.pos = f.i; t.en = []; while (R.pausa && !t.corta && R === R146) await new Promise(r => setTimeout(r, 50)); sig = x.currentTime + .06; continue; }
-    while (t.pos < t.pcm.length && sig - x.currentTime < .5) { const d = t.pcm[t.pos], b = x.createBuffer(1, d.length, 24000); b.copyToChannel(d, 0); const s = x.createBufferSource(); s.buffer = b; s.connect(R.sal); sig = Math.max(sig, x.currentTime + .03); s.start(sig); t.en.push({ s, a: sig, d: b.duration, i: t.pos }); sig += b.duration; t.pos++; }
+    while (t.pos < t.pcm.length && sig - x.currentTime < .5) { const d = t.pcm[t.pos], b = x.createBuffer(1, d.length, 24000); b.copyToChannel(nivela158(t, t.pos), 0); const s = x.createBufferSource(); s.buffer = b; s.connect(R.sal); sig = Math.max(sig, x.currentTime + .03); s.start(sig); t.en.push({ s, a: sig, d: b.duration, i: t.pos }); sig += b.duration; t.pos++; }
     t.oido = Math.max(0, t.pcm.slice(0, t.pos).reduce((a, b) => a + b.length, 0) / 24000 - Math.max(0, sig - x.currentTime)); letra146(R, t);
     if (t.hecho && t.pos >= t.pcm.length && x.currentTime >= sig - .05) break; await new Promise(r => setTimeout(r, 60));
   }
@@ -237,7 +237,7 @@ async function micro146(R) {
     if (R.mano) { if (tot < 200 ? dur > 8000 : sil > 1600 || dur > 25000) manda(); } else if (sil > 1100 || dur > 25000) manda();
   };
   // Si el teléfono corta el micrófono o el sonido, se vuelve a prender solo
-  R.vig = setInterval(() => { if (R !== R146) return clearInterval(R.vig); if (document.hidden) return; if (x.state !== 'running') x.resume(); const a = Date.now(); if (a - R.ult < 2500 && a - R.vivo < 5000) { R.reab = 0; return; } R.reab = (R.reab || 0) + 1; if (R.reab > 3) { clearInterval(R.vig); R.sinMic = true; return pinta146(); } R.ult = R.vivo = a; micro146(R).then(() => pinta146(), () => { }); }, 1000);
+  R.vig = setInterval(() => { if (R !== R146) return clearInterval(R.vig); if (document.hidden) return; if (x.state !== 'running') x.resume(); const a = Date.now(); if (R.habla && a - R.ult < 2500) R.vivo = a; /* mientras hablan, el teléfono puede callar el micrófono: abrirlo de nuevo baja el volumen */ if (a - R.ult < 2500 && a - R.vivo < 5000) { R.reab = 0; return; } R.reab = (R.reab || 0) + 1; if (R.reab > 3) { clearInterval(R.vig); R.sinMic = true; return pinta146(); } R.ult = R.vivo = a; micro146(R).then(() => pinta146(), () => { }); }, 1000);
 }
 // Un toque corto, para que sepa que lo escucharon aunque no esté mirando
 function avisa146(R) { const x = R.ctx, o = x.createOscillator(), g = x.createGain(), t = x.currentTime; o.frequency.setValueAtTime(620, t); o.frequency.setValueAtTime(880, t + .07); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .02); g.gain.linearRampToValueAtTime(0, t + .17); o.connect(g); g.connect(x.destination); o.start(t); o.stop(t + .18); }
@@ -276,7 +276,7 @@ function letra146(R, t) {
 }
 function anima146(R) {
   const b = new Uint8Array(R.an.fftSize); let u = 0; const f = () => {
-    if (R !== R146) return; R.an.getByteTimeDomainData(b); let q = 0; for (let i = 0; i < b.length; i++) q += ((b[i] - 128) / 128) ** 2; const n = Math.min(1, Math.sqrt(q / b.length) * 6), k = R.habla && !R.pausa ? R.habla.k : ''; u = u * .5 + n * .5;
+    if (R !== R146) return; R.an.getByteTimeDomainData(b); let q = 0; for (let i = 0; i < b.length; i++) q += ((b[i] - 128) / 128) ** 2; const n = Math.min(1, Math.sqrt(q / b.length) * 3), k = R.habla && !R.pausa ? R.habla.k : ''; u = u * .5 + n * .5;
     document.querySelectorAll('.ti146').forEach(t => { const y = t.dataset.k; if (y === 'yo') t.style.setProperty('--n', R.oyendo ? Math.min(1, (R.nivel || 0) * 12) : R.estado === 'escucha' && !R.proc ? Math.min(.6, (R.nivel || 0) * 12) : 0); else { const m = y === k ? u : 0; t.style.setProperty('--n', m); t.style.setProperty('--b', m < .06 ? 0 : (.25 + m * .9).toFixed(2)); } });
     const s = Math.floor((Date.now() - R.t0) / 1000), e = $('#re146'), z = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (e && e.textContent !== z) e.textContent = z; requestAnimationFrame(f); }; f();
 }
