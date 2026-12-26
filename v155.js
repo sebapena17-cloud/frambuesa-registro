@@ -5,7 +5,7 @@ function humano155(R, t) {
   const M = R.acta.filter(x => x.k !== 'yo').slice(-4), u = R.acta[R.acta.length - 1], otro = u && u.k !== 'yo' && u.k !== t.k ? u.k : t.antes ? t.antes.k : '', x = M.slice(-3).map(x => x.t).join(' '), fijo = /^(Di solo esto|Dile solo|Cierra con el total|Parte por el total)/.test(t.que || ''), L = []; if (!M.length) return '';
   if (/sebasti[aá]n/i.test(x)) L.push('No digas su nombre en este turno');
   if (otro && !fijo) L.push(`recién habló ${nom146(otro)}: no repitas sus números ni sus palabras, ni digas que tiene razón o que coincides. Pon algo tuyo: lo que falta mirar, un pero, o qué harías tú`);
-  if (!/pregunt/i.test(t.que || '')) L.push(R.tipo === 'dato' || R.tipo === 'fondo' && !otro ? 'no termines con una pregunta' : M.slice(-2).some(x => /\?\s*$/.test(x.t)) ? 'esta vez no preguntes nada' : '');
+  if (!/pregunt/i.test(t.que || '')) L.push('no termines con una pregunta ni ofrezcas revisar algo: di lo que hay que hacer');
   if (/\bpo\b|cach[aá]i/i.test(M[M.length - 1].t)) L.push('sin "po" ni "cachái" esta vez');
   const ini = [...new Set(M.map(x => x.t.split(/\s+/).slice(0, 2).join(' ').replace(/[,.]/g, '')))].slice(-3); if (ini.length) L.push(`no partas con ${ini.map(x => `"${x}"`).join(' ni ')}`);
   return `\nPARA QUE SUENE A CONVERSACIÓN: ${L.filter(Boolean).join('; ')}. Habla como te saldría en persona: que se note en la voz si es buena noticia, si te preocupa o si te da risa, con pausas cortas. Nada de tono de locutor. Le hablas directo a él y de tú: "estás", "llevas", "te creo", "tu tata"; nunca "está", "lleva", "le creo" ni "lo dejó".`;
@@ -14,7 +14,7 @@ function humano155(R, t) {
 function hola155() {
   const h = new Date().getHours(), f = HOY(), d = f.slice(5), b = h < 12 ? 'buenos días' : h < 20 ? 'buenas tardes' : 'buenas noches', fi = d === '25-12' || d === '12-25' ? 'Hoy es Navidad: deséale feliz Navidad.' : d === '12-24' ? 'Es Nochebuena: coméntalo.' : d === '12-31' ? 'Es el último día del año: coméntalo.' : d === '01-01' ? 'Es Año Nuevo: deséale feliz año.' : '';
   const C = S.compras.filter(c => enTemporada(c) && c.fecha <= f).sort((a, b) => b.fecha.localeCompare(a.fecha))[0], dd = C ? diasEntre(C.fecha, f) : 99, n = new Set(S.compras.filter(c => C && c.fecha === C.fecha).map(c => c.prodId)).size;
-  const de = fi ? 'Pregúntale cómo lo está pasando y qué quiere ver.' : dd === 0 ? `Hoy ya compró fruta${n > 1 ? ` donde ${n} productores` : ''}: pregúntale cómo estuvo la vuelta.` : dd === 1 ? 'Ayer salió a comprar fruta: pregúntale cómo le fue.' : 'Pregúntale cómo anda y qué quiere ver.';
+  const nov = typeof saludo161 === 'function' ? saludo161() : ''; if (nov) return `Entró Sebastián a la llamada. Salúdalo como a un conocido, con ${b}. ${fi} Después cuéntale esto, que ya revisaste: ${plata148(nov)} No le preguntes qué quiere ver ni le ofrezcas nada. Sin nombrar al equipo. Máximo 32 palabras.`; const de = fi ? 'Pregúntale cómo lo está pasando y qué quiere ver.' : dd === 0 ? `Hoy ya compró fruta${n > 1 ? ` donde ${n} productores` : ''}: pregúntale cómo estuvo la vuelta.` : dd === 1 ? 'Ayer salió a comprar fruta: pregúntale cómo le fue.' : 'Pregúntale cómo anda y qué quiere ver.';
   return `Entró Sebastián a la llamada. Salúdalo como a un conocido, con ${b}. ${fi} ${de} Háblale de tú, como "cómo lo estás pasando", "qué quieres ver". Una sola pregunta, sin nombrar al equipo ni decir que están todos listos. Máximo 20 palabras.`;
 }
 // Si está contando algo y no pidió nada, no se le contesta con una cuenta: "anduve todo el día con mi tata" no es preguntar cuánto le debe
@@ -22,7 +22,7 @@ const cuenta155 = preg => { const s = String(preg || ''), q = llano101(s); retur
 exacto148 = (_e => function (preg) { return cuenta155(preg) ? null : _e.apply(this, arguments); })(exacto148);
 local101 = (_l => function (preg) { return cuenta155(preg) ? null : _l.apply(this, arguments); })(local101);
 // El que habla después no repite cifras: ya se dijeron
-ronda146 = (_r => function (R, T, fin) { if (T?.length > 1 && !R?.cta?.r?.est) T = T.map((t, i) => i && !/^Di (solo esto|en una frase)/.test(t.que || '') ? { ...t, que: `${String(t.que || '').slice(0, 210)} Sin decir ningún número ni precio: ya se dijeron. Máximo 25 palabras.` } : t); return _r.call(this, R, T, fin); })(ronda146);
+ronda146 = (_r => function (R, T, fin) { if (T?.length > 1 && !R?.cta?.r?.est) T = T.map((t, i) => i && !/^Di (solo esto|en una frase)/.test(t.que || '') ? { ...t, que: `${String(t.que || '').slice(0, 210)} No repitas los números que ya se dijeron; si tienes uno nuevo de tu tema, dilo. Máximo 28 palabras.` } : t); return _r.call(this, R, T, fin); })(ronda146);
 // ---------- Caras vivas ----------
 function vive155(R) {
   const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches; let sg = Date.now() + 1500, mira = {}, ti = 0;
