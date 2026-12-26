@@ -138,7 +138,7 @@ JSON: {"caminos":[{"idea":"máximo 10 palabras","mueve":"plata a la semana segú
       }
     }
     j.lista = true; sonar();
-  } catch (e) { console.error('v134', e); j.err = e.message === 'sin_senal' ? 'Se cortó la señal. Lo que ya respondieron quedó guardado.' : e.message === 'limite' ? 'Se acabó el uso gratis de la IA por ahora. Lo que ya respondieron quedó guardado.' : 'La IA está ocupada. Lo que ya respondieron quedó guardado.'; }
+  } catch (e) { console.error('v134', e); j.err = e.message === 'sin_senal' ? 'Se cortó la señal. Lo que ya respondieron quedó guardado.' : e.message === 'limite' ? 'Se acabó la IA gratis por hoy. Los números y el clima te los contesto igual. Para esta pregunta, prueba más rato.' : 'La IA está ocupada. Lo que ya respondieron quedó guardado.'; }
   delete j.run; delete j.fase; delete j.piensan; S.juntas = jun134().slice(-25); graba(); if (j.lista) ver134(j.id);
 }
 function pregunta134(q) {
