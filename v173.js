@@ -2,9 +2,9 @@
 // v173: la planta la elige Sebastián. Antes la app marcaba Vitafood sola y la lista para cambiarla estaba escondida al final.
 // Botones con cada planta en Inicio, al cerrar la carga, en el aviso y en la venta. La que conviene sale como dato, sin marcarla.
 const nom173 = c => (c.nombre || '').trim(), carga173 = i => cargas().find(k => k.id === i), venta173 = k => S.ventas.find(v => v.cargaId === k.id);
-function botones173(sel, x, re) {
+function botones173(sel, x, re, kid) {
   return `<div class="pl173">${S.compradores.map(c => { const p = x && [x.a, x.b].find(q => q.c.id === c.id), on = c.id === sel;
-    return `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="event.stopPropagation();${re}('${c.id}')"><i></i><span><b>${esc(nom173(c))}</b><small>${p ? `Te deja ${clp(Math.round(p.real))} por kilo${p.km != null ? `, a ${coma135(p.km)} km` : ''}` : num(c.precio) ? `Paga ${clp(num(c.precio))} por kilo` : 'Sin precio anotado'}</small></span></button>`; }).join('')}</div>`;
+    return `<button type="button" class="${on ? 'on' : ''}" aria-pressed="${on}" onclick="event.stopPropagation();${re}(${kid ? `'${kid}',` : ''}'${c.id}')"><i></i><span><b>${esc(nom173(c))}</b><small>${p ? `Te deja ${clp(Math.round(p.real))} por kilo${p.km != null ? `, a ${coma135(p.km)} km` : ''}` : num(c.precio) ? `Paga ${clp(num(c.precio))} por kilo` : 'Sin precio anotado'}</small></span></button>`; }).join('')}</div>`;
 }
 const dato173 = x => x ? `<p class="dt173">${esc(tit136(x))}</p>` : '';
 // Cambia la planta de una carga y rehace los km del recorrido si ya estaban puestos
@@ -18,16 +18,6 @@ async function planta173(k, cid) {
   } catch (e) { console.error('v173', e); }
 }
 const listo173 = cid => { try { sonar('ok'); } catch { } toast(`La llevas a ${nom173(comp(cid))}`); };
-
-// ---------- Inicio, con la carga abierta ----------
-function inicio173(cid) { const k = cargaAbierta(); if (!k) return; planta173(k, cid); listo173(cid); const y = scrollY; render(); scrollTo(0, y); }
-render = (_r => function () {
-  const r = _r.apply(this, arguments); try {
-    if (vista !== 'inicio' || esSec()) return r; const k = cargaAbierta(), m = document.querySelector('#app main'); if (!k || !m || !comprasDe(k).length || !S.compradores.length || m.querySelector('.in173')) return r;
-    const x = compara136(k.id), H = `<section class="cj93 pl136 in173"><span class="cj93-h"><b>A qué planta la llevo</b></span>${botones173(k.compId, x, 'inicio173')}${dato173(x)}${x ? '<button type="button" class="btn" onclick="hojaPlantas136()">Comparar las plantas</button>' : ''}</section>`;
-    m.querySelector('.pl136')?.remove(); const a = m.querySelector('.ca135') || m.querySelector('.fm132') || m.querySelector('.vale2'); a ? a.insertAdjacentHTML('beforebegin', H) : m.insertAdjacentHTML('afterbegin', H);
-  } catch (e) { console.error('v173', e); } return r;
-})(render);
 
 // ---------- Al cerrar la carga: lo primero ----------
 function cierre173(cid) {
