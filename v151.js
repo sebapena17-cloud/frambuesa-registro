@@ -13,7 +13,7 @@ function abreOreja151(R) {
     const p = await nube146({ vivo: true, modelo: 'gemini-transcribe-live-1' }, 12000); if (R !== R146) return;
     if (p.modelo !== 'gemini-transcribe-live-1') throw new Error('modelo');
     const w = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(p.pase)), t = setTimeout(() => { try { w.close(); } catch { } }, 9000);
-    const voc = [...new Set(['Vitafood', 'El Huerto', 'Coihueco', 'mi tata', 'frambuesa', 'bandejas', 'cajas', 'flete', 'petróleo', 'IQF', 'Leonidas', 'Elena', 'Raúl', 'Victoria', 'Bruno', ...[...(S.productores || []), ...(S.compradores || [])].map(x => String(x.nombre || '').trim().split(' ')[0])].filter(x => x.length > 1))].slice(0, 80);
+    const voc = [...new Set(['Vitafood', 'El Huerto', 'Coihueco', 'mi tata', 'frambuesa', 'bandejas', 'cajas', 'flete', 'petróleo', 'IQF', 'Leonidas', 'Elena', 'Raúl', 'Victoria', 'Bruno', 'Gabriel', ...[...(S.productores || []), ...(S.compradores || [])].map(x => String(x.nombre || '').trim().split(' ')[0])].filter(x => x.length > 1))].slice(0, 80);
     w.onopen = () => w.send(JSON.stringify({ setup: { model: 'models/' + p.modelo, generationConfig: { responseModalities: ['TEXT'] }, realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH', prefixPaddingMs: 500, silenceDurationMs: 500 } }, inputAudioTranscription: { languageCodes: ['es-419'], customVocabulary: voc } } }));
     w.onmessage = async e => {
       let j; try { j = JSON.parse(typeof e.data === 'string' ? e.data : await e.data.text()); } catch { return; } if (R !== R146) { try { w.close(1000); } catch { } return; }

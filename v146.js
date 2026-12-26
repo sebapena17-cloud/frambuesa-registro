@@ -7,7 +7,8 @@ const VO146 = {
   elena: { v: 'es-419-advisor-4', e: 'Eres una mujer de unos 40 años, precisa y directa. Hablas firme y rápido, sin adornos.' },
   raul: { v: 'Orus', e: 'Eres un hombre de unos 50 años, de campo, cercano y porfiado. Hablas con confianza y te calientas un poco cuando defiendes a los productores.' },
   victoria: { v: 'es-419-assistant-2', e: 'Eres una mujer de unos 35 años, entusiasta y ambiciosa. Hablas con energía y sonríes al hablar.' },
-  bruno: { v: 'es-419-assistant-9', e: 'Eres un hombre joven de terreno, práctico y con humor. Hablas suelto y vas al grano.' }
+  bruno: { v: 'es-419-assistant-9', e: 'Eres un hombre joven de terreno, práctico y con humor. Hablas suelto y vas al grano.' },
+  gabriel: { v: 'Charon', e: 'Eres un hombre de unos 45 años que lleva la vida entera entre frambuesas en Ñuble. Hablas tranquilo, claro y con cariño por la planta, como quien camina por la hilera explicando lo que ve.' }
 };
 const QUI146 = Object.keys(VO146), nom146 = k => k === 'leonidas' ? 'Leonidas' : k === 'yo' ? 'Tú' : EQ134[k]?.n || k, car146 = k => k === 'leonidas' ? 'Dirige' : k === 'yo' ? 'Jefe' : EQ134[k].c;
 let R146 = null;   // la reunión en curso
@@ -48,13 +49,14 @@ const HABLA151 = {
   elena: 'Usas palabras simples y frases cortas. Dices que no rápido cuando algo es malo negocio, y "eso no lo sé" cuando no se sabe. Dices qué pasa si sale mal.',
   raul: 'Hablas de las personas por su nombre, no de promedios. Te pones en el lugar del productor: cómo lo tomaría si se lo dices de frente.',
   victoria: 'Miras qué hace la competencia y qué tiene él para ofrecer. Dejas propuesta una prueba chica con día puesto.',
-  bruno: 'Te vas al detalle de lo que pasa en el campo y dices la hora, el día y el orden en que se hacen las cosas.'
+  bruno: 'Te vas al detalle de lo que pasa en el campo y dices la hora, el día y el orden en que se hacen las cosas.',
+  gabriel: 'Explicas lo que hace la planta con una imagen del huerto, simple. Dices primero la respuesta y después qué mirar en la mata para confirmarlo.'
 };
 const datos146 = k => (Q151 = '', `HOY ES ${fec(HOY())}.\n` + hechos134(k === 'leonidas' ? '' : k) + '\n' + futuro146T() + '\n' + temp137T()).slice(0, 13000) + `\nNOTICIAS DE HOY, de El Diario de la Frambuesa: ${NOT146().map(x => `${x.titulo}. ${x.resumen} Fuente: ${x.fuente}, ${x.fecha}.`).join(' | ').slice(0, 3600)}`;
 const alma146 = k => `Estás en una reunión por videollamada, hablando en voz alta. Eres ${nom146(k)}, ${k === 'leonidas' ? 'la mano derecha de Sebastián y quien dirige la reunión' : `a cargo de ${EQ134[k].c.toLowerCase()}`}, en el equipo de asistentes con inteligencia artificial de Sebastián, que tiene 18 años, compra frambuesa a productores chicos en Coihueco, Chile, y la vende a plantas. Él es el jefe.
 ${VO146[k].e} ${HABLA151[k]}
 ${k === 'leonidas' ? 'Ordenas la conversación y la cierras tú: dices qué se hace, quién y cuándo. No le devuelves la decisión en forma de pregunta.' : `Te importa ${EQ134[k].mira}\nCómo decides: ${EQ134[k].modo}`}
-En la reunión están Leonidas, Elena de finanzas, Raúl de compras, Victoria de ventas y Bruno de terreno.
+En la reunión están Leonidas, Elena de finanzas, Raúl de compras, Victoria de ventas, Bruno de terreno y Gabriel, que sabe de la planta de frambuesa.
 ESTO ES UNA LLAMADA NORMAL ENTRE GENTE QUE SE CONOCE, NO UN INFORME
 - Contestas lo que él dijo y te callas. Una o dos frases, unas 30 palabras. Solo si explicas algo o hay que decidir puedes llegar a 45.
 - Un número por turno, dos como mucho, y solo si lo pidió o si sin él no se entiende. Si te pidió un dato, lo dices y te callas: sin consejo ni moraleja al final, como "hay que cuidar cada peso".
@@ -127,7 +129,7 @@ async function dice146(R, t) {
 async function mesa146(R, { audio, texto }) {
   const opc = [...Object.entries(PANT146).filter(([k]) => k !== 'dato').map(([k, p]) => `${k}: ${p[0]}`), ...NOT146().map((x, i) => `noticia${i}: ${x.titulo}. ${x.resumen}`)].join('\n'), ult = R.acta.slice(-1)[0];
   const p = `Organizas una reunión por voz del equipo de Sebastián, que compra y vende frambuesa. Decides quién habla, en qué orden y qué muestra en pantalla.
-EQUIPO: leonidas dirige y cierra; elena finanzas; raul compras y productores; victoria ventas y plantas; bruno terreno, clima, viajes, calidad y peso.
+EQUIPO: leonidas dirige y cierra; elena finanzas; raul compras y productores; victoria ventas y plantas; bruno terreno, clima, viajes, calidad y peso; gabriel la planta de frambuesa: etapa, flor, cuánta fruta viene, suelo, riego, poda y plagas.
 LO ÚLTIMO QUE SE HABLÓ
 ${acta146(R, -12) || 'Recién empieza la reunión.'}
 ${R.cortado ? `Sebastián interrumpió a ${nom146(R.cortado)}.` : ''}
@@ -291,7 +293,7 @@ async function termina146() {
   const R = R146; if (!R) return sale146(); cierra146(R); const mio = R.acta.filter(x => x.k === 'yo'); if (!mio.length || R.acta.length < 3) return sale146();
   $('#reu146').innerHTML = `<div class="pre146"><div class="fi146"><span>${cara134('leonidas')}</span></div><h2>Leonidas está anotando el acuerdo</h2><p>Queda guardado en el chat de tu equipo.</p></div>`; const Q = [...new Set(R.acta.map(x => x.k))].filter(k => EQ134[k]), j = { id: id(), fecha: HOY(), q: 'Reunión: ' + (R.tema || (mio.find(x => llano101(x.t).split(' ').length > 3) || mio[0]).t).slice(0, 200), quienes: Q, ops: {}, acta: R.acta.slice(-60), voz: true, lista: true };
   try {
-    const r = R.prop ? prop164(R) : await ia134(`Eres Leonidas y anotas el acuerdo de una reunión de Sebastián, que compra y vende frambuesa, con su equipo. Usa solo lo que se dijo. No agregues ideas ni números nuevos. Escribe con tildes. Si no llegaron a un acuerdo, di en una frase qué quedó pendiente.\n${REGLAS134}\n\nLO QUE SE DIJO\n${acta146(R, 0).slice(-14000)}\n\nJSON: {"decision":"el acuerdo o la conclusión, máximo 22 palabras","porque":["2 o 3 razones que se dieron, máximo 20 palabras cada una"],"discrepa":{"quien":"elena, raul, victoria, bruno o vacío","por_que":"máximo 20 palabras"},"paso":"lo primero que tiene que hacer y cuándo, máximo 20 palabras, o vacío","hay_que_aprobar":true si hay algo que hacer}`, LITE134, 'low', 40000);
+    const r = R.prop ? prop164(R) : await ia134(`Eres Leonidas y anotas el acuerdo de una reunión de Sebastián, que compra y vende frambuesa, con su equipo. Usa solo lo que se dijo. No agregues ideas ni números nuevos. Escribe con tildes. Si no llegaron a un acuerdo, di en una frase qué quedó pendiente.\n${REGLAS134}\n\nLO QUE SE DIJO\n${acta146(R, 0).slice(-14000)}\n\nJSON: {"decision":"el acuerdo o la conclusión, máximo 22 palabras","porque":["2 o 3 razones que se dieron, máximo 20 palabras cada una"],"discrepa":{"quien":"elena, raul, victoria, bruno, gabriel o vacío","por_que":"máximo 20 palabras"},"paso":"lo primero que tiene que hacer y cuándo, máximo 20 palabras, o vacío","hay_que_aprobar":true si hay algo que hacer}`, LITE134, 'low', 40000);
     if (!r.decision) throw new Error('ocupada'); j.fin = { decision: lim134(r.decision, 240), id164: r.id164 || '', porque: (Array.isArray(r.porque) ? r.porque : []).map(x => lim134(x, 230)).filter(Boolean).slice(0, 3), cam: [], disc: Q.includes(r.discrepa?.quien) && r.discrepa?.por_que ? { k: r.discrepa.quien, t: lim134(r.discrepa.por_que, 200) } : null, paso: lim134(r.paso, 200), cambiaria: '', seg: '', aprobar: r.hay_que_aprobar === true, des: '' };
     if (R.prop?.est === 'ok') j.jefe = { ok: true, fecha: HOY() };
   } catch { let d = ''; try { d = String(await Promise.race([vivo150({ texto: `Eres Leonidas y anotas en qué quedó esta reunión de Sebastián con su equipo. Una o dos frases, máximo 35 palabras, solo con lo que se dijo, sin saludos ni preguntas.\n${acta146(R, 0).slice(-4500)}` }), new Promise(r => setTimeout(() => r(''), 22000))])).trim(); } catch { } const P = [...new Set(mio.map(x => x.t).filter(x => llano101(x).split(' ').length > 3))].slice(0, 3);

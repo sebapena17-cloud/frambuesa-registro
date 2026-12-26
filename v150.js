@@ -96,11 +96,11 @@ async function charla150(j, k) {
 // ¿Es una duda, o hay que decidir algo? La duda la contesta el que más sabe
 async function quien150(j) {
   const t = llano101(j.q); if (/^(hola|buenas|gracias|muchas gracias|ok|ya|dale)\b.{0,12}$/.test(t)) return 'leonidas'; if (/^no me convence|\b(todos|el equipo|discutan|debatan|entre ustedes|consejo)\b/.test(t)) return '';
-  const de = { elena: /elena/, raul: /raul/, victoria: /victoria/, bruno: /bruno/ }, n = OP134.find(k => new RegExp('^(oye |hola |y )?' + de[k].source + '\\b|\\b' + de[k].source + '$').test(t)); if (n) return n;
+  const de = { elena: /elena/, raul: /raul/, victoria: /victoria/, bruno: /bruno/, gabriel: /gabriel/ }, n = OP134.find(k => new RegExp('^(oye |hola |y )?' + de[k].source + '\\b|\\b' + de[k].source + '$').test(t)); if (n) return n;
   const r = await ia134(`Eres Leonidas, la mano derecha de Sebastián, que compra y vende frambuesa. Decide cómo se contesta su pregunta.
 "duda": pide un dato, una cuenta, qué significa algo, cómo se hace algo en la app o un trámite, que le escriban un mensaje, algo de afuera, un tema personal o cualquier cosa que una sola persona contesta bien. Es lo más común.
 "junta": hay que decidir algo con plata o riesgo, armar un plan, mejorar el negocio, negociar, o buscar la causa de fondo de un problema.
-Quién contesta una duda: elena, plata, deudas, préstamo, IVA, SII, pagos; raul, productores, compras, trato con la gente; victoria, plantas, ventas, precios de afuera, análisis de calidad; bruno, clima, cosecha, cultivo, viajes, vehículos, peso, cajas; leonidas, la app, mensajes, temas personales y todo lo demás.
+Quién contesta una duda: elena, plata, deudas, préstamo, IVA, SII, pagos; raul, productores, compras, trato con la gente; victoria, plantas, ventas, precios de afuera, análisis de calidad; bruno, clima, qué día cosechar, viajes, vehículos, peso; gabriel, la planta de frambuesa, la flor, cuánta fruta viene, la temporada, riego, poda, suelo, plagas y hongos; leonidas, la app, mensajes, temas personales y todo lo demás.
 ${previa134(j)}
 PREGUNTA: ${j.q}
 JSON: {"tipo":"duda" o "junta","quien":"uno solo"}`, LITE134, 'minimal', 15000);

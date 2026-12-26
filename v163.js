@@ -154,7 +154,7 @@ busca149 = (_b => async function (q, antes) {
 let SOLO163 = '';
 aporta161 = (_a => function (q, r) { return SOLO163 && llano101(q) === SOLO163 || r?.solo || !mio163(q) && !TI162.test(llano101(q)) || web163(llano101(q)) || /\b(febrero|marzo|enero|futuro|ganaria\w*|si (llevo|vendo|compro|junto|pago|entrego))\b/.test(llano101(q)) ? null : (x => { const p = x && prod101(llano101(q)); return p && !llano101(x.t).includes(llano101(p.nombre).split(' ')[0]) ? null : x; })(_a.apply(this, arguments)); })(aporta161);
 // Si nombra a alguien, contesta esa persona
-const llama163 = q => { const t = llano101(q), m = /^(?:oye |hola |ya |y |a ver )*(leonidas|elena|raul|victoria|bruno)\b|\b(leonidas|elena|raul|victoria|bruno)$/.exec(t); return m ? m[1] || m[2] : ''; };
+const llama163 = q => { const t = llano101(q), m = /^(?:oye |hola |ya |y |a ver )*(leonidas|elena|raul|victoria|bruno|gabriel)\b|\b(leonidas|elena|raul|victoria|bruno|gabriel)$/.exec(t); return m ? m[1] || m[2] : ''; };
 mesa146 = (_m => async function (R, o) { const m = await _m.apply(this, arguments); try { const k = llama163(m?.dijo || ''); if (k && m.T?.length && !m.fin && m.T[0].k !== k) { const i = m.T.findIndex(x => x.k === k); if (i > 0) m.T.unshift(...m.T.splice(i, 1)); else m.T[0] = { ...m.T[0], k }; m.T = m.T.filter((x, j, L) => !j || L[j - 1].k !== x.k); }
   if (m?.T?.length && m.tipo === 'dato' && !m.busca && !m.fin && m.T[0].que) m.T[0] = { ...m.T[0], que: `${m.T[0].que} No partas con que no tienes el dato: parte por tu mejor aproximado o por lo más probable, salvo que sea algo personal de otra persona.` }; } catch (e) { console.error('v163', e); } return m; })(mesa146);
 // Un por qué lo explican dos, no los cuatro

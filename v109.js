@@ -6,8 +6,8 @@ const DIB_ANT = 'fr-dib-antiguo', dib109 = () => !localStorage.getItem(DIB_ANT);
 // ---------- Cajas: razona con cada entrega ----------
 // Compara la última entrega (también la que se está anotando) con lo que esa persona traía antes. Si viene entregando más, pide más
 // cajas aunque ya le haya dejado esta semana. Si viene bajando, pide menos. Siempre deja al menos para la próxima entrega.
-function ritmo110(pid, nueva) {   // nueva: { id, fecha, bandejas } de la compra a medio anotar
-  const h = HOY(), dom = new Date(h + 'T12:00').getDay() === 0, act = dom ? masDias(h, 1) : lunes(h), G = {};
+function ritmo110(pid, nueva, prox) {   // nueva: { id, fecha, bandejas } de la compra a medio anotar
+  const h = HOY(), dom = new Date(h + 'T12:00').getDay() === 0, act = prox || dom ? masDias(lunes(h), 7) : lunes(h), G = {};
   S.compras.filter(c => c.prodId === pid && c.fecha <= h && enTemporada(c) && c.id !== nueva?.id && num(c.bandejas)).concat(nueva && num(nueva.bandejas) ? [nueva] : []).forEach(c => { G[c.fecha] = (G[c.fecha] || 0) + num(c.bandejas); });
   const D = Object.entries(G).map(([f, n]) => ({ f, n })).sort((a, b) => a.f.localeCompare(b.f)); if (!D.length) return null;
   const pro = L => L.length ? L.reduce((a, x, k) => a + x.n * (k + 1), 0) / (L.length * (L.length + 1) / 2) : 0;   // las más nuevas pesan más; un solo día bueno sube a medias, dos seguidos suben completo
@@ -16,8 +16,8 @@ function ritmo110(pid, nueva) {   // nueva: { id, fecha, bandejas } de la compra
   const vez = tend > 0 ? (sigue ? ult.n * 1.15 : (2 * ult.n + usual) / 3) : tend < 0 ? (ult.n + usual) / 2 : (usual + ult.n) / 2;
   const hechas = D.filter(x => x.f >= act).length, W = {}; D.filter(x => x.f < act).forEach(x => { const k = lunes(x.f); W[k] = (W[k] || 0) + 1; });
   const F0 = [...S.compras, ...S.ventas].filter(enTemporada).map(x => x.fecha).sort()[0], ks = Object.keys(W).sort(), ll = ks.filter(k => !(k === lunes(F0) && diasEntre(k, F0) > 1)), us = (ll.length ? ll : ks).slice(-3);
-  const veces = Math.max(hechas, us.length ? Math.round(pro(us.map(k => ({ n: W[k] })))) : 2), dias = dom ? 7 : 6 - diasEntre(act, h), quedan = Math.max(1, Math.min(dias, veces - hechas));
-  return { ult: ult.n, usual, tend, vez, quedan, meta: Math.max(Math.ceil(vez * quedan * (1 + etapa98().r) - .001), tend > 0 ? Math.ceil(ult.n * 1.1) : 0), usado: suma(D.filter(x => x.f >= act), x => x.n) };
+  const veces = Math.max(hechas, us.length ? Math.round(pro(us.map(k => ({ n: W[k] })))) : 2), dias = dom || prox ? 7 : 6 - diasEntre(act, h), quedan = Math.max(1, Math.min(dias, veces - hechas));
+  return { veces, reserva: etapa98().r, D, ult: ult.n, usual, tend, vez, quedan, meta: Math.max(Math.ceil(vez * quedan * (1 + etapa98().r) - .001), tend > 0 ? Math.ceil(ult.n * 1.1) : 0), usado: suma(D.filter(x => x.f >= act), x => x.n) };
 }
 const dejo110 = (pid, sin) => { const a = lunes(HOY()); return suma(S.compras.filter(c => c.prodId === pid && c.id !== sin && c.fecha >= a && c.fecha <= HOY()), c => num(c.bDejadas)) + suma(S.cajas.filter(m => m.quien === 'p:' + pid && m.mov === 'entregue' && !m.cierre && m.tipo !== 'Pallet' && m.fecha >= a && m.fecha <= HOY()), m => num(m.n)); };
 // Lo que falta dejarle. Si ya le dejó esta semana y le alcanza para la próxima, no se insiste, salvo que venga entregando más.

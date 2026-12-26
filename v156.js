@@ -6,7 +6,7 @@ const visto156 = ok => `<svg class="vi156${ok ? ' ok' : ''}" viewBox="0 0 20 12"
 const hora156 = t => { const d = new Date(t); return isNaN(d) ? '' : `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const ms156 = j => { const n = parseInt(String(j.id || '').slice(0, 8), 36); return n > 1.7e12 && n < 2.2e12 ? n : 0; };   // la hora va guardada en el número de cada pregunta
 const dia156 = f => f === HOY() ? 'Hoy' : f === masDias(HOY(), -1) ? 'Ayer' : cap154(tNom(f));
-const NOM156 = { leonidas: '#A8124A', elena: '#1F6FA8', raul: '#23804A', victoria: '#B8500F', bruno: '#6F50B0', ines: '#5A6473' };
+const NOM156 = { leonidas: '#A8124A', elena: '#1F6FA8', raul: '#23804A', victoria: '#B8500F', bruno: '#6F50B0', gabriel: '#B02A48', ines: '#5A6473' };
 const V156 = { lista: false, vuelve: false };
 
 // ---------- Globos ----------
@@ -31,7 +31,7 @@ V156.n101 = P101.L.length;
 
 // ---------- Lista de chats ----------
 const ult156 = k => { if (k === 'leonidas') { const x = P101.L[P101.L.length - 1]; return x ? { t: x.r ? `${x.r.t}: ${x.r.n}` : lim107 ? String(x.ia || x.q).replace(/[*#]/g, '') : x.q, h: x.h || 0 } : null; } const L = jun134().filter(j => k === 'grupo' ? !j.solo : j.solo === k), j = L[L.length - 1]; return j ? { t: `${k === 'grupo' && !j.run ? nom150(j.uno || 'leonidas') + ': ' : ''}${j.run ? 'escribiendo…' : corta156(j)}`, h: ms156(j) } : null; };
-const DE156 = { leonidas: 'Tu consejero, pregúntale lo que sea', elena: 'Ganancia, deudas y plata', raul: 'Productores, precios y confianza', victoria: 'Plantas y a quién venderle', bruno: 'Clima, cosecha, viajes y peso' };
+const DE156 = { leonidas: 'Tu consejero, pregúntale lo que sea', elena: 'Ganancia, deudas y plata', raul: 'Productores, precios y confianza', victoria: 'Plantas y a quién venderle', bruno: 'Clima, viajes y peso', gabriel: 'La planta, la flor y cuánta fruta viene' };
 const grupo156 = () => `<span class="gr156">${['leonidas', 'elena', 'raul', 'bruno'].map(k => `<span>${cara134(k)}</span>`).join('')}</span>`;
 function lista156() {
   const fila = (k, n, av) => { const u = ult156(k), d = u?.h ? new Date(u.h) : null, f = d ? new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) : ''; return `<button type="button" class="fc156" onclick="entra156('${k}')">${av}<span><b>${n}</b><small>${esc(u ? u.t : DE156[k] || 'Pregúntales y opinan todos')}</small></span><i>${f ? f === HOY() ? hora156(d) : dia156(f) : ''}</i></button>`; };
@@ -42,7 +42,7 @@ function atras156() { if (V156.lista) return cerrar134(); V156.lista = true; J13
 cerrar101 = (_c => function () { const r = _c.apply(this, arguments); if (V156.vuelve) { V156.vuelve = false; if (!V156.salta) { hojaEquipo(); V156.lista = true; J134.solo = ''; sala134(); } } return r; })(cerrar101);
 function cabeza156() {
   const h = $('#sala134>header'); if (!h) return; const run = jun134().find(j => j.run && (J134.solo ? j.solo === J134.solo : !j.solo)), k = J134.solo, P = run?.piensan || [];
-  const s = run ? (k ? 'escribiendo…' : P.length > 1 ? `${P.map(nom150).join(', ').replace(/, ([^,]+)$/, ' y $1')} están escribiendo…` : `${nom150(P[0] || run.uno || 'leonidas')} está escribiendo…`) : k ? EQ134[k].c : 'Leonidas, Elena, Raúl, Victoria, Bruno';
+  const s = run ? (k ? 'escribiendo…' : P.length > 1 ? `${P.map(nom150).join(', ').replace(/, ([^,]+)$/, ' y $1')} están escribiendo…` : `${nom150(P[0] || run.uno || 'leonidas')} está escribiendo…`) : k ? EQ134[k].c : 'Leonidas, Elena, Raúl, Victoria, Bruno, Gabriel';
   const z = V156.lista ? `<b class="gd156">Chats</b><button type="button" class="vd156" onclick="hojaReunion()">${ic156('video', 22)}<span>Videollamada</span></button><button type="button" class="ci156" aria-label="Cerrar" onclick="cerrar134()">${ic156('x')}</button>` : `<button type="button" class="ci156" aria-label="Volver a los chats" onclick="atras156()">${ic156('atras', 26)}</button>${k ? `<span class="ca134">${cara134(k)}</span>` : grupo156()}<div><b>${k ? nom150(k) : 'Tu equipo'}</b><small class="${run ? 'es' : ''}" role="status">${s}</small></div><button type="button" class="vd156" onclick="hojaReunion()">${ic156('video', 22)}<span>Llamar</span></button>`;
   if (h._z !== z) { h._z = z; h.innerHTML = z; }
 }
@@ -66,7 +66,7 @@ hojaPregunta = (_h => function () {
 
 // Con el cupo gratis agotado no se pierde tiempo preguntándole a la IA quién contesta: se elige por el tema
 const tema156 = q => { const t = llano101(q), ar = area159(q); if (ar) return ar; return /\b(clima|lluvia|lluev\w+|cosech\w+|viaj\w+|petroleo|pesa|peso|flete|camion\w*|furgon)\b/.test(t) ? 'bruno' : /\b(planta|vitafood|huerto|vend\w+|dolar|europa|mercado)\b/.test(t) ? 'victoria' : /\b(productor\w*|marina|ana|tono|oscar|maria|alberto|precio|le pago|pagarle)\b/.test(t) ? 'raul' : /\b(plata|deuda|deb[eo]n?|prestamo|iva|sii|gan\w+|gasto\w*|caja)\b/.test(t) ? 'elena' : 'leonidas'; };
-quien150 = (_q => async function (j) { const t = llano101(j.q); if (Date.now() - TOPE150 < 6e5 && !/^no me convence|\b(todos|el equipo|discutan|debatan|consejo|elena|raul|victoria|bruno)\b/.test(t) && t.split(' ').length > 2) return tema156(j.q); try { return await _q.apply(this, arguments); } catch (e) { if (e.message !== 'limite') throw e; return tema156(j.q); } })(quien150);
+quien150 = (_q => async function (j) { const t = llano101(j.q); if (Date.now() - TOPE150 < 6e5 && !/^no me convence|\b(todos|el equipo|discutan|debatan|consejo|elena|raul|victoria|bruno|gabriel)\b/.test(t) && t.split(' ').length > 2) return tema156(j.q); try { return await _q.apply(this, arguments); } catch (e) { if (e.message !== 'limite') throw e; return tema156(j.q); } })(quien150);
 
 // ---------- Barra para escribir: micrófono si está vacía, avión si hay texto ----------
 function arma156(f, i, manda) {
