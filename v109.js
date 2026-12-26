@@ -40,18 +40,18 @@ function rec109() {
   if (!F || !$('#f_bDejadas') || !$('#cxtBox')) return;
   let c = $('#rec109');
   const ver = F._nuevo && F._prodOk && F.fecha >= lunes(HOY()) && F.fecha <= HOY();
-  const R = ver ? ritmo110(F.prodId, F) : null, db = $('#deboBox');
-  let h = '', tapa = false;
-  if (R) {
+  const R = ver ? ritmo110(F.prodId, F, prox170()) : null, db = $('#deboBox');
+  let h = fin170(), tapa = !!h;
+  if (R && !h) {
     const lleva = de95(F) === 'el' ? 0 : num(F.bandejas), queda = Math.max(0, tiene98(F.prodId) - lleva), dada = num(F.bDejadas), nom = esc(prod(F.prodId).nombre.trim().split(' ')[0]), dejo = dejo110(F.prodId, F.id);
     const pide = pide110(R, queda, dejo), falta = Math.max(0, pide - dada), debo = Math.max(0, -saldoCajas('p:' + F.prodId)), casa = stockCajas().n;
-    const us = Math.round(R.usual), por = R.tend > 0 ? `Viene entregando más: ${num(F.bandejas) ? 'hoy trae' : 'la última vez trajo'} ${R.ult} y antes traía ${us}. ` : R.tend < 0 ? `Viene bajando: ${num(F.bandejas) ? 'hoy trae' : 'la última vez trajo'} ${R.ult} y antes traía ${us}. ` : '';
+    const us = Math.round(R.usual), por = R.avisa ? '' : R.tend > 0 ? `Viene entregando más: ${num(F.bandejas) ? 'hoy trae' : 'la última vez trajo'} ${R.ult} y antes traía ${us}. ` : R.tend < 0 ? `Viene bajando: ${num(F.bandejas) ? 'hoy trae' : 'la última vez trajo'} ${R.ult} y antes traía ${us}. ` : '';
     if (dada && !falta) { h = `<div class="ok"><b>Le dejas ${cj98(dada)}</b><button type="button" onclick="poner109('',0)">Quitar</button></div>`; tapa = debo <= dada; }
     else if (falta) {
       tapa = debo <= falta;
-      h = `<div class="pi"><p><b>Déjale ${cj98(falta)}${dada ? ' más' : ''}</b><span>${por}${queda ? `Le quedan ${queda}. ` : 'No le quedan. '}Así le alcanza ${R.quedan > 1 ? 'la semana' : 'para la próxima'}.${debo && tapa ? ` Ahí van las ${debo} que le debes.` : ''}${casa !== null && casa < falta ? ` En tu casa hay ${Math.max(0, casa)}.` : ''}</span></p>
+      h = `<div class="pi"><p><b>Déjale ${cj98(falta)}${dada ? ' más' : ''}</b><span>${por}${queda ? `Le queda${queda === 1 ? '' : 'n'} ${queda}. ` : 'No le quedan. '}${R.prox169 ? `Para toda la otra semana necesita ${R.meta}.` : `Así le alcanza ${R.quedan > 1 ? 'la semana' : 'para la próxima'}.`}${debo && tapa ? (debo === 1 ? ' Ahí va la que le debes.' : ` Ahí van las ${debo} que le debes.`) : ''}${casa !== null && casa < falta ? ` En tu casa hay ${Math.max(0, casa)}.` : ''}</span></p>
       <div>${S.cfg.tiposCaja.map(t => `<button type="button" onclick="poner109('${esc(t)}',${dada + falta})" aria-label="Le dejo ${falta} ${esc(falta === 1 ? t.toLowerCase() : pl(t))}">${caja108(...COL108(t))}<b>${falta} ${esc(falta === 1 ? t.toLowerCase() : pl(t))}</b></button>`).join('')}</div></div>`;
-    } else if (!dejo) h = `<div class="ok ya"><b>A ${nom} le alcanzan las cajas</b></div>`;
+    } else if (!dejo || R.prox169) h = `<div class="ok ya"><b>No le dejes cajas</b><span>Necesita ${R.meta}${R.prox169 ? ' para la otra semana' : ''}, tiene ${queda}${R.avisa < 0 && queda > R.meta ? `. Recógele ${queda - R.meta}` : ''}</span></div>`;
   }
   if (db) db.style.display = tapa ? 'none' : '';
   if (!h) { c?.remove(); return; }
