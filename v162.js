@@ -1,21 +1,41 @@
 'use strict';
 // v162: el tiempo completo de Coihueco, hora por hora: humedad, temperatura, viento, nubes y sol. El equipo lo revisa solo y contesta con eso.
 // También: "búscalo tú" se cumple, quién deja pérdida, y la app se actualiza sola al abrirla.
-let H162 = null; try { H162 = JSON.parse(localStorage.getItem('fr-hora') || 'null'); } catch { }
-const U162 = 'https://api.open-meteo.com/v1/forecast?latitude=-36.63&longitude=-71.83&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_gusts_10m,cloud_cover&hourly=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_gusts_10m,cloud_cover,uv_index&daily=sunrise,sunset&timezone=America%2FSantiago&past_days=1&forecast_days=7';
+let H162 = null; try { H162 = JSON.parse(localStorage.getItem('fr-hora') || 'null'); if (H162?.v !== 2) H162 = null; } catch { }
+// Temperatura: promedio de los tres pronósticos que menos fallan aquí (Europa, Alemania y Reino Unido). Medido contra San Ignacio y el aeropuerto de Chillán, 3.000 horas entre dic 2025 y dic 2026: de un día para otro falla 1,1° en promedio; con uno solo, 1,3°.
+const MO162 = ['ecmwf_ifs', 'icon_seamless', 'ukmo_seamless'], ME162 = [['may', 'San Ignacio'], ['air', 'Chillán']];
+const U162 = 'https://api.open-meteo.com/v1/forecast?latitude=-36.63,-36.82806,-36.5825&longitude=-71.83,-71.86694,-72.0314&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m,wind_gusts_10m,cloud_cover,uv_index&daily=sunrise,sunset&timezone=America%2FSantiago&past_days=1&forecast_days=7&models=best_match,' + MO162.join(',');
+// Lo que los tres se equivocan siempre a esa hora: de madrugada dan de más y al atardecer de menos
+const SES162 = [.2, .3, .4, .4, .5, .6, .6, .5, .3, .1, .2, .3, .3, .4, .5, .3, .1, -.1, -.3, -.6, -.6, -.5, -.2, 0], vap162 = t => Math.exp(17.625 * t / (243.04 + t)), r162 = x => x === null || x === undefined || !Number.isFinite(x) ? null : Math.round(x * 10) / 10;
 let VA162 = null;
-// d[fecha][hora] = [grados, humedad, mm de esa hora, viento, ráfaga, nubes, uv]
+function pro162(H, n, i, M = MO162) { const L = M.map(m => H[`${n}_${m}`]?.[i]).filter(Number.isFinite); return L.length ? L.reduce((a, b) => a + b, 0) / L.length : H[n + '_best_match']?.[i] ?? H[n]?.[i] ?? null; }
+// d[fecha][hora] = [grados, humedad, mm de esa hora, viento, ráfaga, nubes, uv, sensación térmica]
 function lee162(j) {
-  const H = j.hourly, d = {}, I = {}, r = x => x === null || x === undefined ? null : Math.round(x * 10) / 10; H.time.forEach((t, i) => { I[t] = i; });
-  H.time.forEach((t, i) => { const s = i + 1 < H.time.length ? i + 1 : i; (d[t.slice(0, 10)] ||= [])[+t.slice(11, 13)] = [r(H.temperature_2m[i]), r(H.relative_humidity_2m[i]), r(H.precipitation[s]), r(H.wind_speed_10m[i]), r(H.wind_gusts_10m[i]), r(H.cloud_cover[i]), r(H.uv_index[i])]; });
-  const c = j.current || {}, s = {}; (j.daily?.time || []).forEach((f, i) => { s[f] = [j.daily.sunrise[i].slice(11), j.daily.sunset[i].slice(11)]; });
-  return { h: Date.now(), d, s, c: [r(c.temperature_2m), r(c.relative_humidity_2m), r(c.precipitation), r(c.wind_speed_10m), r(c.wind_gusts_10m), r(c.cloud_cover)] };
+  const J = Array.isArray(j) ? j : [j], casa = J.length > 1, H = J[0].hourly, T = H.time, d = {}, b = {}, s = {}, e = {}, ms = t => Date.parse(t + ':00Z') - (J[0].utc_offset_seconds || 0) * 1000, hoy = new Date().toLocaleDateString('sv-SE'), una = (n, i) => H[n + '_best_match']?.[i] ?? H[n]?.[i];
+  T.forEach((t, i) => {
+    const f = t.slice(0, 10), h = +t.slice(11, 13), m = pro162(H, 'temperature_2m', i); if (m === null) return; const g = m - (casa ? SES162[h] : 0), m2 = pro162(H, 'temperature_2m', i, MO162.slice(0, 2)), u = pro162(H, 'relative_humidity_2m', i, MO162.slice(0, 2)), se = pro162(H, 'apparent_temperature', i), hu = u === null ? null : Math.min(100, u * vap162(m2) / vap162(g)), si = se === null ? null : se + g - m;
+    (d[f] ||= [])[h] = [r162(g), r162(hu), r162(una('precipitation', i + 1 < T.length ? i + 1 : i)), r162(pro162(H, 'wind_speed_10m', i)), r162(pro162(H, 'wind_gusts_10m', i)), r162(pro162(H, 'cloud_cover', i)), r162(una('uv_index', i)), r162(si)];
+    if (f >= hoy) (b[f] ||= [])[h] = [g, hu, si, ms(t)];
+  });
+  Object.keys(b).sort().slice(2).forEach(f => delete b[f]);
+  const D = J[0].daily || {}, S = D.sunrise_best_match || D.sunrise || [], P = D.sunset_best_match || D.sunset || []; (D.time || []).forEach((f, i) => { if (S[i]) s[f] = [S[i].slice(11), P[i].slice(11)]; });
+  if (casa) ME162.forEach(([k], n) => { const G = J[n + 1]?.hourly; if (G) { e[k] = {}; G.time.forEach((t, i) => { const x = ms(t), m = pro162(G, 'temperature_2m', i); if (m !== null && Math.abs(x - Date.now()) < 12 * 36e5) e[k][x] = r162(m - SES162[+t.slice(11, 13)]); }); } });
+  const x = { v: 2, h: Date.now(), d, b, s, e, c: [] }; ahora162(x); return x;
+}
+// Corrige las próximas horas con lo que marcan los termómetros: la mitad de la diferencia ahora, y cada hora pesa menos. Medido entre las dos estaciones: baja el error de 1,0° a 0,9°.
+function ahora162(H) {
+  if (!H?.b) return; const n = Date.now(), M = typeof M123 !== 'undefined' && M123?.e || {}, L = [];
+  if (H.e) ME162.forEach(([k, nom]) => { const u = (M[k] || []).filter(x => n - x[0] < 3.2 * 36e5 && x[0] <= n + 6e5 && Number.isFinite(x[1]) && Number.isFinite(H.e[k]?.[x[0]])).at(-1); if (u && Math.abs(u[1] - H.e[k][u[0]]) <= 6) L.push([nom, u[1], u[0], u[1] - H.e[k][u[0]]]); });
+  const R = L.length ? L.reduce((a, x) => a + x[3], 0) / L.length : 0, t0 = L.length ? L.reduce((a, x) => a + x[2], 0) / L.length : n, A = [];
+  Object.entries(H.b).forEach(([f, B]) => B.forEach((x, h) => { if (!x || !H.d[f]?.[h]) return; const k = R * .5 * Math.exp(-Math.abs(x[3] - t0) / 36e5 / 3), g = x[0] + k, hu = x[1] === null ? null : Math.min(100, x[1] * vap162(x[0]) / vap162(g)), si = x[2] === null ? null : x[2] + k; H.d[f][h][0] = r162(g); H.d[f][h][1] = r162(hu); H.d[f][h][7] = r162(si); A.push([x[3], [g, hu, null, H.d[f][h][3], H.d[f][h][4], H.d[f][h][5], si], H.d[f][h][2]]); }));
+  const a = A.filter(x => x[0] <= n).at(-1), z = A.find(x => x[0] > n); if (a) { const p = z ? Math.min(1, (n - a[0]) / 36e5) : 0; H.c = a[1].map((v, i) => i === 2 ? a[2] : v === null ? null : r162(z && z[1][i] !== null ? v + (z[1][i] - v) * p : v)); }
+  H.m = L.map(x => x.slice(0, 3)); H.a = n;
 }
 function trae162(min = 20) {
   if (VA162) return VA162; if (H162 && Date.now() - H162.h < min * 6e4) return Promise.resolve();
   return VA162 = (async () => { try { const r = await fetch(U162, { cache: 'no-store', signal: AbortSignal.timeout(8000) }); if (r.ok) { const x = lee162(await r.json()); if (Object.keys(x.d).length > 3) { H162 = x; localStorage.setItem('fr-hora', JSON.stringify(x)); } } } catch { } finally { VA162 = null; } })();
 }
-const TI162 = /\b(clima|tiempo|pronostico|humed\w*|rocio|mojad\w*|sec[ao]s?|secar\w*|niebla|neblina|viento\w*|ventoso|ventolera|rafagas?|temperaturas?|grados|calor|caluroso|frio|heladas?|helar|maxima|minima|nublado|nubes|despejado|sol|soleado|uv|lluev\w*|llov\w*|lluvias?|llovizna\w*|chispe\w*|agua|cosech\w*|como (viene|va a estar|estara|esta) (la semana|el dia)|sacar (la )?fruta|sac(an|a|en|ar|aran) (la )?(fruta|frambuesa))\b/;
+const TI162 = /\b(clima|tiempo|pronostico|humed\w*|rocio|mojad\w*|sec[ao]s?|secar\w*|niebla|neblina|viento\w*|sensacion(?:es)?|termicas?|cuantos? (?:grados )?se (?:sienten?|sentira|va a sentir)|se (?:siente|sentira|va a sentir)(?= (?:afuera|el (?:calor|frio)|la temperatura|ahora|hoy|manana|a las?|en coihueco|a esta hora))|ventoso|ventolera|rafagas?|temperaturas?|grados|calor|caluroso|frio|heladas?|helar|maxima|minima|nublado|nubes|despejado|sol|soleado|uv|lluev\w*|llov\w*|lluvias?|llovizna\w*|chispe\w*|agua|cosech\w*|como (viene|va a estar|estara|esta) (la semana|el dia)|sacar (la )?fruta|sac(an|a|en|ar|aran) (la )?(fruta|frambuesa))\b/;
 const NO162 = /\b(cuanto tiempo|hace tiempo|mucho tiempo|poco tiempo|harto tiempo|a tiempo|con el tiempo|tiempo libre|perd\w+ (el )?tiempo|ahorr\w+ tiempo|tiempo (que )?(llevo|lleva|falta|demora|tengo)|por ?que|significa|afecta\w*|influye|dan[ao]|perjudica|que pasa si|precio|cuantos? (kilos|cajas)|kilos|cajas?|plaga|hongos?|variedad\w*|segunda|temporada|febrero|marzo|enero|conviene|plata|gan\w+|pag\w+)\b/;
 const FUERA162 = /\b(chillan|santiago|concepcion|temuco|los angeles|san carlos|pinto|polonia|serbia|europa|mexico|estados unidos|argentina|brasil|espana|peru)\b/;
 const cap162 = s => s.replace(/^./, c => c.toUpperCase()), hh162 = h => `las ${h}`, viva162 = () => H162 && Date.now() - H162.h < 6 * 36e5;
@@ -39,6 +59,14 @@ function seca162(f) {
 function manda162(f) {
   const s = seca162(f), ho = new Date().getHours(), cu = cap162(cuando162(f)); if (!s) return ''; if (s.no || !s.va) return `${s.x.t}. ${s.x.c}`;
   if (f === HOY() && ho >= s.b) return 'Por hoy ya terminó la hora de cosecha.'; if (f === HOY() && ho >= s.a) return `La fruta ya debiera estar seca: pueden cosechar hasta las ${s.b}.`; return `${cu} que cosechen de ${s.a} a ${s.b}. ${s.roc || s.a > 8 ? `Antes de las ${s.a} la fruta sigue mojada${s.roc ? ' por el rocío' : ''}.` : 'La fruta está seca desde temprano.'}`;
+}
+const SEN162 = /\b(sensacion(es)?|termicas?|sienten?|sentira|sentir)\b/;
+// Sensación térmica: lo que siente el cuerpo afuera con el viento, la humedad y el sol
+function siente162(base, f, ah) {
+  const cu = cuando162(f), c = H162.c, x = max162(de162(f, 7)), n = min162(de162(f, 7)); if (!x) return null; const a = ah && Number.isFinite(c[6]), d = a ? Math.round(c[6]) - Math.round(c[0]) : 0, G = de162(f, 0).find(y => y.h === x.h);
+  const por = d < 0 ? (c[3] >= 12 ? 'El viento la baja.' : 'El aire seco la baja.') : d > 0 ? 'El sol y la humedad la suben.' : 'Se siente igual a lo que marca el termómetro.';
+  return { ...base, t: a ? 'Sensación térmica ahora en Coihueco' : `Sensación térmica ${cu}`, n: a ? `${Math.round(c[6])}°` : `${Math.round(n.v)}° a ${Math.round(x.v)}°`, L: [...(a ? [['Temperatura', `${Math.round(c[0])}°`], ['Viento', `${Math.round(c[3])} km/h`], ['Humedad', `${Math.round(c[1])}%`]] : []), [`La más alta, a ${hh162(x.h)}`, `${Math.round(x.v)}°`], [`La más baja, a ${hh162(n.h)}`, `${Math.round(n.v)}°`]], nota: a ? por : '', tira: tira162(f, 7, '°'), tiT: 'Se siente',
+    voz: `NÚMERO QUE PIDE: ${a ? `ahora en Coihueco se siente como ${Math.round(c[6])} grados y el termómetro marca ${Math.round(c[0])}. ${por} Lo más alto se siente a ${hh162(x.h)}, como ${Math.round(x.v)}.` : `${cu} en Coihueco lo más caluroso se siente a ${hh162(x.h)}, como ${Math.round(x.v)} grados${G ? `, con ${Math.round(G.v)} en el termómetro` : ''}. Lo más frío, a ${hh162(n.h)}, como ${Math.round(n.v)}.`}` };
 }
 function tiempo162(preg) {
   const q = llano101(preg); if (!TI162.test(q) || NO162.test(q) || !viva162()) return null; if (FUERA162.test(q)) return false; const si = r => r.test(q);
@@ -71,17 +99,19 @@ function tiempo162(preg) {
   if (si(/viento|ventos|ventoler|rafaga/)) {
     const R = rango(4), w = hoy && ah ? c[3] : max162(de162(f, 3, 7, 21)).v, g = R.x; return { ...base, t: hoy && ah ? 'Viento ahora en Coihueco' : `Viento ${cu}`, n: `${Math.round(w)} km/h`, L: g ? [[`Ráfaga más fuerte, a ${hh162(g.h)}`, `${Math.round(g.v)} km/h`]] : [], nota: g && g.v >= 50 ? 'Es harto viento: afirma bien las cajas en la camioneta y tapa la fruta.' : 'No es viento que estorbe.', tira: tira162(f, 3, ''), voz: `NÚMERO QUE PIDE: el viento ${hoy && ah ? 'ahora está en' : `${cu} llega a`} ${Math.round(w)} kilómetros por hora.${g ? ` La ráfaga más fuerte, de ${Math.round(g.v)}, a ${hh162(g.h)}.` : ''} ${g && g.v >= 50 ? 'Hay que afirmar bien las cajas y tapar la fruta.' : 'No estorba.'}` };
   }
+  if (si(SEN162) && hoy && !si(/helad|helar/)) return siente162(base, f, ah);
+  if (si(SEN162)) return siente162(base, f, 0);
   if (si(/temperatura|grados|calor|frio|helad|helar|maxima|minima/)) {
     const x = max162(de162(f, 0)), n = min162(de162(f, 0)), he = si(/helad|helar/), hot = x.v >= 32; if (he) return { ...base, t: `Helada ${cu}`, n: n.v <= 0 ? 'Sí' : n.v <= 3 ? 'Puede ser' : 'No', mal: n.v <= 3 ? 1 : 0, L: [['La mínima', `${Math.round(n.v)}° a ${hh162(n.h)}`]], nota: '' };
-    return { ...base, t: hoy && ah ? 'Temperatura ahora en Coihueco' : `Temperatura ${cu}`, n: hoy && ah ? `${Math.round(c[0])}°` : `${Math.round(x.v)}°`, L: [[`Máxima, a ${hh162(x.h)}`, `${Math.round(x.v)}°`], [`Mínima, a ${hh162(n.h)}`, `${Math.round(n.v)}°`]], nota: hot ? 'Con ese calor la fruta se ablanda: que terminen temprano, déjala a la sombra y no te demores en el camino.' : 'No es calor que dañe la fruta. Igual tenla a la sombra.', tira: tira162(f, 0, '°') };
+    return { ...base, t: hoy && ah ? 'Temperatura ahora en Coihueco' : `Temperatura ${cu}`, n: hoy && ah ? `${Math.round(c[0])}°` : `${Math.round(x.v)}°`, L: [[`Máxima, a ${hh162(x.h)}`, `${Math.round(x.v)}°`], [`Mínima, a ${hh162(n.h)}`, `${Math.round(n.v)}°`], ...(hoy && ah && Number.isFinite(c[6]) ? [['Se siente', `${Math.round(c[6])}°`]] : [])], voz: `NÚMERO QUE PIDE: ${hoy && ah ? `ahora en Coihueco hay ${Math.round(c[0])} grados${Number.isFinite(c[6]) && Math.round(c[6]) !== Math.round(c[0]) ? ` y se siente como ${Math.round(c[6])}` : ''}. La máxima es de ${Math.round(x.v)} a ${hh162(x.h)}.` : `${cu} en Coihueco llega a ${Math.round(x.v)} grados a ${hh162(x.h)} y baja a ${Math.round(n.v)} a ${hh162(n.h)}.`}${hot ? ' Con ese calor la fruta se ablanda: que terminen temprano.' : ''}`, nota: hot ? 'Con ese calor la fruta se ablanda: que terminen temprano, déjala a la sombra y no te demores en el camino.' : 'No es calor que dañe la fruta. Igual tenla a la sombra.', tira: tira162(f, 0, '°') };
   }
   if (si(/nublad|nubes|despejad|soleado|\bsol\b|\buv\b/)) { const n = hoy && ah ? c[5] : suma(de162(f, 5, 9, 19), x => x.v) / 11, s = H162.s[f] || []; return { ...base, t: `Cielo ${hoy && ah ? 'ahora' : cu}`, n: n < 25 ? 'Despejado' : n < 70 ? 'Con algunas nubes' : 'Nublado', L: s.length ? [['Sale el sol', s[0]], ['Se esconde', s[1]]] : [], nota: manda162(f) }; }
   // Lluvia o el tiempo en general
   const d = dias112().find(x => x.f === f), hr = d?.hr, ll = (hr ? hr.map((x, h) => ({ h, v: x ? x[1] : 0, p: x ? x[0] / x[2] : 0 })) : de162(f, 2).map(x => ({ ...x, p: 1 }))).filter(x => x.v >= .1 && x.p >= .5 && (!hoy || x.h >= ho)), mm = suma(ll, x => x.v), hs = ll.length ? tramos126(ll.map(x => x.h)) : '', x = max162(de162(f, 0));
   if (si(/lluev|llov|lluvia|chispe|agua/)) return { ...base, t: `Lluvia ${hoy ? 'en lo que queda de hoy' : cu}`, n: ll.length ? `${coma135(Math.round(mm * 10) / 10)} mm` : 'No llueve', L: ll.length ? [['Llueve', hs]] : [['Humedad ' + (hoy ? 'ahora' : 'a las 7'), `${Math.round(hoy ? c[1] : D[7][1])}%`]], nota: manda162(f), voz: `NÚMERO QUE PIDE: ${cu} ${ll.length ? `llueve ${hs}, unos ${coma135(Math.round(mm * 10) / 10)} milímetros` : 'no se ve lluvia'}. ${manda162(f)}` };
   const n0 = ll.length ? `Llueve ${hs}` : 'Sin lluvia', g = max162(de162(f, 4, hoy ? Math.min(ho, 21) : 7, 21));
-  return { ...base, t: hoy ? 'El tiempo ahora en Coihueco' : `El tiempo ${cu}`, n: hoy ? `${Math.round(c[0])}°, ${n0.toLowerCase()}` : n0, L: [['Humedad ' + (hoy ? 'ahora' : 'a las 7'), `${Math.round(hoy ? c[1] : D[7][1])}%`], ['Máxima', `${Math.round(x.v)}°`], ...(g ? [['Viento más fuerte', `${Math.round(g.v)} km/h`]] : []), ...(d ? [['Cosechar', DIC112[d.vc ? 'duda' : d.v] || 'Ojo']] : [])], nota: manda162(f), tira: tira162(f, 1, '%'), tiT: 'Humedad',
-    voz: `NÚMERO QUE PIDE: ${hoy ? `ahora en Coihueco hay ${Math.round(c[0])} grados y ${Math.round(c[1])}% de humedad, ${ll.length ? `y llueve ${hs}` : 'y no se ve lluvia para hoy'}. La máxima es de ${Math.round(x.v)} grados.` : `${cu} ${ll.length ? `llueve ${hs}` : 'no llueve'}, con máxima de ${Math.round(x.v)} grados y ${Math.round(D[7][1])}% de humedad a las 7.`} ${manda162(f)}` };
+  return { ...base, t: hoy ? 'El tiempo ahora en Coihueco' : `El tiempo ${cu}`, n: hoy ? `${Math.round(c[0])}°, ${n0.toLowerCase()}` : n0, L: [...(hoy && Number.isFinite(c[6]) ? [['Se siente', `${Math.round(c[6])}°`]] : []), ['Humedad ' + (hoy ? 'ahora' : 'a las 7'), `${Math.round(hoy ? c[1] : D[7][1])}%`], ['Máxima', `${Math.round(x.v)}°`], ...(g ? [['Viento más fuerte', `${Math.round(g.v)} km/h`]] : []), ...(d ? [['Cosechar', DIC112[d.vc ? 'duda' : d.v] || 'Ojo']] : [])], nota: manda162(f), tira: tira162(f, 1, '%'), tiT: 'Humedad',
+    voz: `NÚMERO QUE PIDE: ${hoy ? `ahora en Coihueco hay ${Math.round(c[0])} grados, ${Number.isFinite(c[6]) ? `se siente como ${Math.round(c[6])}, ` : ''}con ${Math.round(c[1])}% de humedad, ${ll.length ? `y llueve ${hs}` : 'y no se ve lluvia para hoy'}. La máxima es de ${Math.round(x.v)} grados.` : `${cu} ${ll.length ? `llueve ${hs}` : 'no llueve'}, con máxima de ${Math.round(x.v)} grados y ${Math.round(D[7][1])}% de humedad a las 7.`} ${manda162(f)}` };
 }
 // ---------- Quién deja pérdida ----------
 function pierde162(preg) {

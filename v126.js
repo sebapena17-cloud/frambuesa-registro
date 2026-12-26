@@ -32,8 +32,8 @@ const _me126 = medido123; medido123 = function () {
   return h ? v.replace(/<\/div>$/, h + '</div>') : v;
 };
 trae123 = async function () {
-  if (esSec() || (M123 && 'kl' in M123 && Date.now() - M123.h < 30 * 6e4)) return;
-  try { const j = await pide112({ que: 'medido' }); if (!j.l) return; M123 = { h: Date.now(), l: j.l, k: j.k || null, kl: j.kl || [] }; localStorage.setItem('fr-medido', JSON.stringify(M123)); pone112(); } catch { }
+  if (esSec() || (M123 && 'e' in M123 && Date.now() - M123.h < 30 * 6e4)) return;
+  try { const j = await pide112({ que: 'medido' }); if (!j.l) return; M123 = { h: Date.now(), l: j.l, k: j.k || null, kl: j.kl || [], e: j.e || null }; localStorage.setItem('fr-medido', JSON.stringify(M123)); pone112(); } catch { }
 };
 document.head.insertAdjacentHTML('beforeend', `<style>.ho126{margin-top:16px}.ho126>b{font-size:18px;line-height:1.25}.ho126>div,.me126>div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .ho126 span,.me126 span{display:block!important;padding:8px 2px;border-radius:12px;text-align:center;background:color-mix(in srgb,#4A90E2 26%,transparent)}.ho126 span.q{background:color-mix(in srgb,var(--tx) 8%,transparent)}
