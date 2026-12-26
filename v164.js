@@ -221,7 +221,7 @@ ronda146 = (_r => async function (R, T, fin) {
     if (T?.s164 && !fin) { const k = R.j164; if (k?.L && k.resto?.length) return corre164(R, k, null, base); if (k && !k.L) { k.cut = 0; R.estado = 'piensa'; pinta146(); const G = await k.g; if (R !== R146 || k.cut || G.e) return falla146(R, 'ocupada'); return corre164(R, k, G, base); } T = [{ k: 'leonidas', muestra: 'asi', que: 'Ya terminaron esa idea. Dile en una frase en qué quedaron.' }]; }
     if (T?.ex164) { R.cta = null; R.tipo = 'fondo'; R.nota = ''; }
     else if (T?.length && !fin && !R.comp && !R.nota && !/^Dile (solo|en media)/.test(T[0].que || '')) {   // una pantalla para cada uno
-      const q = `${R.tuyo || ''} ${R.preg || ''}`, hola = !R.acta.some(x => x.k === 'yo'), U = []; if (hola || mio163(q)) T = T.map((t, i) => { let m = t.muestra; if (!m && !(R.cta?.r && !i)) m = hola ? 'asi' : auto164(i ? `${t.dice || ''}` : q, U) || (i ? '' : 'asi'); if (m) U.push(m); return m === t.muestra ? t : { ...t, muestra: m }; });
+      const q = `${R.tuyo || ''} ${R.preg || ''}`, hola = !R.acta.some(x => x.k === 'yo'), U = []; T = T.map((t, i) => { let m = t.muestra; if (m && !(i && t.dice) && !calza166(m, q)) m = ''; if (!m && !hola && mio163(q) && !(R.cta?.r && !i)) { m = auto164(i ? `${t.dice || ''}` : q, U); if (m && !i && !calza166(m, q)) m = ''; } if (m) U.push(m); return m === t.muestra ? t : { ...t, muestra: m }; }); if (!U.length && !R.cta) R.pant = null;
     }
   } catch (e) { console.error('v164', e); } return _r.call(this, R, T, fin);
 })(ronda146);

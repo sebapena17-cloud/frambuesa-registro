@@ -10,7 +10,7 @@ const RE165 = { sem: /\bsemanas?\b/, otra: /\b(otra|proxima|siguiente)\b.{0,12}\
 function semana165(otra) {
   const h = HOY(), wd = new Date(h + 'T12:00').getDay(), prox = otra || wd === 0 || wd === 6, ini = prox ? masDias(lunes(h), 7) : h, fin = masDias(prox ? ini : lunes(h), 5), v = prox ? plan141() : null, antes = v && v.d.f < ini ? v : null;
   const P = S.productores.map(p => {
-    const R = ritmo110(p.id, null, prox); if (!R || diasEntre(R.D[R.D.length - 1].f, h) > 14) return null;
+    const R = ritmo110(p.id, null, prox); if (!R || diasEntre(R.D[R.D.length - 1].f, h) > 14 || nada166(p.id, ini, fin)) return null;
     const sale = antes?.L.find(x => x.p.id === p.id && !x.hecha), hoy = tiene98(p.id), hay = Math.max(0, hoy - (sale ? sale.cj : 0)), n = prox ? R.veces : R.quedan, vez = Math.max(1, Math.round(R.vez)), dejar = prox ? Math.max(0, R.meta - hay) : pide110(R, hoy, dejo110(p.id));
     return { p, nom: p.nombre.trim(), corto: cor153(p.nombre), R, n, vez, meta: R.meta, hoy, sale: sale ? sale.cj : 0, hay: prox ? hay : hoy, dejar, mas: Math.ceil(R.vez * (n + 1) * (1 + R.reserva) - .001) };
   }).filter(Boolean).sort((a, b) => b.dejar - a.dejar || b.meta - a.meta), casa = stockCajas().n, tot = suma(P, x => x.dejar), cie = [...Array(6)].map((_, i) => masDias(lunes(ini), i)).filter(f => C_IRR.includes(f.slice(5)));
@@ -57,7 +57,7 @@ function entregas165() {   // kilos por entrega de cada semana: comparar semanas
   const W = {}; S.compras.filter(c => enTemporada(c) && c.fecha <= HOY() && kgNeto(c) > 0).forEach(c => { const k = lunes(c.fecha), w = W[k] ||= { k, kg: 0, E: new Set() }; w.kg += kgNeto(c); w.E.add(c.prodId + c.fecha); }); return Object.values(W).sort((a, b) => a.k.localeCompare(b.k)).map(w => ({ k: w.k, kg: w.kg, n: w.E.size, por: w.kg / w.E.size }));
 }
 function lado165() {   // quiénes vienen subiendo y quiénes bajando
-  const G = { sube: [], baja: [], igual: [] }; S.productores.forEach(p => { const R = ritmo110(p.id); if (!R || diasEntre(R.D[R.D.length - 1].f, HOY()) > 14 || R.D.length < 2) return; G[R.tend > 0 ? 'sube' : R.tend < 0 ? 'baja' : 'igual'].push(cor153(p.nombre)); }); return G;
+  const G = { sube: [], baja: [], igual: [] }; S.productores.forEach(p => { const R = ritmo110(p.id); if (!R || diasEntre(R.D[R.D.length - 1].f, HOY()) > 14 || R.D.length < 2 || fuera166(p.id, HOY()) === 'p') return; G[R.tend > 0 ? 'sube' : R.tend < 0 ? 'baja' : 'igual'].push(cor153(p.nombre)); }); return G;
 }
 function clima165() {   // lo que le puede pasar a la fruta con el tiempo de los próximos días
   const D = dias112().slice(0, 5), mm = suma(D, d => suma(d.hr || [], y => y[1])), T = D.map(d => ({ f: d.f, x: Math.max(...(H162?.d?.[d.f] || []).map(y => y?.[0]).filter(Number.isFinite), -99) })).filter(x => x.x > -99), c = T.length ? T.reduce((a, b) => b.x > a.x ? b : a) : null;

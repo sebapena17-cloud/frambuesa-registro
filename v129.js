@@ -14,12 +14,12 @@ function reloj129(p, obj) {
   const lim = cal ? 2 : 3, sig = obj && dias112().find(x => x.f > obj.f && esSi129(x)), k = dd > lim ? 'pasa' : dd >= 2 || (cal && dd >= 1) ? 'toca' : dd >= 1 && obj && (!sig || diasEntre(f, sig.f) > lim) ? 'toca' : 'espera';
   return { p, k, cj, dd, preg, cal, ade: k === 'toca' && dd < 2 && !cal };
 }
-const lista129 = obj => lista111().map(p => reloj129(p, obj)).filter(Boolean).sort((a, b) => ORD129[a.k] - ORD129[b.k] || (b.dd || 0) - (a.dd || 0) || b.cj - a.cj);
+let lista129 = obj => lista111().map(p => reloj129(p, obj)).filter(Boolean).sort((a, b) => ORD129[a.k] - ORD129[b.k] || (b.dd || 0) - (a.dd || 0) || b.cj - a.cj);
 const nom129 = p => esc(p.nombre.trim().split(' ')[0]), nd129 = n => `${n} ${n === 1 ? 'día' : 'días'}`;
 function msj129(p) { return `Hola ${p.nombre.trim().split(' ')[0]}, ¿cómo va la segunda flor? ¿Ya tiene fruta madurando? Es para organizar cuándo paso.`; }
 function fila129(r, obj) {
-  const n = num111(r.p.tel), id = r.p.id, T = { pasa: 'Cosecha primero', toca: 'Le toca', espera: 'Puede esperar', pausa: 'En pausa' }[r.k];
-  const sub = r.vol ? 'Ya tiene fruta de nuevo' : r.k === 'pausa' ? (r.toca ? 'Pregúntale por la segunda flor' : 'Hasta la segunda flor') : r.k === 'pasa' ? `${nd129(r.dd)} sin cosechar` : r.k === 'espera' ? 'La fruta aguanta' : r.ade ? 'Adelanta, después no hay día bueno' : r.cal ? 'Con calor madura antes' : r.cj ? `Cerca de ${r.cj} cajas` : 'Está en su punto';
+  const n = num111(r.p.tel), id = r.p.id, T = { pasa: 'Cosecha primero', toca: 'Le toca', espera: 'Puede esperar', pausa: 'En pausa' }[r.aus ? 'x' : r.k] || 'No entrega';
+  const sub = r.aus ? 'Avisó que no entrega' : r.k === 'pausa' && !r.toca && cos129()[id]?.m ? 'Avisó que no tiene fruta' : r.vol ? 'Ya tiene fruta de nuevo' : r.k === 'pausa' ? (r.toca ? 'Pregúntale si ya tiene fruta' : 'Hasta la segunda flor') : r.k === 'pasa' ? `${nd129(r.dd)} sin cosechar` : r.k === 'espera' ? 'La fruta aguanta' : r.ade ? 'Adelanta, después no hay día bueno' : r.cal ? 'Con calor madura antes' : r.cj ? `Cerca de ${r.cj} cajas` : 'Está en su punto';
   const wa = (t, x, f) => `<a href="https://wa.me/${n.slice(1)}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener"${f || ''}>${x}</a>`, bt = (x, f) => `<button type="button" onclick="${f || `resp129('${id}')`}">${x}</button>`;
   const b = r.k === 'pausa' ? (r.toca && n && !r.preg ? wa(msj129(r.p), 'Preguntar', ` onclick="preg129('${id}')"`) : bt('Cambiar')) : r.k === 'espera' || !obj ? bt('Cambiar') : n ? wa(msj112(r.p, obj), 'Avisar') : bt('Poner número', `tel111('${id}')`);
   return `<div class="f129 k-${r.k}"><button type="button" class="n" onclick="resp129('${id}')" aria-label="Cambiar a ${nom129(r.p)}"><em>${r.k === 'pausa' ? 'II' : r.vol ? 'Ya' : r.dd}</em><span><b>${nom129(r.p)}</b><strong>${T}</strong><small>${sub}</small></span></button>${b}</div>`;
