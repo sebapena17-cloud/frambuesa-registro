@@ -65,7 +65,7 @@ hojaPregunta = (_h => function () {
 })(hojaPregunta);
 
 // Con el cupo gratis agotado no se pierde tiempo preguntándole a la IA quién contesta: se elige por el tema
-const tema156 = q => { const t = llano101(q); return /\b(clima|lluvia|lluev\w+|cosech\w+|viaj\w+|petroleo|pesa|peso|flete|camion\w*|furgon)\b/.test(t) ? 'bruno' : /\b(planta|vitafood|huerto|vend\w+|dolar|europa|mercado)\b/.test(t) ? 'victoria' : /\b(productor\w*|marina|ana|tono|oscar|maria|alberto|precio|le pago|pagarle)\b/.test(t) ? 'raul' : /\b(plata|deuda|deb[eo]n?|prestamo|iva|sii|gan\w+|gasto\w*|caja)\b/.test(t) ? 'elena' : 'leonidas'; };
+const tema156 = q => { const t = llano101(q), ar = area159(q); if (ar) return ar; return /\b(clima|lluvia|lluev\w+|cosech\w+|viaj\w+|petroleo|pesa|peso|flete|camion\w*|furgon)\b/.test(t) ? 'bruno' : /\b(planta|vitafood|huerto|vend\w+|dolar|europa|mercado)\b/.test(t) ? 'victoria' : /\b(productor\w*|marina|ana|tono|oscar|maria|alberto|precio|le pago|pagarle)\b/.test(t) ? 'raul' : /\b(plata|deuda|deb[eo]n?|prestamo|iva|sii|gan\w+|gasto\w*|caja)\b/.test(t) ? 'elena' : 'leonidas'; };
 quien150 = (_q => async function (j) { const t = llano101(j.q); if (Date.now() - TOPE150 < 6e5 && !/^no me convence|\b(todos|el equipo|discutan|debatan|consejo|elena|raul|victoria|bruno)\b/.test(t) && t.split(' ').length > 2) return tema156(j.q); try { return await _q.apply(this, arguments); } catch (e) { if (e.message !== 'limite') throw e; return tema156(j.q); } })(quien150);
 
 // ---------- Barra para escribir: micrófono si está vacía, avión si hay texto ----------

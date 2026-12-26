@@ -1,7 +1,7 @@
 'use strict';
 // v151: la reunión te oye sola. Una sesión que solo escucha pasa tu voz a texto mientras hablas y sabe cuándo terminaste; no hay que apretar nada. Tiene su propio cupo, aparte del de las voces.
 // Quién sabe más de lo que está preguntando
-const quien151 = q => QUI146.find(k => new RegExp(`\\b${k}\\b`).test(q)) || ((S.productores || []).some(p => { const n = llano101(p.nombre).split(' ')[0]; return n.length > 3 && new RegExp(`\\b${n}\\b`).test(q); }) || /productor/.test(q) ? 'raul' : /plata|deb[oe]|gan|iva|prestamo|banco|sii/.test(q) ? 'elena' : /compr|caja/.test(q) ? 'raul' : /planta|vitafood|huerto|vend|precio/.test(q) ? 'victoria' : /lluev|cosech|clima|viaje|petroleo|peso|pesa/.test(q) ? 'bruno' : 'leonidas');
+const quien151 = q => area159(q) || QUI146.find(k => new RegExp(`\\b${k}\\b`).test(q)) || ((S.productores || []).some(p => { const n = llano101(p.nombre).split(' ')[0]; return n.length > 3 && new RegExp(`\\b${n}\\b`).test(q); }) || /productor/.test(q) ? 'raul' : /plata|deb[oe]|gan|iva|prestamo|banco|sii/.test(q) ? 'elena' : /compr|caja/.test(q) ? 'raul' : /planta|vitafood|huerto|vend|precio/.test(q) ? 'victoria' : /lluev|cosech|clima|viaje|petroleo|peso|pesa/.test(q) ? 'bruno' : 'leonidas');
 // ---------- El oído ----------
 const MEDIAS151 = /(\b(y|o|pero|que|si|de|del|la|el|los|las|le|les|a|al|con|sin|por|para|pa|porque|cuando|como|en|un|una|unos|unas|mi|su|entonces|ponte|digamos|no se|es que|osea|o sea|cachai)|,|\.\.\.|…)$/;
 const ASIENTE151 = /^((hola|alo|ya|si|ok|okey|ah|eh|em|mm+|aja|dale|bueno|claro|exacto|perfecto|po|vale|verdad|eso|me escuchan?|estan? ahi)[\s,.!?¿¡]*)+$/;

@@ -52,7 +52,7 @@ function lunes134() {
 }
 const REGLAS134 = `REGLAS
 - Español de Chile, simple y cercano, le hablas de tú. Sin emojis, paréntesis, títulos ni garabatos. Le aburre leer: frases cortas.
-- Escribe los números con cifras, nunca con letras: $7.225, 36 kilos. Salen de los DATOS, copiados tal cual. Nunca inventes. Si algo no está anotado, dilo.
+- Escribe los números con cifras, nunca con letras: $7.225, 36 kilos. Salen de los DATOS, copiados tal cual. Nunca inventes. Si algo no está anotado, dilo, sin decirle que él debería saberlo.
 - Contesta exactamente lo que pregunta, en la primera frase y con el número en la unidad que pidió. No saques cuentas ni unidades que no nombró. Si pide una parte de la ganancia, da esa parte sola. Nunca contestes que eso ya está incluido, ni lo retes por preguntar.
 - Una propuesta dice qué hacer, con quién, cuándo y cuánta plata mueve. Nada de consejos generales ni de no hacer nada porque la ganancia es chica: si es chica, hay que mejorarla.
 - No propongas pedirle más precio a la planta si no hay más volumen asegurado u otra oferta real, confirmada.
