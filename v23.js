@@ -18,7 +18,7 @@ const _cc23 = cerrarCarga;
 cerrarCarga = function (kid) {
   _cc23(kid);
   const k = cargas().find(x => x.id === kid); if (!k) return;
-  if (!F.compId) { const v = S.compradores.find(e => /vita/i.test(e.nombre + ' ' + (e.fantasia || ''))) || (S.compradores.length === 1 ? S.compradores[0] : null); if (v) { F.compId = v.id; const s = $('#f_compId'); if (s) s.value = v.id; } }
+  if (!F.compId) { const v = S.compradores.length === 1 ? S.compradores[0] : null; if (v) { F.compId = v.id; const s = $('#f_compId'); if (s) s.value = v.id; } }
   const L = sueltasDe(k); if (!L.length) return;
   $('#sheetIn .card')?.insertAdjacentHTML('beforebegin', `<div class="al" style="margin:10px 0">Hay ${L.length === 1 ? 'una recepción' : L.length + ' recepciones'} del ${fec(k.fecha).slice(0, 5)} fuera de esta carga: <b>${L.map(c => esc(prod(c.prodId).nombre)).join(', ')}</b>.
   <button class="btn p" style="margin-top:8px" onclick="sumarSueltas('${kid}')">Sumarlas a esta carga</button></div>`);
