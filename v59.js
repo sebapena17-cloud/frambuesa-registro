@@ -174,11 +174,11 @@ function rvFoto(r) {
   if (!r?.fotoId) return '';
   const M = (r.marcas || []).filter(m => Array.isArray(m.b) && m.b.length === 4);
   const caja = m => { const [y1, x1, y2, x2] = m.b.map(Number); return `<i class="rv-m ${m.t === 'descarte' ? 'des' : 'blk'}" style="left:${x1 / 10}%;top:${y1 / 10}%;width:${Math.max(1.5, (x2 - x1) / 10)}%;height:${Math.max(1.5, (y2 - y1) / 10)}%" title="${esc(m.d || '')}"></i>`; };
-  return `<div class="rv-ver"><img data-rf="${esc(r.fotoId)}" alt="Foto de la fruta revisada">${M.map(caja).join('')}</div>
+  return `<div class="rv-ver"><img data-rf="${esc(r.fotoId)}"${r.solo ? ' data-solo' : ''} alt="Foto de la fruta revisada">${M.map(caja).join('')}</div>
     ${M.length ? `<div class="rv-ley"><span><i class="blk"></i>va a block</span><span><i class="des"></i>descarte</span><span>sin marca: buena</span></div>` : r.marcas ? '<div class="rv-ley"><span>La IA no marcó fruta mala en la foto</span></div>' : ''}`;
 }
 function cargarFotosRV(root) {
-  root.querySelectorAll('img[data-rf]:not([src])').forEach(i => fotoLeer(i.dataset.rf).then(v => { if (v) i.src = v; else i.closest('.rv-ver')?.remove(); }));
+  root.querySelectorAll('img[data-rf]:not([src])').forEach(i => fotoLeer(i.dataset.rf).then(v => { if (v) { if (i.hasAttribute('data-solo')) i.onload = () => { i.onload = null; tapa176(i); }; i.src = v; } else i.closest('.rv-ver')?.remove(); }));
 }
 
 // ---------- Observador: aplica todo lo de arriba a lo que se va dibujando ----------

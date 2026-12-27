@@ -132,7 +132,7 @@ async function subirAnalisis(file) {
 }
 function hojaAnalisis() {
   const L = S.analisis.slice().sort((x, y) => (y.fecha || '').localeCompare(x.fecha || ''));
-  const con = L.filter(a => a.res?.iqf != null), bajo = con.filter(a => !pagaCompleto(a));
+  const con = L.filter(a => a.res?.iqf != null && esFram131(a)), bajo = con.filter(a => !pagaCompleto(a));
   const prom = con.length ? con.reduce((s, a) => s + a.res.iqf * (a.res.kgRec || 1), 0) / con.reduce((s, a) => s + (a.res.kgRec || 1), 0) : null;
   hoja(`<h3>Análisis de calidad</h3><p class="sub">Sube la foto del análisis que te da la planta. Bajo ${MIN_IQF}% de IQF no te pagan el total.</p>
   <div class="row55"><label class="btn p an-sub">Sacar foto<input type="file" accept="image/*" capture="environment" hidden onchange="subirAnalisis(this.files[0])"></label><label class="btn an-sub">Elegir foto<input type="file" accept="image/*" hidden onchange="subirAnalisis(this.files[0])"></label></div>

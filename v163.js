@@ -83,7 +83,7 @@ function varias163(preg) {
   const q = llano101(preg), si = r => r.test(q), base = { dir: 1, L: [], nota: '' };
   if (si(/brasco/) && si(/\bdeb\w*|deuda|prest/)) { const n = deudaBrasco(); return { ...base, t: 'Le debes a BRASCO', n: n ? clp(n) : 'Nada', L: !n ? [] : S.gastos.filter(esBr).slice(-4).map(g => [`${fec(g.fecha)}, ${g.cat}`, clp(num(g.monto))]), k154: 'elena' }; }
   if (si(/\banalisis\b/) && si(/\b(ultimo|como (salio|vino|estuvo|me fue)|resultado|iqf)\b/) && !si(/por ?que|significa|que es/)) {
-    const L = S.analisis.filter(a => a.res && a.res.iqf != null).sort((a, b) => b.fecha.localeCompare(a.fecha)), a = L[0], p = L[1]; if (!a) return null; const v = ventaDe(a), df = p ? a.res.iqf - p.res.iqf : 0;
+    const L = S.analisis.filter(a => a.res && a.res.iqf != null && esFram131(a)).sort((a, b) => b.fecha.localeCompare(a.fecha)), a = L[0], p = L[1]; if (!a) return null; const v = ventaDe(a), df = p ? a.res.iqf - p.res.iqf : 0;
     return { ...base, t: `Último análisis, ${fec(a.fecha)}${v ? ', ' + comp(v.compId).nombre.trim() : ''}`, n: `${pct(a.res.iqf)} IQF`, mal: pagaCompleto(a) === false ? 1 : 0, L: [['Block', pct(a.res.block)], ['Descarte', pct(a.res.descarte)], ...(a.res.defectos || []).slice(0, 2).map(d => [cap162(String(d.n).toLowerCase()), pct(d.pct)]), ...(p ? [['El anterior', `${pct(p.res.iqf)} IQF`]] : [])], nota: p ? (df >= 0 ? 'Mejor que el anterior.' : 'Más bajo que el anterior.') : '', k154: 'victoria' };
   }
   if (si(/\b(mejor|buen|que|cual) dia\b/) && si(/\b(cosech\w*|retir\w*|sac\w+|junt\w*|entreg\w*|buscar|cargar)\b/) && !si(/pag|fue|hice|compre|\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo|hoy)\b/)) {

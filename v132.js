@@ -6,7 +6,7 @@ const PAREJAS132 = 8;
 const okRev132 = r => r && r.es_frambuesa !== false && n56(r.buena_pct) != null;
 const ventaK132 = k => S.ventas.find(v => v.cargaId === k.id);
 function planta132(k) {
-  const v = ventaK132(k), L = v ? S.analisis.filter(a => a.ventaId === v.id && a.res && a.res.iqf != null) : [], a = L.find(esFram131);
+  const v = ventaK132(k), L = v ? S.analisis.filter(a => a.ventaId === v.id && a.res && a.res.iqf != null) : [], a = L.find(esFram131) || S.analisis.find(a => a.cargaId === k.id && a.res && a.res.iqf != null && esFram131(a));
   if (a) return { b: a.res.iqf, de: 'papel' };
   if (k.mz && k.mz.buena != null) return { b: k.mz.buena, de: k.mz.de || 'dicho' };
   return v && !L.length && num(v.analisis) ? { b: num(v.analisis), de: 'dicho' } : null;
@@ -44,26 +44,16 @@ const gente132 = k => { const t = total132(k), L = t.C.map(c => ({ c, b: okRev13
 const pide132 = k => `<div class="re132"><h3>¿Qué dijo la planta?</h3><button type="button" class="btn" onclick="hojaFruta132('${k.id}',1)">Me dieron el porcentaje</button><button type="button" class="btn" onclick="rec132('${k.id}','si')">La recibieron, sin porcentaje</button><button type="button" class="btn" onclick="rec132('${k.id}','no')">No la recibieron</button></div>`;
 function rec132(kid, v) {
   const k = cargas().find(x => x.id === kid); if (!k) return; const z = k.mz ||= {}; if (v) { z.rec = v; z.recF = HOY(); } else { delete z.rec; delete z.recF; if (z.buena != null) { const q = ventaK132(k); if (q && num(q.analisis) === z.buena) { q.analisis = ''; q._mod = new Date().toISOString(); } delete z.buena; delete z.de; } }
-  guarda132(k); if (v) { try { sonar('ok'); } catch { } toast('Resultado guardado'); } if ($('#sheet.on #hf132')) hojaFruta132(kid); else if (!F) render();
+  guarda132(k); if (v) { try { sonar('ok'); } catch { } toast('Resultado guardado'); } if ($('#sheet.on #an176')) hojaAn176(kid); else if ($('#sheet.on #hf132')) hojaFruta132(kid); else if (!F) render();
 }
-const tarjeta132 = (k, boton) => { const R = real132(k), v = !!ventaK132(k); return `<section class="card fm132" data-k="${k.id}"><h2>${R ? `La fruta de la carga ${dia132(k)}` : v ? `¿Cómo te fue con la carga ${dia132(k)}?` : '¿Te van a recibir la fruta?'}</h2>${cuerpo132(k)}${boton ? `${v && !R ? pide132(k) : ''}<button type="button" class="btn" onclick="hojaFruta132('${k.id}')">${v || R ? 'Ver la carga completa' : 'Ver cada productor'}</button>` : ''}</section>`; };
+const tarjeta132 = (k, boton) => { const R = real132(k), v = !!ventaK132(k); return `<section class="card fm132" data-k="${k.id}"><h2>${R ? `La fruta de la carga ${dia132(k)}` : v ? `¿Cómo te fue con la carga ${dia132(k)}?` : '¿Te van a recibir la fruta?'}</h2>${cuerpo132(k)}${boton ? `${v && !R ? pide132(k) : ''}<button type="button" class="btn" onclick="hojaFruta132('${k.id}')">${v || R ? 'Ver la carga completa' : 'Ver cada productor'}</button>${ojo132(k) || R ? '' : `<button type="button" class="btn" onclick="hojaAn176('${k.id}')">Análisis de la planta</button>`}` : ''}</section>`; };
 
 let MZ132 = {};   // cargas con la foto de la mezcla revisándose
 function hojaFruta132(kid, escribe) {
-  const k = cargas().find(x => x.id === kid); if (!k) return; const t = total132(k), z = k.mz || {}, p = planta132(k), papel = p && p.de === 'papel' && !(z.buena != null), foto = (z.fotos || [])[0], aj = ajuste132();
-  F = null;
-  const pide = (tx, cls) => `<div class="g59w"><label class="btn ${cls}">${tx}<input type="file" accept="image/*" capture="environment" hidden onchange="mezcla132('${kid}',this.files[0])"></label><label class="btn g59">Galería<input type="file" accept="image/*" hidden onchange="mezcla132('${kid}',this.files[0])"></label></div>`;
-  const R = real132(k); hoja(`<h3 id="hf132">${R ? `La fruta de la carga ${dia132(k)}` : '¿Te van a recibir la fruta?'}</h3><div class="card fm132">${cuerpo132(k)}</div><div class="card fm132"><h2>De cada productor</h2>${gente132(k)}
-</div>`+`
-   <div class="card fm132" id="pl132"><h2>Lo que dijo la planta</h2>${papel ? `<p>${pct(p.b)} buena, según el análisis que subiste.</p>` : R && !escribe ? `<p class="gr132">${R.t}${R.b != null ? ' de fruta buena' : ''}</p>${R.b == null ? `<button type="button" class="btn" onclick="hojaFruta132('${kid}',1)">Anotar el porcentaje</button>` : ''}<button type="button" class="btn" onclick="rec132('${kid}','')">Cambiar</button>` : escribe ? `<label for="pb132">Fruta buena, en porcentaje</label><input id="pb132" inputmode="decimal" enterkeyhint="done" placeholder="75" value="${z.buena != null ? String(z.buena).replace('.', ',') : p ? String(p.b).replace('.', ',') : ''}" onkeydown="if(event.key==='Enter')dijo132('${kid}')">
-    <div class="seg" id="de132">${[['dicho', 'Me lo dijeron'], ['papel', 'Tengo el papel']].map(([v, x]) => `<button type="button" data-v="${v}" class="${(z.de || 'dicho') === v ? 'on' : ''}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${x}</button>`).join('')}</div>
-    <button type="button" class="btn p" onclick="dijo132('${kid}')">Guardar resultado</button>` : pide132(k).replace(/<h3>[^<]*<\/h3>/, '')}</div>
-   <div class="card fm132" id="mz132"><h2>Caja mezclada en la planta</h2>
-    <div id="revRes">${MZ132[kid] ? '<p>Mirando la foto. Puedes cerrar, queda guardada.</p>' : okRev132(z.rev) ? revHTML({ ...z.rev, consejo: '' }) : z.rev ? '<p>En la foto no se ve frambuesa. Saca otra.</p>' : foto ? '<p>La foto está guardada, falta que la IA la mire.</p>' : '<p>Pide permiso y sácala cuando vacíen las 3 cajas en una, antes de que retiren la muestra.</p>'}</div>
-    ${MZ132[kid] ? '' : foto && !z.rev ? `<button type="button" class="btn p" onclick="otra132('${kid}')">Que la IA la mire</button>` : ''}${MZ132[kid] ? '' : pide(foto ? 'Sacar otra foto' : 'Foto de la caja mezclada', foto ? '' : 'p')}</div>
-   ${achunta132()}
-   <p class="sub">${aj.n < PAREJAS132 ? `La IA está aprendiendo: ${aj.n} de ${PAREJAS132} cargas con foto de la mezcla y resultado.` : aj.a ? `La IA ya se corrige con ${aj.n} cargas.` : `Con ${aj.n} cargas, la IA no necesita corrección.`}</p>
-   <button class="btn" onclick="cerrar()">Cerrar</button>`); if (escribe) { $('#pl132')?.scrollIntoView({ block: 'center' }); $('#pb132')?.focus({ preventScroll: true }); }
+  if (escribe) return hojaAn176(kid, 1); const k = cargas().find(x => x.id === kid); if (!k) return; const R = real132(k); F = null;
+  hoja(`<h3 id="hf132">${R ? `La fruta de la carga ${dia132(k)}` : '¿Te van a recibir la fruta?'}</h3><div class="card fm132">${cuerpo132(k)}</div><div class="card fm132"><h2>De cada productor</h2>${gente132(k)}</div>
+   <button type="button" class="btn p" onclick="hojaAn176('${kid}')">Análisis de la planta</button>${achunta132()}
+   <button class="btn" onclick="cerrar()">Cerrar</button>`);
 }
 // Cada carga con lo que calculó la app y lo que pasó de verdad
 function achunta132() { const L = cargas().map(k => ({ k, t: total132(k), R: real132(k) })).filter(x => x.R && x.t.b != null).sort((a, b) => a.k.fecha < b.k.fecha ? 1 : -1).slice(0, 5); return L.length ? `<div class="card fm132 ac132"><h2>Lo que calculó y lo que pasó</h2>${L.map(({ k, t, R }) => `<div><span>${tNom(k.fecha)}</span><b>${t.b}%</b><b>${R.t}</b></div>`).join('')}</div>` : ''; }
@@ -79,7 +69,7 @@ async function mezcla132(kid, file, igual, vieja) {
     const z = k.mz ||= {}; if (vieja) { if (m.revIA) { m.revIA.fotoId = vieja; delete m.revIA.floja; } } else if (m.fotos.length) { z.fotos = m.fotos.map(f => ({ ...f, tipo: 'Caja mezclada' })); delete z.rev; }
     if (m.revIA) z.rev = m.revIA; guarda132(k);
   }
-  if (viva) hojaFruta132(kid); else if (!F) render();
+  if (viva) hojaAn176(kid); else if (!F) render();
 }
 async function otra132(kid) { const k = cargas().find(x => x.id === kid), f = ((k.mz || {}).fotos || [])[0], d = f && await fotoLeer(f.id); if (!d) return toast('La foto no está en este teléfono. Saca otra.'); mezcla132(kid, await (await fetch(d)).blob(), true, f.id); }
 function dijo132(kid) {
@@ -87,7 +77,7 @@ function dijo132(kid) {
   if (!t || !(b > 0 && b <= 100)) { try { sonar('error'); } catch { } return toast('Escribe un número entre 1 y 100'); }
   const v = ventaK132(k), antes = (k.mz || {}).buena, z = k.mz ||= {}; z.buena = b; z.rec = b >= MIN_IQF ? 'si' : z.rec;  z.de = document.querySelector('#de132 .on')?.dataset.v || 'dicho';
   if (v && (!num(v.analisis) || num(v.analisis) === antes)) { v.analisis = b; v._mod = new Date().toISOString(); }
-  guarda132(k); try { sonar('ok'); } catch { } toast('Resultado guardado'); hojaFruta132(kid);
+  guarda132(k); try { sonar('ok'); } catch { } toast('Resultado guardado'); hojaAn176(kid);
 }
 
 // A la vista: en Inicio con la carga abierta, y hasta 3 días después si falta lo que dijo la planta
@@ -107,7 +97,7 @@ const _cc132 = cerrarCarga; cerrarCarga = function (kid) {
 const _ha132 = hojaAnalisis; hojaAnalisis = function () {
   const r = _ha132.apply(this, arguments), L = cargas().map(k => ({ k, t: total132(k), p: planta132(k), R: real132(k), m: k.mz && okRev132(k.mz.rev) ? n56(k.mz.rev.buena_pct) : null })).filter(x => x.R || x.m != null || x.t.b != null).sort((a, b) => a.k.fecha < b.k.fecha ? 1 : -1).slice(0, 8);
   if (!L.length) return r; const c = v => v == null ? '<b class="na">Sin dato</b>' : `<b>${Math.round(v)}%</b>`;
-  const h = `<div class="card fm132 tb132"><h2>La IA y la planta</h2><div><small>Carga</small><small>Total</small><small>Mezcla</small><small>Planta</small></div>${L.map(x => `<button type="button" onclick="hojaFruta132('${x.k.id}')"><span>${fec(x.k.fecha).slice(0, 5)}</span>${c(x.t.b)}${c(x.m)}${x.p ? c(x.p.b) : x.R ? `<b class="na">${x.R.t}</b>` : c(null)}</button>`).join('')}</div>`;
+  const h = `<div class="card fm132 tb132"><h2>La IA y la planta</h2><div><small>Carga</small><small>Total</small><small>Mezcla</small><small>Planta</small></div>${L.map(x => `<button type="button" onclick="hojaAn176('${x.k.id}')"><span>${fec(x.k.fecha).slice(0, 5)}</span>${c(x.t.b)}${c(x.m)}${x.p ? c(x.p.b) : x.R ? `<b class="na">${x.R.t}</b>` : c(null)}</button>`).join('')}</div>`;
   const E = document.querySelectorAll('#sheetIn .c57'), a = E[E.length - 1] || document.querySelector('#sheetIn .row55'); if (a) a.insertAdjacentHTML('afterend', h); return r;
 };
 document.head.insertAdjacentHTML('beforeend', `<style>

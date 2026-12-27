@@ -34,7 +34,7 @@ function todo107() {
     'VIAJES (fecha; qué; km; petróleo total; de eso pagó Sebastián): ' + viajes80().slice(0, 25).map(x => `${dia(x.f)}; ${x.t}; ${n(x.km)}; ${$$p(x.full)}; ${$$p(x.paga)}`).join(' | '),
     'CUENTAS CON OTROS (quién le debe a quién): ' + (cuentas().filter(x => x.saldo > .5).map(x => `${NomParte(x.de)} le debe ${$$p(x.saldo)} a ${x.a === 'yo' ? 'Sebastián' : NomParte(x.a)}`).join(' | ') || 'nadie debe nada'),
     'CAJAS PRESTADAS Y DEVUELTAS: ' + S.cajas.slice(-20).map(c => `${dia(c.fecha)} ${c.mov === 'recibi' ? 'recibió' : 'entregó'} ${c.n} ${c.tipo} ${c.quien.startsWith('p:') ? 'a ' + nom(c.quien.slice(2)) : 'con ' + comp(c.quien.slice(2)).nombre.trim()}`).join(' | '),
-    'ANÁLISIS DE CALIDAD DE LA PLANTA: ' + (S.analisis.slice(-4).map(a => corto(JSON.stringify({ fecha: a.doc?.fecha || a.fecha, tablas: (a.doc?.tablas || []).map(t => t.filas) }).replace(/["\[\]{}]/g, ' '), 900)).join(' | ') || 'no hay'),
+    'ANÁLISIS DE CALIDAD DE LA PLANTA: ' + (S.analisis.filter(esFram131).slice(-4).map(a => corto(JSON.stringify({ fecha: a.doc?.fecha || a.fecha, tablas: (a.doc?.tablas || []).map(t => t.filas) }).replace(/["\[\]{}]/g, ' '), 900)).join(' | ') || 'no hay'),
     ...(sec ? [] : ['AVISOS PENDIENTES: ' + (alertas().slice(0, 12).map(a => corto(String(a[1]).replace(/<[^>]+>/g, ''), 130)).join(' | ') || 'ninguno') + ` | Faltan ${fotosPendientes().length} fotos de respaldo.`]),
     'NOTICIAS DEL RUBRO DE HOY: ' + (DIARIO ? `${DIARIO.fecha}: ${corto(DIARIO.titular, 160)}. ${(DIARIO.noticias || []).slice(0, 6).map(x => corto(x.titulo, 120)).join('. ')}` : 'no cargadas')];
   return R.join('\n');

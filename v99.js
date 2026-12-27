@@ -25,7 +25,7 @@ listaProductores = function () {
 // ---------- Ventas ----------
 listaVentas = function () {
   const L = [...S.ventas].sort((a, b) => b.fecha.localeCompare(a.fecha) || num(b.folio) - num(a.folio)), n = S.analisis.length, malos = S.analisis.filter(a => pagaCompleto(a) === false).length, C = finanzas().cobrar, x = C[0];
-  return `<button class="btn p" onclick="editVenta()">Registrar venta</button><button class="btn" onclick="hojaAnalisis()">Análisis de calidad${n ? ` · ${n}${malos ? `, ${malos} bajo ${MIN_IQF}%` : ''}` : ''}</button>` + (!L.length ? '<p class="empty">Todavía no hay ventas.</p>' :
+  return `<button class="btn p" onclick="editVenta()">Registrar venta</button><button class="btn" onclick="hojaAn176()">Análisis de la planta</button>` + (!L.length ? '<p class="empty">Todavía no hay ventas.</p>' :
     heroe99('Las plantas te deben', clp(suma(C, y => y.monto)), x ? (x.vence < HOY() ? `${esc(comp(x.v.compId).nombre)} está atrasada con ${clp(x.monto)}.` : `Lo primero: ${clp(x.monto)} el ${largo98(x.vence)}.`) : 'Te pagaron todo.', x && x.vence < HOY() ? 'mal' : '') +
     porDia99(L, xs => kg98(suma(xs, kgFacturados)), v => { const d = debeVenta(v); return `<div class="item" onclick="editVenta('${v.id}')"><div><div class="t">${esc(comp(v.compId).nombre)}</div><div class="d">N° ${v.folio || '—'}${v.guia ? ', guía ' + esc(v.guia) : ''}, <b>${kg98(kgFacturados(v))}</b></div></div><div class="m">${clp(totalVenta(v))}<br>${d > 1 ? `<span class="tag ${venceVenta(v) < HOY() ? 'bad' : 'warn'}">Falta ${clp(d)}</span>` : estado(totalVenta(v), cobradoVenta(v))}</div></div>`; }));
 };

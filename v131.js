@@ -2,7 +2,7 @@
 // v131: revisión de la fruta con una sola foto, mejor mirada. La foto original se corta en 4 partes y la IA mira cada una de cerca.
 // Se muestra un rango, se avisa si la foto salió oscura o movida, y se compara con el análisis de la planta cuando la carga tiene las dos cosas.
 // Pauta: la hoja de análisis de Vitafood (sus mismos defectos) y las definiciones visuales del USDA para frambuesa de proceso
-const PROMPT131 = `Eres analista de recepción de frambuesa para congelado en una planta chilena. La PRIMERA imagen es la lámina de ejemplos: frutas ya clasificadas, para que compares. No la cuentes. Las 4 imágenes siguientes son las partes de una MISMA bandeja recién cosechada. Recorre cada parte por separado, de arriba a abajo, fruta por fruta, y clasifica SOLO por lo que se ve.
+const PROMPT131 = `Eres analista de recepción de frambuesa para congelado en una planta chilena. La PRIMERA imagen es la lámina de ejemplos: frutas ya clasificadas, para que compares. No la cuentes. Las 4 imágenes siguientes son las partes de una MISMA bandeja recién cosechada. Todo lo que no es fruta está tapado con gris parejo: no lo mires, no lo cuentes y no lo tomes como basura. Una raya azul o verde es la bandeja y tampoco cuenta. Recorre cada parte por separado, de arriba a abajo, fruta por fruta, y clasifica SOLO por lo que se ve. Trabaja como el laboratorio de la planta, que saca cerca de 1 kilo, separa la fruta una por una en montones, un montón por defecto, y pesa cada montón.
 
 BUENA (IQF): entera, bien formada, con los granitos llenos y brillantes. El rojo puede ser claro o medio. El hoyo del centro, vacío y limpio, es NORMAL: no es cáliz ni daño. Los pelitos finos son normales: no son moho.
 
@@ -29,7 +29,7 @@ const DESC131 = ['Moho o pudrición', 'Insectos', 'Hojas o basura'], VALE131 = [
 const suma131 = p => { const Z = (p.zonas || []).filter(z => Array.isArray(z) && z.length === 10 && z.every(n => Number(n) >= 0)), t = k => Z.reduce((a, z) => a + Number(z[k]), 0); if (Z.length < 6 && p.es_frambuesa !== false) throw new Error('lenta'); return { ...p, zonas: undefined, frutas: t(0), defectos: VALE131.map((nombre, k) => ({ nombre, n: t(k + 1) })).filter(d => d.n) }; };
 
 const img131 = file => new Promise((ok, mal) => { const i = new Image(), u = URL.createObjectURL(file); i.onload = () => ok([i, u]); i.onerror = () => { URL.revokeObjectURL(u); mal(new Error('No se pudo abrir la foto')); }; i.src = u; });
-function corte131(i, x, y, w, h, max, q) { const e = Math.min(max / Math.max(w, h), 2), c = document.createElement('canvas'); c.width = Math.round(w * e); c.height = Math.round(h * e); c.getContext('2d').drawImage(i, x, y, w, h, 0, 0, c.width, c.height); const d = c.toDataURL('image/jpeg', q); c.width = c.height = 0; return d; }
+function corte131(i, x, y, w, h, max, q, m) { const e = Math.min(max / Math.max(w, h), 2), c = document.createElement('canvas'); c.width = Math.round(w * e); c.height = Math.round(h * e); c.getContext('2d').drawImage(i, x, y, w, h, 0, 0, c.width, c.height); if (m) { const k = m.W / i.width; c.getContext('2d').drawImage(m.velo ||= velo176(m, 128, 255), x * k, y * k, w * k, h * k, 0, 0, c.width, c.height); } const d = c.toDataURL('image/jpeg', q); c.width = c.height = 0; return d; }
 // Luz y nitidez, medidas en el teléfono antes de gastar tiempo en la IA
 function calidad131(i) {
   const W = 480, H = Math.max(1, Math.round(W * i.height / i.width)), c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0, W, H);
@@ -85,7 +85,8 @@ async function pide131(partes, modelo) {
 revisarFruta = async function (file, igual) {
   if (!file || !F) return; const yo = F, caja = () => F === yo ? $('#revRes') : null, t0 = Date.now(); let i, u;
   try { [i, u] = await img131(file); } catch (e) { return toast(e.message); }
-  const Z = fruta131(i), mal = igual ? '' : Math.max(Z.w, Z.h) < 700 ? 'muy lejos' : mala131(calidad131(i));
+  const Z = fruta131(i), m = mascara176(i); if (m) { Object.assign(Z, { x: m.x, y: m.y, w: m.w, h: m.h }); delete Z.todo; }
+  const mal = igual ? '' : Math.max(Z.w, Z.h) < 700 ? 'muy lejos' : mala131(calidad131(i));
   if (mal) {
     URL.revokeObjectURL(u); ARCH131 = file; const c = caja(); if (!c) return;
     c.innerHTML = `<div class="ma131"><b>La foto salió ${mal}</b><p>${mal === 'muy lejos' ? 'Acércate hasta que la bandeja llene la foto, o elige la foto original en vez de una captura.' : mal === 'oscura' ? 'Busca más luz y saca otra.' : 'Afirma el teléfono, toca la fruta para enfocar y saca otra.'}</p><button type="button" onclick="revisarFruta(ARCH131,true)">Usar esta igual</button></div>`; try { sonar('error'); } catch { } return;
@@ -93,11 +94,11 @@ revisarFruta = async function (file, igual) {
   const tic = () => { const c = caja(); if (c) c.innerHTML = `<div class="rv-esp"><span class="rv-sp"></span><div><b>Mirando la fruta de cerca, ${Math.round((Date.now() - t0) / 1000)} s</b><small>Puedes seguir llenando la compra.</small></div></div>`; };
   tic(); const iv = setInterval(tic, 1000);
   try {
-    const W = i.width, H = i.height, w = Z.w / 2, h = Z.h / 2, d = corte131(i, 0, 0, W, H, Math.min(1600, Math.max(W, H)), .75), Q = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => { const x = Z.x + a * w, y = Z.y + b * h; return { ox: x / W * 1000, oy: y / H * 1000, sx: w / W, sy: h / H, d: corte131(i, x, y, w, h, 1400, .85) }; }); URL.revokeObjectURL(u);
+    const W = i.width, H = i.height, w = Z.w / 2, h = Z.h / 2, d = corte131(i, 0, 0, W, H, Math.min(1600, Math.max(W, H)), .75), Q = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => { const x = Z.x + a * w, y = Z.y + b * h; return { ox: x / W * 1000, oy: y / H * 1000, sx: w / W, sy: h / H, d: corte131(i, x, y, w, h, 1400, .85, m) }; }); URL.revokeObjectURL(u);
     const k = 'f' + id(); await fotoGuardar(k, d); (yo.fotos ||= []).push({ id: k, tipo: 'Fruta', ts: new Date().toISOString() }); yo.revPend = { id: k, ...(igual ? { mala: 1 } : {}) }; if (S.compras.includes(yo)) guardar(); if (F === yo) repintarFotos();
     const mira = async par => { const t = await Promise.race([ia131([{ text: PROMPT131 }, ...par.map(q => ({ inline_data: { mime_type: 'image/jpeg', data: q.d.split(',')[1] } }))]), new Promise((_, no) => setTimeout(() => no(new Error('lenta')), 170000))]); const r = JSON.parse(String(t).replace(/^```json\s*|```$/g, '') || '{}'), L = (r.partes || []).slice(0, 4); if (L.length !== 4) throw new Error('lenta'); return { c: r.consejo || '', rap: r.rap, P: L.map((p, n) => ({ ...suma131(p), ox: par[n].ox, oy: par[n].oy, sx: par[n].sx, sy: par[n].sy })) }; };
     const x = await mira(Q), r = junta131(x.P, 0);
-    r.consejo = x.c; r.fotoId = k; r.ts = new Date().toISOString(); if (igual) r.floja = 1; if (x.rap) { r.rap = 1; r.an = 20; } if (Z.sombra) { r.sombra = 1; r.an = Math.max(8, r.an || 0); } yo.revIA = r;
+    r.consejo = x.c; r.fotoId = k; if (m) r.solo = 1; r.ts = new Date().toISOString(); if (igual) r.floja = 1; if (x.rap) { r.rap = 1; r.an = 20; } if (Z.sombra) { r.sombra = 1; r.an = Math.max(8, r.an || 0); } yo.revIA = r;
     try { sonar(r.es_frambuesa !== false && r.buena_pct >= 60 ? 'ok' : 'error'); } catch { } if (F !== yo) { if (S.compras.includes(yo)) guardar(); }
   } catch (e) { toast(e.message === 'lenta' ? 'La IA se demoró mucho. La foto quedó guardada y se revisa sola más rato.' : e instanceof SyntaxError ? 'La IA respondió mal. Prueba de nuevo.' : ['limite', 'ocupada'].includes(e.message) ? 'La IA está llena por ahora. La foto quedó guardada y se revisa sola más rato.' : msgError(e)); } finally { clearInterval(iv); }
   if (F === yo) pintarRev();
