@@ -80,10 +80,10 @@ function dijo132(kid) {
   guarda132(k); try { sonar('ok'); } catch { } toast('Resultado guardado'); hojaAn176(kid);
 }
 
-// A la vista: en Inicio con la carga abierta, y hasta 3 días después si falta lo que dijo la planta
+// A la vista: en Inicio mientras la carga no se vende
 function carga132() {
   const L = cargas().filter(k => comprasDe(k).length).sort((a, b) => a.fecha < b.fecha ? 1 : -1), ab = L.find(k => k.estado === 'abierta'); if (ab) return ab;
-  const u = L[0]; return u && (new Date(HOY() + 'T12:00') - new Date(u.fecha + 'T12:00')) / 864e5 <= 3 && !real132(u) ? u : null;
+  const u = L[0]; return u && (new Date(HOY() + 'T12:00') - new Date(u.fecha + 'T12:00')) / 864e5 <= 3 && !real132(u) && !ventaK132(u) ? u : null;   // vendida: el resultado se anota otro día, más abajo (v178)
 }
 const _ren132 = render; render = function () {
   const r = _ren132.apply(this, arguments); try { if (vista !== 'inicio' || esSec() || document.querySelector('#app .fm132')) return r;
