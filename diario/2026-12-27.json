@@ -1,0 +1,39 @@
+{
+ "fecha": "2026-12-27",
+ "titular": "Alerta por incendios en Ñuble y un dólar que casi no se mueve",
+ "bajada": "Senapred declaró alerta preventiva en la región desde ayer. El dólar observado del lunes 28 será $1.015,18.",
+ "importante": [
+  "Ñuble está con alerta preventiva por incendios forestales desde ayer, sin fecha de término.",
+  "El dólar observado del lunes 28 será $1.015,18, casi igual que el del jueves.",
+  "En Europa la frambuesa se vendió cara este año: Kosovo exportó a €5,30 el kilo en promedio y Ucrania a €3,96."
+ ],
+ "recomendacion": {
+  "accion": "Mantener",
+  "texto": "El dólar casi no se movió y los precios de exportación de Europa siguen altos, así que no hay motivo claro para aceptar una baja de la planta. Tampoco hay un dato nuevo que justifique pagarle más al productor. Mañana lunes, pregunta a Vitafoods y a otra planta cuánto pagan por convencional y por orgánica, y compara."
+ },
+ "numeros": [
+  {"nombre": "Dólar observado (24-12)", "valor": "$1.017,05", "fuente": "Banco Central vía DivisaChile"},
+  {"nombre": "Dólar observado (lunes 28-12)", "valor": "$1.015,18", "fuente": "Banco Central vía DivisaChile"},
+  {"nombre": "Diésel desde el jueves 24", "valor": "baja $32,9 por litro", "fuente": "ENAP vía El Periodista"},
+  {"nombre": "Convencional congelada de Ñuble, valor de exportación, ene. a jun.", "valor": "US$5,40/kg aprox.", "fuente": "Cálculo con datos de ODEPA vía La Discusión"},
+  {"nombre": "Orgánica congelada de Ñuble, valor de exportación, ene. a jun.", "valor": "US$5,91/kg aprox.", "fuente": "Cálculo con datos de ODEPA vía La Discusión"},
+  {"nombre": "Fresca a público en el Maule (14 al 18-12)", "valor": "$6.333/kg", "fuente": "ODEPA"}
+ ],
+ "noticias": [
+  {"seccion": "Chile y Ñuble", "titulo": "Alerta preventiva en Ñuble por riesgo de incendios forestales", "resumen": "La declaró Senapred desde el 26 de diciembre, por un aviso técnico de Conaf. No tiene fecha de término.", "fuente": "La Discusión", "fecha": "26-12-2026", "url": "https://ladiscusion.cl/alerta-temprana-preventiva-en-nuble-por-alta-amenaza-de-incendios-forestales/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Ñuble lleva 80% menos incendios, pero el verano preocupa", "resumen": "Bajaron de 159 a 32 entre julio y diciembre. El pasto creció con las lluvias y se secará rápido con el calor.", "fuente": "La Discusión", "fecha": "26-12-2026", "url": "https://ladiscusion.cl/caida-de-un-80-de-incendios-forestales-en-el-semestre-no-despeja-preocupacion-por-temporada-estival/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Bajan 17,1% las exportaciones de berries y cerezas de Ñuble", "resumen": "Es octubre comparado con octubre de 2025: US$20,7 millones. La nota no separa la frambuesa.", "fuente": "Portal Agro Chile", "fecha": "23-12-2026", "url": "https://www.portalagrochile.cl/2026/12/23/exportaciones-de-berries-y-cerezas-de-nuble-se-desplomaron-en-un-171/"},
+  {"seccion": "Chile y Ñuble", "titulo": "El diésel bajó $32,9 por litro y el cambio dura tres semanas", "resumen": "Rige desde el jueves 24, así que esta semana no se espera otro ajuste.", "fuente": "El Periodista", "fecha": "23-12-2026", "url": "https://www.elperiodista.cl/2026/12/sin-regalo-navideno-enap-anuncia-nuevas-alzas-en-precio-de-combustibles/"},
+  {"seccion": "Chile y Ñuble", "titulo": "$900 millones para agricultores de Ñuble", "resumen": "INDAP abre este martes 29 los concursos para mejorar suelos, hasta el 10 de febrero.", "fuente": "Radio Contacto", "fecha": "22-12-2026", "url": "https://radiocontacto.cl/2026/12/22/900-millones-para-agricultores-de-nuble-conoce-como-postular/"},
+  {"seccion": "Chile y Ñuble", "titulo": "La frambuesa congelada chilena se vendió 23% más cara", "resumen": "De enero a agosto, Chile exportó 33% más kilos y recibió 63% más plata que en 2025.", "fuente": "Portalfrutícola", "fecha": "06-10-2026", "url": "https://www.portalfruticola.com/noticias/2026/10/06/chile-frutas-procesadas/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Ñuble exportó casi la mitad de la frambuesa congelada convencional de Chile", "resumen": "Fueron 5.078 toneladas de convencional y 2.571 de orgánica en el primer semestre.", "fuente": "La Discusión", "fecha": "28-07-2026", "url": "https://ladiscusion.cl/alza-de-exportaciones-de-frambuesas-congeladas-abre-expectativas-en-la-industria/"},
+  {"seccion": "Mundo", "titulo": "Ucrania vendió frambuesa a Europa por un récord de €250,8 millones", "resumen": "Vendió 7% más kilos y recibió 65% más plata. El promedio fue de €3,96 el kilo.", "fuente": "UA.News", "fecha": "15-12-2026", "url": "https://ua.news/en/agro/eksport-ukrayinskoyi-malini-do-es-prinis-rekordni-eur250-8-mln"},
+  {"seccion": "Mundo", "titulo": "Kosovo cierra una temporada récord de frambuesa", "resumen": "Al productor le pagaron €3,70 el kilo en promedio y se exportó a €5,30. Es un país chico: 3.500 toneladas.", "fuente": "FreshPlaza", "fecha": "08-12-2026", "url": "https://www.freshplaza.com/north-america/article/9900430/kosovo-raspberry-sector-closes-record-season-with-strong-export-prices/"},
+  {"seccion": "Dólar", "titulo": "El dólar bajó en Nochebuena porque subió el cobre", "resumen": "Abrió el jueves cerca de $1.012. XTB lo espera entre $1.001 y $1.017 en los próximos días.", "fuente": "XTB", "fecha": "24-12-2026", "url": "https://www.xtb.com/cl/analisis-y-noticias/analisis-de-mercado/dolar-hoy-en-chile-el-tipo-de-cambio-retrocede-en-nochebuena-ante-una-nueva-subida-del-cobre"},
+  {"seccion": "Dólar", "titulo": "Valor del dólar observado, día por día", "resumen": "El último es $1.017,05, del jueves 24. Para el lunes 28 aparece $1.015,18.", "fuente": "DivisaChile", "fecha": "27-12-2026", "url": "https://divisachile.cl/dolar/2026"},
+  {"seccion": "Campo", "titulo": "Pronóstico de Chillán a 14 días", "resumen": "Hoy, 30 °C y viento sur de hasta 41 km/h; el jueves 31, 32 °C; el viernes 1, 35 °C. Para saber si se cosecha, mira Clima en la app.", "fuente": "Meteored", "fecha": "27-12-2026", "url": "https://www.meteored.cl/tiempo-en_Chillan-America+Sur-Chile-Biobio--1-18264.html"},
+  {"seccion": "Campo", "titulo": "La mosca de alas manchadas se desarrolla mejor entre 20 y 30 °C", "resumen": "A 25 °C completa su ciclo en 9 a 10 días. Recomiendan usar trampas para vigilarla.", "fuente": "Meteored", "fecha": "17-11-2026", "url": "https://www.meteored.cl/noticias/plantas/drosophila-suzukii-alerta-a-los-fruticultores-temperaturas-primaverales-favorecerian-su-actividad-en-maule-y-nuble.html"},
+  {"seccion": "Mercado fresco", "titulo": "Frambuesa a $6.333 el kilo en ferias y comercio de barrio del Maule", "resumen": "Es precio a público de la semana del 14 al 18 de diciembre, el último publicado.", "fuente": "ODEPA", "fecha": "18-12-2026", "url": "https://www.odepa.gob.cl/precios/mejores-alimentos-de-temporada"}
+ ],
+ "nota": "Es domingo después de Navidad y hay pocas noticias nuevas, así que varias son de contexto y llevan su fecha real. El valor de exportación de Ñuble no es lo que paga la planta: es un cálculo de dólares divididos por kilos. No encontré precio de planta ni de productor en Ñuble, ni noticias nuevas de compra de frambuesa de Vitafoods, Olmué, Agrofrío u Hortifrut."
+}
