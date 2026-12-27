@@ -8,7 +8,7 @@ function redC(c) { return suma((c.descPlanta || []).filter(esRed), d => num(d.mo
 function descPlantaReal(c) { return suma((c.descPlanta || []).filter(d => !esRed(d)), d => num(d.monto)); }
 function propCierre(t) {
   t = Math.round(num(t));
-  const paso = t < 1000 ? 10 : t < 20000 ? 50 : 100;
+  const paso = t < 1000 ? 10 : 100;
   return Math.floor(t / paso) * paso;
 }
 const limiteCierre = t => Math.max(300, Math.round(t * 0.01));
@@ -30,7 +30,7 @@ function pintarCierre() {
 function ponerCierre(x) {
   const o = PAGO, t = o.totalOrig; x = Math.round(num(x));
   if (!x || x >= t) return toast('El cierre tiene que ser menor que el total');
-  if (t - x > limiteCierre(t) && !confirm(`Vas a dejar ${clp(t - x)} a tu favor. Es harto y el productor lo puede notar. ¿Seguir?`)) return;
+  if (t - x > limiteCierre(t) && !confirm(`Vas a dejar ${clp(t - x)} sin pagar. Es más que un redondeo. ¿Seguir?`)) return;
   o.cierre = x; o.total = x; actTotalPago();
 }
 function quitarCierre() { const o = PAGO; delete o.cierre; o.total = o.totalOrig; actTotalPago(); }

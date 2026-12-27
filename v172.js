@@ -26,10 +26,10 @@ function ordena172() {
   const b = $('#rec108'); if (!b || !F?._nuevo || b._o172) return; if (!$('#fr170')) fruta170(); b._o172 = 1; b.classList.add('ps172');
   const caja = (id, c) => { const d = document.createElement('section'); d.id = id; if (c) d.className = c; return d; }, rv = caja('rv172', 'blq108'), mas = document.createElement('section'), ot = caja('ot172');
   const ri = $('#revIA'); if (ri) { rv.append(ri); new MutationObserver(() => ffruta172()).observe(ri, { childList: true, subtree: true }); } mas.className = 'blq108 do170'; mas.innerHTML = '<details><summary>Más fotos y cuaderno</summary></details>'; ot.innerHTML = '<details><summary>Más opciones</summary></details>'; [$('#valeBox'), $('#fotosBox')].filter(Boolean).forEach(e => mas.firstChild.append(e)); $('#b-vale')?.remove(); $('#b-fot')?.remove();
-  $('#quien108').after(...[caja('ar172'), $('.rom108'), $('#av108'), caja('fpesa172'), caja('ffruta172'), $('.vale108'), caja('fvale172'), caja('dj172', 'blq108'), rv].filter(Boolean));
+  $('#quien108').after(...[caja('ar172'), $('.rom108'), $('#av108'), caja('pz172'), caja('fpesa172'), caja('ffruta172'), $('.vale108'), caja('fvale172'), caja('dj172', 'blq108'), rv].filter(Boolean));
   // Todo lo que casi nunca se usa queda en un solo lugar, cerrado
-  const ir = $('.ir108'); ot.firstChild.append(...[$('#fr170'), $('#b-vac'), $('#b-pes'), $('#pdef108'), $('#b-pago'), ...[...b.children].filter(e => ir && e !== ir && !e.contains(ir) && rv.compareDocumentPosition(e) & 4), mas].filter((e, i, L) => e && L.indexOf(e) === i)); ir?.before(ot); if (F.precioPend || F.pdef || F.fru170 || num(F.bDevueltas)) ot.firstChild.open = true;
-  const vz = $('#b-vac summary'); if (vz) vz.textContent = 'Me devolvió cajas vacías';
+  const ir = $('.ir108'); ot.firstChild.append(...[$('#fr170'), $('#b-vac'), $('#pdef108'), $('#b-pago'), ...[...b.children].filter(e => ir && e !== ir && !e.contains(ir) && rv.compareDocumentPosition(e) & 4), mas].filter((e, i, L) => e && L.indexOf(e) === i)); ir?.before(ot); if (F.precioPend || F.pdef || F.fru170 || F.dijo || num(F.bDevueltas)) ot.firstChild.open = true;
+  const pz = $('#pesadas'); if (pz) { $('#pz172').append(pz); pz.innerHTML = pesadasHTML(); } $('#b-pes')?.remove(); const vz = $('#b-vac summary'); if (vz) vz.textContent = 'Me devolvió cajas vacías';
 }
 
 // ---------- Cajas que le deja: las que él quiera ----------
@@ -57,8 +57,41 @@ Object.assign(TX170, { fin: 'no saca más hasta la segunda flor', acaba: 'se le 
 fruta170 = function () {
   const v = $('.vale108'); if (!F?._nuevo || !v || esSec()) return; let s = $('#fr170'); if (!s) { s = document.createElement('section'); s.id = 'fr170'; s.className = 'blq108'; v.after(s); }
   s.hidden = !F._prodOk; const e = F.fru170, k = `${F.prodId}|${e || ''}`; if (s._k === k) return; s._k = k;
-  s.innerHTML = `<h4>¿Qué te contó de su cosecha?</h4><div>${OP172.map(([k, t]) => `<button type="button" class="${e === k ? 'on' : ''}" aria-pressed="${e === k}" onclick="F.fru170=F.fru170==='${k}'?'':'${k}';F.que170='';calcC();fruta170();borrador108()">${t}</button>`).join('')}</div>`;
+  s.innerHTML = `<h4>¿Qué te contó de su cosecha?</h4><div>${OP172.map(([k, t]) => `<button type="button" class="${e === k ? 'on' : ''}" aria-pressed="${e === k}" onclick="F.fru170=F.fru170==='${k}'?'':'${k}';F.que170='';calcC();fruta170();borrador108()">${t}</button>`).join('')}</div><textarea id="dijo172" rows="2" maxlength="240" aria-label="Lo que te contó" placeholder="O escríbelo con tus palabras" oninput="F.dijo=this.value;borrador108()">${esc(F.dijo || '')}</textarea>`;
 };
+elegirProd = (_e => function (pid) { if (F?._nuevo && F.prodId !== pid) F.dijo = ''; return _e.apply(this, arguments); })(elegirProd);
+const dijo172 = pid => S.compras.filter(c => c.prodId === pid && c.dijo && diasEntre(c.fecha, HOY()) <= 10).sort((a, b) => a.fecha.localeCompare(b.fecha)).at(-1);
+hechos134 = (_h => function () {
+  const r = _h.apply(this, arguments); if (esSec() || typeof r !== 'string') return r; const L = S.productores.map(p => ({ p, c: dijo172(p.id) })).filter(x => x.c);
+  return L.length ? `LO QUE CONTARON, con sus palabras: ${L.map(x => `${cor153(x.p.nombre)}, ${tNom(x.c.fecha)}: "${x.c.dijo.trim()}"`).join('; ')}.\n${r}` : r;
+})(hechos134);
+
+// ---------- Pesar por partes: cada pesada con sus cajas, y se suman solas en la pesa ----------
+let PZ172 = '';
+const abierta172 = () => F && (PZ172 === F.id || (F.pesadas || []).length);
+pesadasHTML = (_p => function () {
+  if (!$('#pz172') || !F?._nuevo) return _p.apply(this, arguments); const P = F.pesadas || [], T = S.cfg.tiposCaja, mini = t => caja108(...COL108(t));
+  if (!abierta172()) return '<button type="button" class="ab172" onclick="parte172()">Pesar por partes</button>';
+  return `<div class="pe172c"><h4>${P.length ? `${P.length} ${P.length === 1 ? 'pesada' : 'pesadas'}` : 'Pesar por partes'}</h4>${P.map((x, i) => `<div class="li172"><i>${i + 1}</i><b>${kx51(x.kg)}</b><span>${T.map(t => num(cxPz(x)[t]) ? `${mini(t)}${num(cxPz(x)[t])}` : '').join('')}</span><button type="button" aria-label="Quitar la pesada ${i + 1}" onclick="F.pesadas.splice(${i},1);actPesadas();borrador108()">✕</button></div>`).join('')}
+   <div class="nu172"><label><small>Kilos</small><input id="pzKg" inputmode="decimal" autocomplete="off" placeholder="0" onkeydown="if(event.key==='Enter')agregarPesada()"></label>${T.map((t, i) => `<label aria-label="Cajas ${esc(pl(t))}">${mini(t)}<input id="pzC${i}" inputmode="numeric" autocomplete="off" placeholder="0" onkeydown="if(event.key==='Enter')agregarPesada()"></label>`).join('')}</div>
+   <button type="button" class="su172" onclick="agregarPesada()">${P.length ? 'Sumar otra pesada' : 'Sumar esta pesada'}</button></div>`;
+})(pesadasHTML);
+function parte172() {   // lo que ya estaba en la pesa pasa a ser la primera
+  if (!F) return; PZ172 = F.id; if (!(F.pesadas || []).length && num(F.bruto)) F.pesadas = [{ kg: num(F.bruto), cajas: num(F.bandejas), cx: { ...(F.cxt || {}) }, h: new Date().toTimeString().slice(0, 5) }];
+  actPesadas(); borrador108(); $('#pzKg')?.focus({ preventScroll: true });
+}
+actPesadas = (_a => function () {
+  const r = _a.apply(this, arguments); if (!$('#pz172') || !F?._nuevo) return r;
+  if (!(F.pesadas || []).length && PZ172 === F.id) { F.bruto = ''; F.bandejas = ''; F.cxt = {}; $('#f_bruto').value = ''; const n = $('#f_bandejas'); if (n) n.value = ''; repintarCxt('bandejas'); calcC(); }
+  fijo172(); return r;
+})(actPesadas);
+function fijo172() {   // con pesadas anotadas, arriba está la suma: no se escribe encima
+  const n = (F?.pesadas || []).length, l = $('.pan108 small'); if (!$('#pz172')) return; [$('#f_bruto'), ...document.querySelectorAll('#cj108 input')].forEach(i => { if (i) i.readOnly = !!n; }); if (l) l.textContent = n ? `Suma de ${n} ${n === 1 ? 'pesada' : 'pesadas'}` : 'Peso con cajas';
+}
+agregarPesada = (_a => function () {
+  if (!$('#pz172') || !F?._nuevo) return _a.apply(this, arguments); const k = num($('#pzKg')?.value), n = suma(S.cfg.tiposCaja, (t, i) => num($('#pzC' + S.cfg.tiposCaja.indexOf(t))?.value));
+  if (!k) { toast('Escribe los kilos'); return $('#pzKg')?.focus(); } if (!n) { toast('Anota cuántas cajas son'); return $('#pzC0')?.focus(); } const r = _a.apply(this, arguments); borrador108(); return r;
+})(agregarPesada);
 anota170 = (_a => function (pid, k, cj) { const r = _a.apply(this, arguments), x = cj && (k === 'mas' || k === 'poca') && fru167().find(x => x.pid === pid && x.f === HOY()); if (x) x.cj = cj; return r; })(anota170);
 // Si dijo cuántas va a sacar la otra semana, manda ese número
 ritmo110 = (_r => function (pid) { const R = _r.apply(this, arguments), x = R && R.prox169 && nota170(pid); return x && x.cj && (x.n === 1 || x.n === -1) ? { ...R, meta: x.cj } : R; })(ritmo110);
@@ -91,7 +124,7 @@ setTimeout(pendientes172, 12000); setInterval(pendientes172, 6e5);
 barra170 = function () {
   const i = $('.ir108'), g = $('#g108'); if (!i || !F?._nuevo || !$('#rec108.ps172')) return; $('#ba170')?.remove(); const L = pide170(), dt = F._prodOk && L.find(x => x.k === 'datos'), q = pide172(), n = num(F.bDejadas);
   pon172($('#ar172'), `${dt ? accion172(dt, 'f170') : ''}${q ? `<button type="button" class="ar172" onclick="va172('cajas')">${caja108(...COL108(col172()))}<span>${n ? `Le dejas <b>${cj98(n)}</b>` : q.n ? `Podrías dejarle <b>${cj98(q.n)}</b>` : q.queda ? `Tiene <b>${cj98(q.queda)}</b> y le alcanzan` : 'No necesita cajas'}</span></button>` : ''}`);
-  pon172($('#fpesa172'), fila172('pesa', 'Foto a la pesa')); ffruta172(); pon172($('#fvale172'), fila172('vale', F.sinVale ? 'Foto al cuaderno' : 'Foto al vale')); cajas172(); g.textContent = 'Guardar vale'; if ($('#gu170')) listo170();
+  pon172($('#fpesa172'), fila172('pesa', (q => q > 1 ? `${q} fotos a la pesa` : 'Foto a la pesa')((F.fotos || []).filter(f => f.tipo === 'Pesa').length))); ffruta172(); fijo172(); pon172($('#fvale172'), fila172('vale', F.sinVale ? 'Foto al cuaderno' : 'Foto al vale')); cajas172(); g.textContent = 'Guardar vale'; if ($('#gu170')) listo170();
 };
 listo170 = function () {
   const L = pide170().filter(x => !x.ok), g = $('#gu170 .li170'); if (!g) return; pon172(g, L.map(x => accion172(x, 'f170')).join(''));
@@ -101,6 +134,7 @@ saca170 = (_s => function () { document.activeElement?.blur?.(); return _s.apply
 const con172 = _e => function () { const r = _e.apply(this, arguments); try { ordena172(); barra170(); } catch (e) { console.error('v172', e); } return r; };
 elegirProd = con172(elegirProd); editCompra = con172(editCompra); repintarFotos = con172(repintarFotos);
 guardarCompra = (_g => function () {
+  if (F?._nuevo && $('#pz172') && (num($('#pzKg')?.value) || S.cfg.tiposCaja.some((t, i) => num($('#pzC' + i)?.value)))) { const q = (F.pesadas || []).length; agregarPesada(); if ((F.pesadas || []).length === q) return; }   // lo escrito y no sumado no se pierde
   const f = F; if (f?._nuevo && $('#rec108.ps172') && !S.compras.some(c => c.id === f.id)) { if (!f._prodOk) { toast('Elige quién te entrega'); $('#sheetIn').scrollTop = 0; $('#sheet').scrollTop = 0; return; } const x = pide170().find(y => y.req && !y.ok); if (x) { toast(x.l); return va172(x.k); } }
   return _g.apply(this, arguments);
 })(guardarCompra);
@@ -115,6 +149,10 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #ot172{margin:16px 14px 0}#ot172>details>summary{display:flex;align-items:center;justify-content:center;gap:12px;min-height:52px;color:var(--tx2);font-size:17px;list-style:none;cursor:pointer}#ot172>details>summary::-webkit-details-marker{display:none}#ot172>details>summary:after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-5px}#ot172>details[open]>summary:after{transform:rotate(225deg);margin-top:5px}#ot172>details>*:not(summary){margin-left:0!important;margin-right:0!important}
 #ar172{display:grid;gap:9px;margin:0 14px 14px}#ar172:empty{display:none}.ar172{display:flex;align-items:center;gap:12px;min-height:50px;padding:4px 16px;border:0;border-radius:18px;background:var(--card);color:var(--tx);font:inherit;font-size:17px;text-align:left;cursor:pointer}.ar172 svg{width:38px;flex:none}.ar172 .fr,.cl172 .fr{display:none}#ar172 .f170 svg,#gu170 .f170 svg{color:var(--ac)}
 .pe172{display:block;font-size:17px;color:var(--tx)}#dj172{scroll-margin-top:14px}#dj172[hidden]{display:none}.mm172{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;margin:12px 0 10px}.mm172 button{height:64px;border:0;border-radius:18px;background:color-mix(in srgb,var(--tx) 11%,transparent);color:var(--tx);font-size:30px;line-height:1;cursor:pointer}#sheet.rec108 #dj172 #n172{height:64px;min-height:64px;margin:0;padding:0;text-align:center;font-size:36px;font-weight:700}
+#pz172{margin:12px 14px 0}.ab172{width:100%;min-height:52px;border:0;border-radius:18px;background:color-mix(in srgb,var(--tx) 11%,transparent);color:var(--tx);font:inherit;font-size:17px;font-weight:600;cursor:pointer}.pe172c{padding:16px;border-radius:22px;background:var(--card)}.pe172c h4{margin:0 0 10px;font-size:19px}
+.li172{display:grid;grid-template-columns:28px auto 1fr 44px;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid color-mix(in srgb,var(--tx) 13%,transparent)}.li172 i{font-style:normal;color:var(--tx2)}.li172 b{font-size:20px;font-variant-numeric:tabular-nums}.li172 span{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:18px;font-weight:600}.li172 svg{width:30px}.li172 .fr,.nu172 .fr{display:none}.li172 button{width:44px;height:44px;border:0;background:none;color:var(--tx2);font-size:18px;cursor:pointer}
+.nu172{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;margin:14px 0 10px}.nu172 label{display:flex;align-items:center;gap:6px;margin:0;min-width:0;height:62px;padding:0 10px;border-radius:16px;background:color-mix(in srgb,var(--tx) 9%,transparent);color:var(--tx2)}.nu172 small{font-size:14px}.nu172 svg{width:32px;flex:none}#sheet.rec108 .nu172 input{flex:1;min-width:0;width:100%;height:58px;min-height:0;margin:0;padding:0;border:0;background:none;text-align:right;font-size:25px;font-weight:700}
+.su172{width:100%;min-height:54px;border:0;border-radius:27px;background:var(--tx);color:var(--bg);font:inherit;font-size:18px;font-weight:600;cursor:pointer}#sheet.rec108 #dijo172{margin:12px 0 0;font-size:17px}
 .cl172{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.cl172 button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border:0;border-radius:16px;background:color-mix(in srgb,var(--tx) 7%,transparent);color:var(--tx);font:inherit;cursor:pointer}.cl172 svg{width:36px}.cl172 .on{box-shadow:inset 0 0 0 2.5px var(--tx)}.cl172 button:not(.on) svg{opacity:.5}
 #q172{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}#q172:empty{display:none}#q172 p{margin:0;font-size:16px;line-height:1.35;color:var(--tx2)}#q172 button{flex:none;min-height:46px;padding:0 16px;border:0;border-radius:23px;background:color-mix(in srgb,var(--tx) 11%,transparent);color:var(--tx);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .ps172 .ir108{box-shadow:0 14px 0 var(--bg)}

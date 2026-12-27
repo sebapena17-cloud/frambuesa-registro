@@ -7,6 +7,7 @@ const filaB = (a, b, cls = '') => b == null || b === '' ? '' : `<div class="bf $
 const cajasTxt = (x, k) => { const o = cxtDe(x, k); const t = Object.entries(o).filter(e => num(e[1])); return t.length ? t.map(([c, n]) => num(n) + ' ' + (num(n) === 1 ? c.toLowerCase() : pl(c))).join(' y ') : ''; };
 const pagosTxt = L => (L || []).map(p => `<div class="bf"><span>${fec(p.fecha)} · ${esc(p.medio || '')}</span><b>${clp(num(p.monto))}</b></div>`).join('');
 
+const kx51 = x => (Math.round(num(x) * 100) / 100).toLocaleString('es-CL', { maximumFractionDigits: 2 }) + ' kg';   // los mismos decimales del vale
 function boletaCompra(c) {
   const p = prod(c.prodId), k = c.cargaId && cargas().find(x => x.id === c.cargaId), deb = debeCompra(c), cam = typeof cambiosDe === 'function' ? cambiosDe(c.id) : [];
   return `<article class="pag bol">
@@ -14,8 +15,8 @@ function boletaCompra(c) {
     <div class="bol-quien">${esc(p.nombre)}</div><div class="bol-sub">${fec(c.fecha)} · Lote ${loteCod(c)}${c.nVale ? ' · Vale N° ' + esc(c.nVale) : ''}</div>
     <div class="bol-gran"><span>Total</span><b>${clp(totalCompra(c))}</b></div>
     <div class="bol-sec">La fruta</div>
-    ${filaB('Variedad', esc(c.variedad || ''))}${filaB('Cajas', cajasTxt(c))}${filaB('Kilos brutos', num(c.bruto) ? kg(num(c.bruto)) : '')}
-    ${filaB('Tara por caja', num(c.tara ?? S.cfg.taraBandeja) ? coma(num(c.tara ?? S.cfg.taraBandeja)) + ' kg' : '')}${filaB('Kilos netos', kg(kgNeto(c)))}
+    ${filaB('Variedad', esc(c.variedad || ''))}${filaB('Cajas', cajasTxt(c))}${filaB('Kilos brutos', num(c.bruto) ? kx51(c.bruto) : '')}${(c.pesadas || []).length > 1 ? filaB('Pesadas', c.pesadas.map(x => `${kx51(x.kg)}, ${num(x.cajas)} ${num(x.cajas) === 1 ? 'caja' : 'cajas'}`).join('<br>')) : ''}
+    ${filaB('Tara por caja', num(c.tara ?? S.cfg.taraBandeja) ? coma(num(c.tara ?? S.cfg.taraBandeja)) + ' kg' : '')}${filaB('Kilos netos', kx51(kgNeto(c)))}
     ${num(c.desc) ? filaB('Descuento', num(c.desc) + '%') : ''}${filaB('Precio por kilo', clp(num(c.precio)))}
     ${cam.length ? filaB('Cambio de caja', cam.map(x => esc(txtCambio(x))).join('<br>')) : ''}
     <div class="bol-sec">Pago</div>
@@ -23,7 +24,7 @@ function boletaCompra(c) {
     ${descPlantaReal(c) ? filaB('Descuento de la planta', '−' + clp(descPlantaReal(c))) : ''}${redC(c) ? filaB('Cierre redondeado', '−' + clp(redC(c))) : ''}
     ${filaB(deb > 1 ? 'Le debes' : 'Estado', deb > 1 ? clp(deb) : 'Pagado', deb > 1 ? 'mal' : 'bien')}
     ${k ? `<div class="bol-sec">Carga</div>${filaB('Carga del', fec(k.fecha))}` : ''}
-    ${c.nota ? `<div class="bol-nota">${esc(c.nota)}</div>` : ''}
+    ${c.dijo ? `<div class="bol-sec">Te contó</div><div class="bol-nota">${esc(c.dijo)}</div>` : ''}${c.nota ? `<div class="bol-nota">${esc(c.nota)}</div>` : ''}
   </article>`;
 }
 function boletaVenta(v) {

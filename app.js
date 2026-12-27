@@ -531,11 +531,14 @@ const esSemanal = c => ((prod(c.prodId) || {}).frecPago || 'Semanal') === 'Seman
 function hayAtraso() { const k = cortePago(), P = {}; S.compras.forEach(c => { if (c.fecha < k && esSemanal(c)) P[c.prodId] = (P[c.prodId] || 0) + debeCompra(c); }); return Object.values(P).some(m => m >= 10); }
 // Lo que toca pagar: primero la semana cerrada; si está al día, lo que se va juntando (menos el mismo día de pago)
 function tocaPagar(c) { if (!esSemanal(c)) return true; const k = cortePago(); return c.fecha < k || (!hayAtraso() && k !== HOY()); }
+// Redondeo del pago, a la vista: en efectivo en centenas; por transferencia en decenas
+const paso76 = pid => { const p = S.productores.find(x => x.id === pid) || {}; return p.banco || p.nCta ? 10 : 100; };
+const pago76 = (pid, m) => { const s = paso76(pid), t = Math.round(num(m)); return t >= 1000 ? Math.floor(t / s) * s : Math.floor(t / 10) * 10; };
 function pagosTocan() {
   const P = {};
   S.compras.filter(c => debeCompra(c) > 1 && tocaPagar(c)).forEach(c => { const x = P[c.prodId] ||= { pid: c.prodId, monto: 0, desde: c.fecha, n: 0 }; x.monto += debeCompra(c); x.n++; if (c.fecha < x.desde) x.desde = c.fecha; });
   S.compras.filter(c => debeCompra(c) < -1 && P[c.prodId]).forEach(c => { P[c.prodId].monto += debeCompra(c); });
-  return Object.values(P).map(x => ({ ...x, monto: Math.floor(x.monto / 10) * 10 })).filter(x => x.monto >= 10).sort((a, b) => b.monto - a.monto);
+  return Object.values(P).map(x => ({ ...x, monto: pago76(x.pid, x.monto) })).filter(x => x.monto >= 10).sort((a, b) => b.monto - a.monto);
 }
 const masDias = (f, n) => { const d = new Date(f + 'T12:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 function listaSemana() {

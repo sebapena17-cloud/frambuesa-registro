@@ -609,11 +609,14 @@ const esSemanal = c => ((prod(c.prodId) || {}).frecPago || 'Semanal') === 'Seman
 function hayAtraso() { const k = cortePago(), P = {}; S.compras.forEach(c => { if (c.fecha < k && esSemanal(c)) P[c.prodId] = (P[c.prodId] || 0) + debeCompra(c); }); return Object.values(P).some(m => m >= 10); }
 // Lo que toca pagar: primero la semana cerrada; si está al día, lo que se va juntando (menos el mismo día de pago)
 function tocaPagar(c) { if (!esSemanal(c)) return true; const k = cortePago(); return c.fecha < k || (!hayAtraso() && k !== HOY()); }
+// Redondeo del pago, a la vista: en efectivo en centenas; por transferencia en decenas
+const paso76 = pid => { const p = S.productores.find(x => x.id === pid) || {}; return p.banco || p.nCta ? 10 : 100; };
+const pago76 = (pid, m) => { const s = paso76(pid), t = Math.round(num(m)); return t >= 1000 ? Math.floor(t / s) * s : Math.floor(t / 10) * 10; };
 function pagosTocan() {
   const P = {};
   S.compras.filter(c => debeCompra(c) > 1 && tocaPagar(c)).forEach(c => { const x = P[c.prodId] ||= { pid: c.prodId, monto: 0, desde: c.fecha, n: 0 }; x.monto += debeCompra(c); x.n++; if (c.fecha < x.desde) x.desde = c.fecha; });
   S.compras.filter(c => debeCompra(c) < -1 && P[c.prodId]).forEach(c => { P[c.prodId].monto += debeCompra(c); });
-  return Object.values(P).map(x => ({ ...x, monto: Math.floor(x.monto / 10) * 10 })).filter(x => x.monto >= 10).sort((a, b) => b.monto - a.monto);
+  return Object.values(P).map(x => ({ ...x, monto: pago76(x.pid, x.monto) })).filter(x => x.monto >= 10).sort((a, b) => b.monto - a.monto);
 }
 const masDias = (f, n) => { const d = new Date(f + 'T12:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 function listaSemana() {
@@ -5466,6 +5469,7 @@ const filaB = (a, b, cls = '') => b == null || b === '' ? '' : `<div class="bf $
 const cajasTxt = (x, k) => { const o = cxtDe(x, k); const t = Object.entries(o).filter(e => num(e[1])); return t.length ? t.map(([c, n]) => num(n) + ' ' + (num(n) === 1 ? c.toLowerCase() : pl(c))).join(' y ') : ''; };
 const pagosTxt = L => (L || []).map(p => `<div class="bf"><span>${fec(p.fecha)} · ${esc(p.medio || '')}</span><b>${clp(num(p.monto))}</b></div>`).join('');
 
+const kx51 = x => (Math.round(num(x) * 100) / 100).toLocaleString('es-CL', { maximumFractionDigits: 2 }) + ' kg';   // los mismos decimales del vale
 function boletaCompra(c) {
   const p = prod(c.prodId), k = c.cargaId && cargas().find(x => x.id === c.cargaId), deb = debeCompra(c), cam = typeof cambiosDe === 'function' ? cambiosDe(c.id) : [];
   return `<article class="pag bol">
@@ -5473,8 +5477,8 @@ function boletaCompra(c) {
     <div class="bol-quien">${esc(p.nombre)}</div><div class="bol-sub">${fec(c.fecha)} · Lote ${loteCod(c)}${c.nVale ? ' · Vale N° ' + esc(c.nVale) : ''}</div>
     <div class="bol-gran"><span>Total</span><b>${clp(totalCompra(c))}</b></div>
     <div class="bol-sec">La fruta</div>
-    ${filaB('Variedad', esc(c.variedad || ''))}${filaB('Cajas', cajasTxt(c))}${filaB('Kilos brutos', num(c.bruto) ? kg(num(c.bruto)) : '')}
-    ${filaB('Tara por caja', num(c.tara ?? S.cfg.taraBandeja) ? coma(num(c.tara ?? S.cfg.taraBandeja)) + ' kg' : '')}${filaB('Kilos netos', kg(kgNeto(c)))}
+    ${filaB('Variedad', esc(c.variedad || ''))}${filaB('Cajas', cajasTxt(c))}${filaB('Kilos brutos', num(c.bruto) ? kx51(c.bruto) : '')}${(c.pesadas || []).length > 1 ? filaB('Pesadas', c.pesadas.map(x => `${kx51(x.kg)}, ${num(x.cajas)} ${num(x.cajas) === 1 ? 'caja' : 'cajas'}`).join('<br>')) : ''}
+    ${filaB('Tara por caja', num(c.tara ?? S.cfg.taraBandeja) ? coma(num(c.tara ?? S.cfg.taraBandeja)) + ' kg' : '')}${filaB('Kilos netos', kx51(kgNeto(c)))}
     ${num(c.desc) ? filaB('Descuento', num(c.desc) + '%') : ''}${filaB('Precio por kilo', clp(num(c.precio)))}
     ${cam.length ? filaB('Cambio de caja', cam.map(x => esc(txtCambio(x))).join('<br>')) : ''}
     <div class="bol-sec">Pago</div>
@@ -5482,7 +5486,7 @@ function boletaCompra(c) {
     ${descPlantaReal(c) ? filaB('Descuento de la planta', '−' + clp(descPlantaReal(c))) : ''}${redC(c) ? filaB('Cierre redondeado', '−' + clp(redC(c))) : ''}
     ${filaB(deb > 1 ? 'Le debes' : 'Estado', deb > 1 ? clp(deb) : 'Pagado', deb > 1 ? 'mal' : 'bien')}
     ${k ? `<div class="bol-sec">Carga</div>${filaB('Carga del', fec(k.fecha))}` : ''}
-    ${c.nota ? `<div class="bol-nota">${esc(c.nota)}</div>` : ''}
+    ${c.dijo ? `<div class="bol-sec">Te contó</div><div class="bol-nota">${esc(c.dijo)}</div>` : ''}${c.nota ? `<div class="bol-nota">${esc(c.nota)}</div>` : ''}
   </article>`;
 }
 function boletaVenta(v) {
@@ -6667,7 +6671,7 @@ function redC(c) { return suma((c.descPlanta || []).filter(esRed), d => num(d.mo
 function descPlantaReal(c) { return suma((c.descPlanta || []).filter(d => !esRed(d)), d => num(d.monto)); }
 function propCierre(t) {
   t = Math.round(num(t));
-  const paso = t < 1000 ? 10 : t < 20000 ? 50 : 100;
+  const paso = t < 1000 ? 10 : 100;
   return Math.floor(t / paso) * paso;
 }
 const limiteCierre = t => Math.max(300, Math.round(t * 0.01));
@@ -6689,7 +6693,7 @@ function pintarCierre() {
 function ponerCierre(x) {
   const o = PAGO, t = o.totalOrig; x = Math.round(num(x));
   if (!x || x >= t) return toast('El cierre tiene que ser menor que el total');
-  if (t - x > limiteCierre(t) && !confirm(`Vas a dejar ${clp(t - x)} a tu favor. Es harto y el productor lo puede notar. ¿Seguir?`)) return;
+  if (t - x > limiteCierre(t) && !confirm(`Vas a dejar ${clp(t - x)} sin pagar. Es más que un redondeo. ¿Seguir?`)) return;
   o.cierre = x; o.total = x; actTotalPago();
 }
 function quitarCierre() { const o = PAGO; delete o.cierre; o.total = o.totalOrig; actTotalPago(); }
@@ -7157,8 +7161,8 @@ function pagarProductor(pid) {
   const cred = Math.max(0, Math.min(-suma(creditosDe(pid), debeCompra), suma(L, debeCompra)));
   hojaPago({
     titulo: 'Pagar a ' + p.nombre.split(' ')[0], sub: `${L.length} vale${L.length > 1 ? 's' : ''}: N° ${L.map(c => c.folio || 's/n').join(', ')}`,
-    detalle: `${L.map(c => `${fec(c.fecha).slice(0, 5)} · vale ${esc(c.folio || 's/n')} · ${kg3(kgNeto(c))}: ${clp(debeCompra(c))}`).join('<br>')}<br>${cred > 1 ? `Descuento de la planta: −${clp(cred)}<br>` : ''}`,
-    total: Math.round(suma(L, debeCompra) - cred),
+    detalle: `${L.map(c => `${fec(c.fecha).slice(0, 5)} · vale ${esc(c.folio || 's/n')} · ${kg3(kgNeto(c))}: ${clp(debeCompra(c))}`).join('<br>')}<br>${cred > 1 ? `Descuento de la planta: −${clp(cred)}<br>` : ''}${(s => s >= 1 ? `Redondeo, sin monedas chicas: −${clp(s)}<br>` : '')(Math.round(suma(L, debeCompra) - cred) - pago76(pid, suma(L, debeCompra) - cred))}`,
+    total: pago76(pid, suma(L, debeCompra) - cred),
     volver: () => DIA ? siguientePago() : hojaDiaPago(),
     ok: (efe, tra, fecha) => {
       aplicarCredito(pid, L);
@@ -8192,14 +8196,15 @@ if (!document.getElementById('css75')) document.head.insertAdjacentHTML('beforee
 // quitar fotos equivocadas y compartir como documento.
 // (2) Si después de pagar quedan menos de $10 (no hay moneda), se cierran solos a tu favor.
 
-// ---------- Menos de $10: se cierran solos ----------
+// ---------- El pago semanal se redondea y lo que sobra se cierra solo ----------
+// En efectivo se paga en centenas, así no hay que juntar monedas de $10 ni $50. Con cuenta en el banco, en decenas.
 function autoRedondeo76() {
   const P = {}, k = cortePago(); S.compras.forEach(c => { const d = debeCompra(c); if (d > 0.5) (P[c.prodId + (c.fecha < k ? '|cerrada' : '')] ||= []).push(c); }); // cada semana por separado
   let n = 0;
   Object.values(P).forEach(L => {
-    const tot = suma(L, debeCompra); if (!(tot > 0.5 && tot < 10)) return;
+    const tot = suma(L, debeCompra); if (!(tot > 0.5 && tot < paso76(L[0].prodId))) return;
     if (!L.some(c => (c.pagos || []).length)) return; // solo si ya se le pagó algo
-    L.forEach(c => { const d = Math.round(debeCompra(c) * 100) / 100; if (d > 0) { (c.descPlanta ||= []).push({ fecha: HOY(), monto: d, redondeo: true, nota: 'Menos de $10: no existe la moneda' }); c._mod = new Date().toISOString(); n++; } });
+    L.forEach(c => { const d = Math.round(debeCompra(c) * 100) / 100; if (d > 0) { (c.descPlanta ||= []).push({ fecha: HOY(), monto: d, redondeo: true, nota: 'Redondeo del pago, sin monedas chicas' }); c._mod = new Date().toISOString(); n++; } });
   });
   if (n) guardar();
   return n;
@@ -8244,7 +8249,7 @@ function paginaPago76(g, i, n, conFotos) {
     return `<div class="vale75"><div class="vh75"><b>Vale N° ${esc(c.folio || 's/n')}</b><span>${fec(c.fecha)}</span></div>
      ${fila('Kilos brutos', kg3(num(c.bruto)))}${fila(`${caj} caja${caj === 1 ? '' : 's'} × ${String(tara).replace('.', ',')} kg`, '− ' + kg3(caj * tara))}${fila('Kilos netos', kg3(kgNeto(c)))}
      ${fila(`${kg3(kgPagar(c))} × ${clp(num(c.precio))}`, clp(totalCompra(c)))}
-     ${(c.descPlanta || []).filter(d => d.redondeo).map(d => fila('Pesos sueltos cerrados (no hay moneda)', '− ' + clp(num(d.monto)))).join('')}</div>`; }).join('');
+     ${(c.descPlanta || []).filter(d => d.redondeo).map(d => fila('Redondeo, sin monedas chicas', '− ' + clp(num(d.monto)))).join('')}</div>`; }).join('');
   const F = fotosDeGrupo(g);
   return `<section class="pg76"><div class="pgin76">
    <div class="sub">Pago ${i} de ${n} · ${fec(g.fecha)}</div>
@@ -8369,7 +8374,7 @@ function abrirCuaderno(ids, desde) {
       <div class="sub" style="margin-bottom:6px">Hoja ${i + 1} de ${C.length} · ${esc(prod(c.prodId).nombre)}</div>
       ${valeHTML77(c)}
       <div class="est77 ${deb > 1 ? 'mal' : 'bien'}">${deb > 1 ? 'Le debes ' + clp(deb) : 'Pagado'}</div>
-      ${c.fotoVale && c.fotoVale !== '__pend' ? `<div class="ft77" data-f="${c.fotoVale}" onclick="verFoto('${c.fotoVale}')"><span class="sub">Cargando foto del vale...</span></div>` : '<p class="sub" style="text-align:center;margin-top:14px">Este vale no tiene foto.</p>'}
+      ${c.fotoVale && c.fotoVale !== '__pend' ? `<div class="ft77" data-f="${c.fotoVale}" onclick="verFoto('${c.fotoVale}')"><span class="sub">Cargando foto del vale...</span></div>` : `<p class="sub" style="text-align:center;margin-top:14px">Este vale no tiene foto.</p>${esSec() ? '' : `<label class="btn p">Sacarle la foto al vale<input type="file" accept="image/*" capture="environment" data-g59="1" hidden onchange="fotoCua77('${c.id}',this.files[0])"></label><label class="btn">Elegir de la galería<input type="file" accept="image/*" data-g59="1" hidden onchange="fotoCua77('${c.id}',this.files[0])"></label>`}`}
      </div></section>`; }).join('')}</div>`;
   document.body.appendChild(d);
   const P = d.querySelector('#cuaPgs'), ps = [...P.children];
@@ -8389,6 +8394,11 @@ function cargaCua(k) {
   const ps = document.querySelectorAll('#cuaPgs .hj77');
   [k - 1, k, k + 1].forEach(i => { const el = ps[i] && ps[i].querySelector('.ft77[data-f]:not(.ok)'); if (!el) return; el.classList.add('ok');
     fotoLeer(el.dataset.f).then(v => { el.innerHTML = v ? `<img src="${v}" alt="Foto del vale">` : '<span class="sub">Foto no disponible en este teléfono</span>'; }); });
+}
+async function fotoCua77(cid, file) {
+  const c = S.compras.find(x => x.id === cid); if (!c || !file) return; const ids = CUA.map(x => x.id);
+  try { const k = 'f' + id(); await fotoGuardar(k, await comprimir(file, 1600)); c.fotoVale = k; delete c.faltaFoto; delete c.fotoPend; c._mod = new Date().toISOString(); guardar(); } catch (e) { console.error('v77', e); return toast('No se guardó la foto, sácala de nuevo'); }
+  toast('Foto del vale guardada'); abrirCuaderno(ids, ids.indexOf(cid));
 }
 function cerrarCuaderno() { document.getElementById('cua77')?.remove(); CUA = null; }
 const idsPeriodo77 = () => { const [f] = filtroLib(LIB.per); return S.compras.filter(c => f(c.fecha)).sort((a, b) => (num(a.folio) - num(b.folio)) || a.fecha.localeCompare(b.fecha)).map(c => c.id); };
@@ -8709,7 +8719,7 @@ const _fin81 = finanzas;
 finanzas = function () {
   const r = _fin81.apply(this, arguments);
   if (r && Array.isArray(r.pagar)) {
-    r.pagar = r.pagar.map(x => ({ ...x, monto: Math.floor(num(x.monto) / 10) * 10 })).filter(x => x.monto >= 10);
+    r.pagar = r.pagar.map(x => ({ ...x, monto: pago76(x.pid, x.monto) })).filter(x => x.monto >= 10);
     const d = r.totPagar - suma(r.pagar, x => x.monto); r.totPagar -= d; r.alcanza += d; r.conCobros += d;
   }
   return r;
@@ -8732,7 +8742,7 @@ hojaEntrega = function (sid) {
   const s = S.cfg.sobres.find(x => x.id === sid); if (!s) return;
   const L = S.compras.filter(c => c.prodId === s.pid && debeCompra(c) > 1 && tocaPagar(c)), debe = suma(L, debeCompra) - Math.max(0, Math.min(-suma(creditosDe(s.pid), debeCompra), suma(L, debeCompra)));
   const d = debe - s.monto, av = document.querySelector('#sheetIn .card .aviso.bad');
-  if (av && d >= 0 && d < 10) av.outerHTML = `<div style="color:var(--ok);font-weight:700;margin-top:6px">Cuadra con lo que le debes</div>${d >= 1 ? `<div class="sub">Los ${clp(d)} sueltos se cierran a tu favor (no hay moneda)</div>` : ''}`;
+  if (av && d >= 0 && d < paso76(s.pid)) av.outerHTML = `<div style="color:var(--ok);font-weight:700;margin-top:6px">Cuadra con lo que le debes</div>${d >= 1 ? `<div class="sub">Sus vales suman ${clp(debe)}. Redondeado a ${clp(s.monto)}, sin monedas chicas.</div>` : ''}`;
 };
 
 //# sourceURL=v82.js
@@ -9637,7 +9647,7 @@ function tarjetaPago97() {
   const dia = DIAS[num(S.cfg.diaPago)].toLowerCase(), k = cortePago(), atraso = hayAtraso(), hoy = pagoHoy97(), sig = masDias(k, 7), d = diasEntre(HOY(), sig);
   // Con la semana al día, muestra lo que se va juntando para el próximo pago
   const L = atraso ? pagosTocan() : Object.values(S.compras.filter(c => debeCompra(c) > 1).reduce((o, c) => { (o[c.prodId] ||= { pid: c.prodId, monto: 0 }).monto += debeCompra(c); return o; }, {})).filter(x => x.monto >= 10);
-  const tot = suma(L, x => Math.floor(x.monto / 10) * 10), a = f => fec(f).slice(0, 5), ini = atraso ? [masDias(k, -7), ...L.map(x => x.desde)].sort()[0] : k, fin = masDias(k, atraso ? -1 : 6);
+  const tot = suma(L, x => pago76(x.pid, x.monto)), a = f => fec(f).slice(0, 5), ini = atraso ? [masDias(k, -7), ...L.map(x => x.desde)].sort()[0] : k, fin = masDias(k, atraso ? -1 : 6);
   if (!L.length && k !== HOY()) return '';
   return `<button type="button" class="cj93 pg97 ${hoy ? 'hoy' : ''}" onclick="hojaDiaPago()"><span class="cj93-h"><b>${hoy ? 'Hoy es día de pago' : atraso ? 'Falta pagar la semana pasada' : `Pagas el ${dia} ${a(sig)}`}</b><span>${atraso ? '' : d === 1 ? 'mañana ' : `en ${d} días `}›</span></span>
    <span class="pg97-m">${L.length ? clp(tot) : 'Semana pagada'}</span><span class="cj93-p">${L.length ? (L.length === 1 ? 'A ' + esc(prod(L[0].pid).nombre.trim()) : 'A ' + L.length + ' productores') + '. ' : ''}${L.length ? 'Cuenta' : 'Ahora cuenta'} del ${a(ini)} al ${a(fin)}.</span></button>`;
@@ -10953,12 +10963,12 @@ render();
 // A la IA van nombres, kilos, fechas y montos. Nunca RUT, teléfonos, correos ni cuentas del banco.
 Object.assign(ICONO, { baja107: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>' });
 const GUIA107 = `Barra de abajo: Inicio, Compras, Recibir (botón rojo del centro), Ventas, Caja. En Inicio están los botones Recibir, Vender, Cajas, Gasto y Viaje, y los tres puntos abren Más.
-Comprar fruta: Recibir. Se elige productor, cajas verdes y azules, peso con cajas (se puede sumar pesadas), precio; la app calcula kilos netos y pago, y muestra cómo escribir el vale. La foto del vale se puede subir después.
+Comprar fruta: Recibir. Se elige productor, cajas verdes y azules, peso con cajas (si trae muchas, Pesar por partes suma cada pesada), precio; la app calcula kilos netos y pago, y muestra cómo escribir el vale. La foto del vale se puede subir después.
 Corregir o borrar una compra o una venta: tocarla en la lista de Compras o de Ventas, se abre su comprobante, bajar hasta Editar y ahí cambiar lo que esté malo o tocar Eliminar, que está abajo de todo. Una compra que ya va en una venta no se puede borrar: primero se saca de esa venta.
 Cerrar la carga del día y avisar a la planta: Más, Cargas del día.
 Vender: Vender o Ventas, Registrar venta. Se le saca foto a la guía y la app la lee. Por cobrar está en Ventas. Análisis de calidad de la planta: en Ventas.
 Cambió el precio de una planta: Ventas, Empresas, tocar la empresa, Cambió el precio.
-Pagar a productores: Caja, Día de pago (dice qué billetes poner en cada sobre). Sobres, Libro de pagos, Pagos hechos (ahí se corrige un pago o su foto) y Diferencias de pago también están en Caja.
+Pagar a productores: Caja, Día de pago (dice qué billetes poner en cada sobre). Sobres, Libro de pagos, Pagos hechos (ahí se corrige un pago o su foto) y Diferencias de pago también están en Caja. El pago en efectivo se redondea hacia abajo a la centena y por transferencia a la decena, siempre dicho al productor; los kilos no se redondean.
 Plata: Caja tiene Entró plata, Salió plata, Traspaso, Boleta o factura (la lee con foto), Contar efectivo, Cuadrar banco, Billetes (Contar, Cambiar, Corregir uno), Te deben, Anotar que me deben, Mi sueldo, Deudas, Cuenta con BRASCO, Capital de inversión.
 Al recibir fruta, apenas se elige el productor la app dice cuántas cajas vacías dejarle para la semana. Cajas vacías: Inicio, Cajas en la casa para contarlas; botón Cajas para anotar las que se dejan a un productor. Cierre de temporada: Más, Cajas.
 Combustible y quién lo paga: Caja, Combustible y fletes.
@@ -11881,7 +11891,7 @@ const SB118 = { modo: 'todo' };
 function pagos118() {   // lo que toca pagar ahora o, si está al día, lo que se junta para el próximo pago
   const k = cortePago(), toca = pagosTocan().filter(x => x.monto >= 10), ya = hayAtraso() && toca.length > 0;
   const L = ya ? toca : Object.values(S.compras.filter(c => debeCompra(c) > 1).reduce((o, c) => { (o[c.prodId] ||= { pid: c.prodId, monto: 0 }).monto += debeCompra(c); return o; }, {}));
-  const T = L.map(x => ({ pid: x.pid, m: Math.floor(Math.round(x.monto) / 10) * 10, p: prod(x.pid) })).filter(x => x.m > 0), efe = T.filter(x => !(x.p.banco || x.p.nCta));
+  const T = L.map(x => ({ pid: x.pid, m: pago76(x.pid, x.monto), p: prod(x.pid) })).filter(x => x.m > 0), efe = T.filter(x => !(x.p.banco || x.p.nCta));
   return { ya, fecha: ya ? HOY() : masDias(k, 7), efe: efe.filter(x => !sobreDe(x.pid)), listos: efe.filter(x => sobreDe(x.pid)).length, tra: suma(T.filter(x => x.p.banco || x.p.nCta), x => x.m) };
 }
 function sacar118(L, st) {   // st: billetes libres que se usan primero; lo que falte se pide al banco
@@ -15961,7 +15971,7 @@ PANT146.dato = (([n, f]) => [n, o => { const h = f(o), t = pinta162(o?.r?.tira);
 hila134 = (_h => function (j) { const h = _h.apply(this, arguments), t = j.lista && j.r153?.tira; return t ? h.replace('<p class="p101">', m => pinta162(t) + m) : h; })(hila134);
 document.head.insertAdjacentHTML('beforeend', `<style>.ti162{display:flex;align-items:flex-end;gap:5px;margin:14px 0 6px}.ti162 span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0}.ti162 i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:#4A90E2}.ti162 em{font-style:normal;font-size:12.5px;font-weight:700}.ti162 small{font-size:12.5px;opacity:.75}</style>`);
 // ---------- La app se actualiza sola al abrirla ----------
-const VER162 = '223';
+const VER162 = '224';
 const libre162 = () => !R146 && !F && !$('#sheet')?.classList.contains('on') && !$('#sala134') && !$('#chat101') && !(typeof VIAJE !== 'undefined' && VIAJE) && !NB.sucio && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
 async function nueva162() {
   const t = Date.now(); try {
@@ -17193,10 +17203,10 @@ function adelanto170(pid) {
   const p = prod(pid), s = sobreDe(pid), d = Math.floor(debe170(pid) / 10) * 10, st = stockPago(), libre = Math.min(saldos().efectivo, st ? Infinity : saldos().efectivo) - suma(sobresListos(), x => x.monto);
   if (s) return hoja(`<h3>Adelanto a ${esc(n170(p))}</h3><p class="ad170g">Ya tiene un sobre listo con ${clp(s.monto)}. Entrégale ese sobre, o desármalo para darle solo una parte.</p><button class="btn p" onclick="entregarSobre('${s.id}')">Entregar el sobre</button><button class="btn" onclick="deshacerSobre('${s.id}')">Desarmar el sobre</button><button class="btn" onclick="cerrar()">Cerrar</button>`);
   F = { ad170: pid, monto: '', medio: tiene119(p) ? 'transferencia' : 'efectivo', debe: d, libre: Math.max(0, libre) };
-  const T = [10000, 20000, 30000, 50000].filter(x => x < d).slice(0, 3); if (d >= 10) T.push(d);
+  const T = [10000, 20000, 30000, 50000].filter(x => x < d).slice(0, 3); if (d >= 10) T.push(pago76(pid, d));
   hoja(`<h3>Adelanto a ${esc(n170(p))}</h3><div class="ad170"><span><small>Le debes</small><b>${d >= 10 ? clp(d) : 'Nada'}</b></span><span><small>Tienes en efectivo</small><b>${clp(F.libre)}</b></span></div>
    <label for="m170">Cuánto le das</label><input id="m170" class="gr170" inputmode="numeric" autocomplete="off" placeholder="0" oninput="F.monto=this.value.replace(/\\D/g,'');this.value=F.monto?num(F.monto).toLocaleString('es-CL',{useGrouping:'always'}):'';ve170()">
-   ${T.length ? `<div class="ch170">${T.map(x => `<button type="button" onclick="pon170(${x})">${x === d ? 'Todo' : clp(x)}</button>`).join('')}</div>` : ''}
+   ${T.length ? `<div class="ch170">${T.map(x => `<button type="button" onclick="pon170(${x})">${x === pago76(pid, d) ? 'Todo' : clp(x)}</button>`).join('')}</div>` : ''}
    <div class="seg" id="me170">${[['efectivo', 'Efectivo'], ['transferencia', 'Transferencia']].map(([k, t]) => `<button type="button" class="${F.medio === k ? 'on' : ''}" data-k="${k}" onclick="F.medio='${k}';ve170()">${t}</button>`).join('')}</div>
    <div id="r170"></div><button class="btn p" id="b170" onclick="da170()">Anotar adelanto</button><button class="btn" onclick="cerrar()">Cancelar</button>`); ve170();
 }
@@ -17231,6 +17241,10 @@ const fila170 = c => `Fruta ${clp(c.fruta)}, menos ${clp(c.m)} que ya le diste $
 armarSobre = (_a => function (pid) {
   const r = _a.apply(this, arguments), c = cuenta170(pid); if (!c.m || !F || F.pid !== pid) return r; F.kg = c.kg; F.vales = c.C.map(x => x.folio || 's/n');
   const s = $('#sheetIn .card .sub'), b = s?.querySelector('b'); if (b) b.textContent = `${prod(pid).nombre} · ${kg3(c.kg)} · ${clp(F.monto + (F.falta || 0))}`; s?.closest('.card').insertAdjacentHTML('afterend', `<p class="ad170g">${fila170(c)}.</p>`); return r;
+})(armarSobre);
+armarSobre = (_a => function (pid) {   // el redondeo se dice, no se esconde
+  const r = _a.apply(this, arguments); if (!F || F.pid !== pid || !F.bill) return r; const L = S.compras.filter(c => c.prodId === pid && debeCompra(c) > 1 && tocaPagar(c)), t = Math.round(suma(L, debeCompra) - Math.max(0, Math.min(-suma(creditosDe(pid), debeCompra), suma(L, debeCompra)))), m = F.monto + (F.falta || 0);
+  if (t - m >= 1 && t - m < 100) $('#sheetIn .card')?.insertAdjacentHTML('afterend', `<p class="ad170g">Le debes ${clp(t)}. Redondeado a ${clp(m)}, sin monedas chicas. Díselo al pagarle.</p>`); return r;
 })(armarSobre);
 hojaPago = (_h => function (o) { const r = _h.apply(this, arguments), i = S.productores.find(p => o.titulo === 'Pagar a ' + p.nombre.split(' ')[0] && adel170(p.id).length); if (i) { const d = $('#sheetIn .calc'), c = cuenta170(i.id); if (d) { d.innerHTML = d.innerHTML.replace('Descuento de la planta:', 'Adelanto que ya le diste:'); d.insertAdjacentHTML('beforebegin', `<p class="ad170g">${fila170(c)}.</p>`); } } return r; })(hojaPago);
 hojaDiaPago = (_h => function () {
@@ -17504,10 +17518,10 @@ function ordena172() {
   const b = $('#rec108'); if (!b || !F?._nuevo || b._o172) return; if (!$('#fr170')) fruta170(); b._o172 = 1; b.classList.add('ps172');
   const caja = (id, c) => { const d = document.createElement('section'); d.id = id; if (c) d.className = c; return d; }, rv = caja('rv172', 'blq108'), mas = document.createElement('section'), ot = caja('ot172');
   const ri = $('#revIA'); if (ri) { rv.append(ri); new MutationObserver(() => ffruta172()).observe(ri, { childList: true, subtree: true }); } mas.className = 'blq108 do170'; mas.innerHTML = '<details><summary>Más fotos y cuaderno</summary></details>'; ot.innerHTML = '<details><summary>Más opciones</summary></details>'; [$('#valeBox'), $('#fotosBox')].filter(Boolean).forEach(e => mas.firstChild.append(e)); $('#b-vale')?.remove(); $('#b-fot')?.remove();
-  $('#quien108').after(...[caja('ar172'), $('.rom108'), $('#av108'), caja('fpesa172'), caja('ffruta172'), $('.vale108'), caja('fvale172'), caja('dj172', 'blq108'), rv].filter(Boolean));
+  $('#quien108').after(...[caja('ar172'), $('.rom108'), $('#av108'), caja('pz172'), caja('fpesa172'), caja('ffruta172'), $('.vale108'), caja('fvale172'), caja('dj172', 'blq108'), rv].filter(Boolean));
   // Todo lo que casi nunca se usa queda en un solo lugar, cerrado
-  const ir = $('.ir108'); ot.firstChild.append(...[$('#fr170'), $('#b-vac'), $('#b-pes'), $('#pdef108'), $('#b-pago'), ...[...b.children].filter(e => ir && e !== ir && !e.contains(ir) && rv.compareDocumentPosition(e) & 4), mas].filter((e, i, L) => e && L.indexOf(e) === i)); ir?.before(ot); if (F.precioPend || F.pdef || F.fru170 || num(F.bDevueltas)) ot.firstChild.open = true;
-  const vz = $('#b-vac summary'); if (vz) vz.textContent = 'Me devolvió cajas vacías';
+  const ir = $('.ir108'); ot.firstChild.append(...[$('#fr170'), $('#b-vac'), $('#pdef108'), $('#b-pago'), ...[...b.children].filter(e => ir && e !== ir && !e.contains(ir) && rv.compareDocumentPosition(e) & 4), mas].filter((e, i, L) => e && L.indexOf(e) === i)); ir?.before(ot); if (F.precioPend || F.pdef || F.fru170 || F.dijo || num(F.bDevueltas)) ot.firstChild.open = true;
+  const pz = $('#pesadas'); if (pz) { $('#pz172').append(pz); pz.innerHTML = pesadasHTML(); } $('#b-pes')?.remove(); const vz = $('#b-vac summary'); if (vz) vz.textContent = 'Me devolvió cajas vacías';
 }
 
 // ---------- Cajas que le deja: las que él quiera ----------
@@ -17535,8 +17549,41 @@ Object.assign(TX170, { fin: 'no saca más hasta la segunda flor', acaba: 'se le 
 fruta170 = function () {
   const v = $('.vale108'); if (!F?._nuevo || !v || esSec()) return; let s = $('#fr170'); if (!s) { s = document.createElement('section'); s.id = 'fr170'; s.className = 'blq108'; v.after(s); }
   s.hidden = !F._prodOk; const e = F.fru170, k = `${F.prodId}|${e || ''}`; if (s._k === k) return; s._k = k;
-  s.innerHTML = `<h4>¿Qué te contó de su cosecha?</h4><div>${OP172.map(([k, t]) => `<button type="button" class="${e === k ? 'on' : ''}" aria-pressed="${e === k}" onclick="F.fru170=F.fru170==='${k}'?'':'${k}';F.que170='';calcC();fruta170();borrador108()">${t}</button>`).join('')}</div>`;
+  s.innerHTML = `<h4>¿Qué te contó de su cosecha?</h4><div>${OP172.map(([k, t]) => `<button type="button" class="${e === k ? 'on' : ''}" aria-pressed="${e === k}" onclick="F.fru170=F.fru170==='${k}'?'':'${k}';F.que170='';calcC();fruta170();borrador108()">${t}</button>`).join('')}</div><textarea id="dijo172" rows="2" maxlength="240" aria-label="Lo que te contó" placeholder="O escríbelo con tus palabras" oninput="F.dijo=this.value;borrador108()">${esc(F.dijo || '')}</textarea>`;
 };
+elegirProd = (_e => function (pid) { if (F?._nuevo && F.prodId !== pid) F.dijo = ''; return _e.apply(this, arguments); })(elegirProd);
+const dijo172 = pid => S.compras.filter(c => c.prodId === pid && c.dijo && diasEntre(c.fecha, HOY()) <= 10).sort((a, b) => a.fecha.localeCompare(b.fecha)).at(-1);
+hechos134 = (_h => function () {
+  const r = _h.apply(this, arguments); if (esSec() || typeof r !== 'string') return r; const L = S.productores.map(p => ({ p, c: dijo172(p.id) })).filter(x => x.c);
+  return L.length ? `LO QUE CONTARON, con sus palabras: ${L.map(x => `${cor153(x.p.nombre)}, ${tNom(x.c.fecha)}: "${x.c.dijo.trim()}"`).join('; ')}.\n${r}` : r;
+})(hechos134);
+
+// ---------- Pesar por partes: cada pesada con sus cajas, y se suman solas en la pesa ----------
+let PZ172 = '';
+const abierta172 = () => F && (PZ172 === F.id || (F.pesadas || []).length);
+pesadasHTML = (_p => function () {
+  if (!$('#pz172') || !F?._nuevo) return _p.apply(this, arguments); const P = F.pesadas || [], T = S.cfg.tiposCaja, mini = t => caja108(...COL108(t));
+  if (!abierta172()) return '<button type="button" class="ab172" onclick="parte172()">Pesar por partes</button>';
+  return `<div class="pe172c"><h4>${P.length ? `${P.length} ${P.length === 1 ? 'pesada' : 'pesadas'}` : 'Pesar por partes'}</h4>${P.map((x, i) => `<div class="li172"><i>${i + 1}</i><b>${kx51(x.kg)}</b><span>${T.map(t => num(cxPz(x)[t]) ? `${mini(t)}${num(cxPz(x)[t])}` : '').join('')}</span><button type="button" aria-label="Quitar la pesada ${i + 1}" onclick="F.pesadas.splice(${i},1);actPesadas();borrador108()">✕</button></div>`).join('')}
+   <div class="nu172"><label><small>Kilos</small><input id="pzKg" inputmode="decimal" autocomplete="off" placeholder="0" onkeydown="if(event.key==='Enter')agregarPesada()"></label>${T.map((t, i) => `<label aria-label="Cajas ${esc(pl(t))}">${mini(t)}<input id="pzC${i}" inputmode="numeric" autocomplete="off" placeholder="0" onkeydown="if(event.key==='Enter')agregarPesada()"></label>`).join('')}</div>
+   <button type="button" class="su172" onclick="agregarPesada()">${P.length ? 'Sumar otra pesada' : 'Sumar esta pesada'}</button></div>`;
+})(pesadasHTML);
+function parte172() {   // lo que ya estaba en la pesa pasa a ser la primera
+  if (!F) return; PZ172 = F.id; if (!(F.pesadas || []).length && num(F.bruto)) F.pesadas = [{ kg: num(F.bruto), cajas: num(F.bandejas), cx: { ...(F.cxt || {}) }, h: new Date().toTimeString().slice(0, 5) }];
+  actPesadas(); borrador108(); $('#pzKg')?.focus({ preventScroll: true });
+}
+actPesadas = (_a => function () {
+  const r = _a.apply(this, arguments); if (!$('#pz172') || !F?._nuevo) return r;
+  if (!(F.pesadas || []).length && PZ172 === F.id) { F.bruto = ''; F.bandejas = ''; F.cxt = {}; $('#f_bruto').value = ''; const n = $('#f_bandejas'); if (n) n.value = ''; repintarCxt('bandejas'); calcC(); }
+  fijo172(); return r;
+})(actPesadas);
+function fijo172() {   // con pesadas anotadas, arriba está la suma: no se escribe encima
+  const n = (F?.pesadas || []).length, l = $('.pan108 small'); if (!$('#pz172')) return; [$('#f_bruto'), ...document.querySelectorAll('#cj108 input')].forEach(i => { if (i) i.readOnly = !!n; }); if (l) l.textContent = n ? `Suma de ${n} ${n === 1 ? 'pesada' : 'pesadas'}` : 'Peso con cajas';
+}
+agregarPesada = (_a => function () {
+  if (!$('#pz172') || !F?._nuevo) return _a.apply(this, arguments); const k = num($('#pzKg')?.value), n = suma(S.cfg.tiposCaja, (t, i) => num($('#pzC' + S.cfg.tiposCaja.indexOf(t))?.value));
+  if (!k) { toast('Escribe los kilos'); return $('#pzKg')?.focus(); } if (!n) { toast('Anota cuántas cajas son'); return $('#pzC0')?.focus(); } const r = _a.apply(this, arguments); borrador108(); return r;
+})(agregarPesada);
 anota170 = (_a => function (pid, k, cj) { const r = _a.apply(this, arguments), x = cj && (k === 'mas' || k === 'poca') && fru167().find(x => x.pid === pid && x.f === HOY()); if (x) x.cj = cj; return r; })(anota170);
 // Si dijo cuántas va a sacar la otra semana, manda ese número
 ritmo110 = (_r => function (pid) { const R = _r.apply(this, arguments), x = R && R.prox169 && nota170(pid); return x && x.cj && (x.n === 1 || x.n === -1) ? { ...R, meta: x.cj } : R; })(ritmo110);
@@ -17569,7 +17616,7 @@ setTimeout(pendientes172, 12000); setInterval(pendientes172, 6e5);
 barra170 = function () {
   const i = $('.ir108'), g = $('#g108'); if (!i || !F?._nuevo || !$('#rec108.ps172')) return; $('#ba170')?.remove(); const L = pide170(), dt = F._prodOk && L.find(x => x.k === 'datos'), q = pide172(), n = num(F.bDejadas);
   pon172($('#ar172'), `${dt ? accion172(dt, 'f170') : ''}${q ? `<button type="button" class="ar172" onclick="va172('cajas')">${caja108(...COL108(col172()))}<span>${n ? `Le dejas <b>${cj98(n)}</b>` : q.n ? `Podrías dejarle <b>${cj98(q.n)}</b>` : q.queda ? `Tiene <b>${cj98(q.queda)}</b> y le alcanzan` : 'No necesita cajas'}</span></button>` : ''}`);
-  pon172($('#fpesa172'), fila172('pesa', 'Foto a la pesa')); ffruta172(); pon172($('#fvale172'), fila172('vale', F.sinVale ? 'Foto al cuaderno' : 'Foto al vale')); cajas172(); g.textContent = 'Guardar vale'; if ($('#gu170')) listo170();
+  pon172($('#fpesa172'), fila172('pesa', (q => q > 1 ? `${q} fotos a la pesa` : 'Foto a la pesa')((F.fotos || []).filter(f => f.tipo === 'Pesa').length))); ffruta172(); fijo172(); pon172($('#fvale172'), fila172('vale', F.sinVale ? 'Foto al cuaderno' : 'Foto al vale')); cajas172(); g.textContent = 'Guardar vale'; if ($('#gu170')) listo170();
 };
 listo170 = function () {
   const L = pide170().filter(x => !x.ok), g = $('#gu170 .li170'); if (!g) return; pon172(g, L.map(x => accion172(x, 'f170')).join(''));
@@ -17579,6 +17626,7 @@ saca170 = (_s => function () { document.activeElement?.blur?.(); return _s.apply
 const con172 = _e => function () { const r = _e.apply(this, arguments); try { ordena172(); barra170(); } catch (e) { console.error('v172', e); } return r; };
 elegirProd = con172(elegirProd); editCompra = con172(editCompra); repintarFotos = con172(repintarFotos);
 guardarCompra = (_g => function () {
+  if (F?._nuevo && $('#pz172') && (num($('#pzKg')?.value) || S.cfg.tiposCaja.some((t, i) => num($('#pzC' + i)?.value)))) { const q = (F.pesadas || []).length; agregarPesada(); if ((F.pesadas || []).length === q) return; }   // lo escrito y no sumado no se pierde
   const f = F; if (f?._nuevo && $('#rec108.ps172') && !S.compras.some(c => c.id === f.id)) { if (!f._prodOk) { toast('Elige quién te entrega'); $('#sheetIn').scrollTop = 0; $('#sheet').scrollTop = 0; return; } const x = pide170().find(y => y.req && !y.ok); if (x) { toast(x.l); return va172(x.k); } }
   return _g.apply(this, arguments);
 })(guardarCompra);
@@ -17593,6 +17641,10 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #ot172{margin:16px 14px 0}#ot172>details>summary{display:flex;align-items:center;justify-content:center;gap:12px;min-height:52px;color:var(--tx2);font-size:17px;list-style:none;cursor:pointer}#ot172>details>summary::-webkit-details-marker{display:none}#ot172>details>summary:after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-5px}#ot172>details[open]>summary:after{transform:rotate(225deg);margin-top:5px}#ot172>details>*:not(summary){margin-left:0!important;margin-right:0!important}
 #ar172{display:grid;gap:9px;margin:0 14px 14px}#ar172:empty{display:none}.ar172{display:flex;align-items:center;gap:12px;min-height:50px;padding:4px 16px;border:0;border-radius:18px;background:var(--card);color:var(--tx);font:inherit;font-size:17px;text-align:left;cursor:pointer}.ar172 svg{width:38px;flex:none}.ar172 .fr,.cl172 .fr{display:none}#ar172 .f170 svg,#gu170 .f170 svg{color:var(--ac)}
 .pe172{display:block;font-size:17px;color:var(--tx)}#dj172{scroll-margin-top:14px}#dj172[hidden]{display:none}.mm172{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;margin:12px 0 10px}.mm172 button{height:64px;border:0;border-radius:18px;background:color-mix(in srgb,var(--tx) 11%,transparent);color:var(--tx);font-size:30px;line-height:1;cursor:pointer}#sheet.rec108 #dj172 #n172{height:64px;min-height:64px;margin:0;padding:0;text-align:center;font-size:36px;font-weight:700}
+#pz172{margin:12px 14px 0}.ab172{width:100%;min-height:52px;border:0;border-radius:18px;background:color-mix(in srgb,var(--tx) 11%,transparent);color:var(--tx);font:inherit;font-size:17px;font-weight:600;cursor:pointer}.pe172c{padding:16px;border-radius:22px;background:var(--card)}.pe172c h4{margin:0 0 10px;font-size:19px}
+.li172{display:grid;grid-template-columns:28px auto 1fr 44px;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid color-mix(in srgb,var(--tx) 13%,transparent)}.li172 i{font-style:normal;color:var(--tx2)}.li172 b{font-size:20px;font-variant-numeric:tabular-nums}.li172 span{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:18px;font-weight:600}.li172 svg{width:30px}.li172 .fr,.nu172 .fr{display:none}.li172 button{width:44px;height:44px;border:0;background:none;color:var(--tx2);font-size:18px;cursor:pointer}
+.nu172{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;margin:14px 0 10px}.nu172 label{display:flex;align-items:center;gap:6px;margin:0;min-width:0;height:62px;padding:0 10px;border-radius:16px;background:color-mix(in srgb,var(--tx) 9%,transparent);color:var(--tx2)}.nu172 small{font-size:14px}.nu172 svg{width:32px;flex:none}#sheet.rec108 .nu172 input{flex:1;min-width:0;width:100%;height:58px;min-height:0;margin:0;padding:0;border:0;background:none;text-align:right;font-size:25px;font-weight:700}
+.su172{width:100%;min-height:54px;border:0;border-radius:27px;background:var(--tx);color:var(--bg);font:inherit;font-size:18px;font-weight:600;cursor:pointer}#sheet.rec108 #dijo172{margin:12px 0 0;font-size:17px}
 .cl172{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.cl172 button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border:0;border-radius:16px;background:color-mix(in srgb,var(--tx) 7%,transparent);color:var(--tx);font:inherit;cursor:pointer}.cl172 svg{width:36px}.cl172 .on{box-shadow:inset 0 0 0 2.5px var(--tx)}.cl172 button:not(.on) svg{opacity:.5}
 #q172{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}#q172:empty{display:none}#q172 p{margin:0;font-size:16px;line-height:1.35;color:var(--tx2)}#q172 button{flex:none;min-height:46px;padding:0 16px;border:0;border-radius:23px;background:color-mix(in srgb,var(--tx) 11%,transparent);color:var(--tx);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .ps172 .ir108{box-shadow:0 14px 0 var(--bg)}

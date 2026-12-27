@@ -11,5 +11,5 @@ hojaEntrega = function (sid) {
   const s = S.cfg.sobres.find(x => x.id === sid); if (!s) return;
   const L = S.compras.filter(c => c.prodId === s.pid && debeCompra(c) > 1 && tocaPagar(c)), debe = suma(L, debeCompra) - Math.max(0, Math.min(-suma(creditosDe(s.pid), debeCompra), suma(L, debeCompra)));
   const d = debe - s.monto, av = document.querySelector('#sheetIn .card .aviso.bad');
-  if (av && d >= 0 && d < 10) av.outerHTML = `<div style="color:var(--ok);font-weight:700;margin-top:6px">Cuadra con lo que le debes</div>${d >= 1 ? `<div class="sub">Los ${clp(d)} sueltos se cierran a tu favor (no hay moneda)</div>` : ''}`;
+  if (av && d >= 0 && d < paso76(s.pid)) av.outerHTML = `<div style="color:var(--ok);font-weight:700;margin-top:6px">Cuadra con lo que le debes</div>${d >= 1 ? `<div class="sub">Sus vales suman ${clp(debe)}. Redondeado a ${clp(s.monto)}, sin monedas chicas.</div>` : ''}`;
 };

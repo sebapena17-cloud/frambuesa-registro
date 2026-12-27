@@ -4,14 +4,15 @@
 // quitar fotos equivocadas y compartir como documento.
 // (2) Si después de pagar quedan menos de $10 (no hay moneda), se cierran solos a tu favor.
 
-// ---------- Menos de $10: se cierran solos ----------
+// ---------- El pago semanal se redondea y lo que sobra se cierra solo ----------
+// En efectivo se paga en centenas, así no hay que juntar monedas de $10 ni $50. Con cuenta en el banco, en decenas.
 function autoRedondeo76() {
   const P = {}, k = cortePago(); S.compras.forEach(c => { const d = debeCompra(c); if (d > 0.5) (P[c.prodId + (c.fecha < k ? '|cerrada' : '')] ||= []).push(c); }); // cada semana por separado
   let n = 0;
   Object.values(P).forEach(L => {
-    const tot = suma(L, debeCompra); if (!(tot > 0.5 && tot < 10)) return;
+    const tot = suma(L, debeCompra); if (!(tot > 0.5 && tot < paso76(L[0].prodId))) return;
     if (!L.some(c => (c.pagos || []).length)) return; // solo si ya se le pagó algo
-    L.forEach(c => { const d = Math.round(debeCompra(c) * 100) / 100; if (d > 0) { (c.descPlanta ||= []).push({ fecha: HOY(), monto: d, redondeo: true, nota: 'Menos de $10: no existe la moneda' }); c._mod = new Date().toISOString(); n++; } });
+    L.forEach(c => { const d = Math.round(debeCompra(c) * 100) / 100; if (d > 0) { (c.descPlanta ||= []).push({ fecha: HOY(), monto: d, redondeo: true, nota: 'Redondeo del pago, sin monedas chicas' }); c._mod = new Date().toISOString(); n++; } });
   });
   if (n) guardar();
   return n;
@@ -56,7 +57,7 @@ function paginaPago76(g, i, n, conFotos) {
     return `<div class="vale75"><div class="vh75"><b>Vale N° ${esc(c.folio || 's/n')}</b><span>${fec(c.fecha)}</span></div>
      ${fila('Kilos brutos', kg3(num(c.bruto)))}${fila(`${caj} caja${caj === 1 ? '' : 's'} × ${String(tara).replace('.', ',')} kg`, '− ' + kg3(caj * tara))}${fila('Kilos netos', kg3(kgNeto(c)))}
      ${fila(`${kg3(kgPagar(c))} × ${clp(num(c.precio))}`, clp(totalCompra(c)))}
-     ${(c.descPlanta || []).filter(d => d.redondeo).map(d => fila('Pesos sueltos cerrados (no hay moneda)', '− ' + clp(num(d.monto)))).join('')}</div>`; }).join('');
+     ${(c.descPlanta || []).filter(d => d.redondeo).map(d => fila('Redondeo, sin monedas chicas', '− ' + clp(num(d.monto)))).join('')}</div>`; }).join('');
   const F = fotosDeGrupo(g);
   return `<section class="pg76"><div class="pgin76">
    <div class="sub">Pago ${i} de ${n} · ${fec(g.fecha)}</div>

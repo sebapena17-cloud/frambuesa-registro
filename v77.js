@@ -37,7 +37,7 @@ function abrirCuaderno(ids, desde) {
       <div class="sub" style="margin-bottom:6px">Hoja ${i + 1} de ${C.length} · ${esc(prod(c.prodId).nombre)}</div>
       ${valeHTML77(c)}
       <div class="est77 ${deb > 1 ? 'mal' : 'bien'}">${deb > 1 ? 'Le debes ' + clp(deb) : 'Pagado'}</div>
-      ${c.fotoVale && c.fotoVale !== '__pend' ? `<div class="ft77" data-f="${c.fotoVale}" onclick="verFoto('${c.fotoVale}')"><span class="sub">Cargando foto del vale...</span></div>` : '<p class="sub" style="text-align:center;margin-top:14px">Este vale no tiene foto.</p>'}
+      ${c.fotoVale && c.fotoVale !== '__pend' ? `<div class="ft77" data-f="${c.fotoVale}" onclick="verFoto('${c.fotoVale}')"><span class="sub">Cargando foto del vale...</span></div>` : `<p class="sub" style="text-align:center;margin-top:14px">Este vale no tiene foto.</p>${esSec() ? '' : `<label class="btn p">Sacarle la foto al vale<input type="file" accept="image/*" capture="environment" data-g59="1" hidden onchange="fotoCua77('${c.id}',this.files[0])"></label><label class="btn">Elegir de la galería<input type="file" accept="image/*" data-g59="1" hidden onchange="fotoCua77('${c.id}',this.files[0])"></label>`}`}
      </div></section>`; }).join('')}</div>`;
   document.body.appendChild(d);
   const P = d.querySelector('#cuaPgs'), ps = [...P.children];
@@ -57,6 +57,11 @@ function cargaCua(k) {
   const ps = document.querySelectorAll('#cuaPgs .hj77');
   [k - 1, k, k + 1].forEach(i => { const el = ps[i] && ps[i].querySelector('.ft77[data-f]:not(.ok)'); if (!el) return; el.classList.add('ok');
     fotoLeer(el.dataset.f).then(v => { el.innerHTML = v ? `<img src="${v}" alt="Foto del vale">` : '<span class="sub">Foto no disponible en este teléfono</span>'; }); });
+}
+async function fotoCua77(cid, file) {
+  const c = S.compras.find(x => x.id === cid); if (!c || !file) return; const ids = CUA.map(x => x.id);
+  try { const k = 'f' + id(); await fotoGuardar(k, await comprimir(file, 1600)); c.fotoVale = k; delete c.faltaFoto; delete c.fotoPend; c._mod = new Date().toISOString(); guardar(); } catch (e) { console.error('v77', e); return toast('No se guardó la foto, sácala de nuevo'); }
+  toast('Foto del vale guardada'); abrirCuaderno(ids, ids.indexOf(cid));
 }
 function cerrarCuaderno() { document.getElementById('cua77')?.remove(); CUA = null; }
 const idsPeriodo77 = () => { const [f] = filtroLib(LIB.per); return S.compras.filter(c => f(c.fecha)).sort((a, b) => (num(a.folio) - num(b.folio)) || a.fecha.localeCompare(b.fecha)).map(c => c.id); };

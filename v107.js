@@ -4,12 +4,12 @@
 // A la IA van nombres, kilos, fechas y montos. Nunca RUT, teléfonos, correos ni cuentas del banco.
 Object.assign(ICONO, { baja107: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>' });
 const GUIA107 = `Barra de abajo: Inicio, Compras, Recibir (botón rojo del centro), Ventas, Caja. En Inicio están los botones Recibir, Vender, Cajas, Gasto y Viaje, y los tres puntos abren Más.
-Comprar fruta: Recibir. Se elige productor, cajas verdes y azules, peso con cajas (se puede sumar pesadas), precio; la app calcula kilos netos y pago, y muestra cómo escribir el vale. La foto del vale se puede subir después.
+Comprar fruta: Recibir. Se elige productor, cajas verdes y azules, peso con cajas (si trae muchas, Pesar por partes suma cada pesada), precio; la app calcula kilos netos y pago, y muestra cómo escribir el vale. La foto del vale se puede subir después.
 Corregir o borrar una compra o una venta: tocarla en la lista de Compras o de Ventas, se abre su comprobante, bajar hasta Editar y ahí cambiar lo que esté malo o tocar Eliminar, que está abajo de todo. Una compra que ya va en una venta no se puede borrar: primero se saca de esa venta.
 Cerrar la carga del día y avisar a la planta: Más, Cargas del día.
 Vender: Vender o Ventas, Registrar venta. Se le saca foto a la guía y la app la lee. Por cobrar está en Ventas. Análisis de calidad de la planta: en Ventas.
 Cambió el precio de una planta: Ventas, Empresas, tocar la empresa, Cambió el precio.
-Pagar a productores: Caja, Día de pago (dice qué billetes poner en cada sobre). Sobres, Libro de pagos, Pagos hechos (ahí se corrige un pago o su foto) y Diferencias de pago también están en Caja.
+Pagar a productores: Caja, Día de pago (dice qué billetes poner en cada sobre). Sobres, Libro de pagos, Pagos hechos (ahí se corrige un pago o su foto) y Diferencias de pago también están en Caja. El pago en efectivo se redondea hacia abajo a la centena y por transferencia a la decena, siempre dicho al productor; los kilos no se redondean.
 Plata: Caja tiene Entró plata, Salió plata, Traspaso, Boleta o factura (la lee con foto), Contar efectivo, Cuadrar banco, Billetes (Contar, Cambiar, Corregir uno), Te deben, Anotar que me deben, Mi sueldo, Deudas, Cuenta con BRASCO, Capital de inversión.
 Al recibir fruta, apenas se elige el productor la app dice cuántas cajas vacías dejarle para la semana. Cajas vacías: Inicio, Cajas en la casa para contarlas; botón Cajas para anotar las que se dejan a un productor. Cierre de temporada: Más, Cajas.
 Combustible y quién lo paga: Caja, Combustible y fletes.

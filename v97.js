@@ -5,7 +5,7 @@ function tarjetaPago97() {
   const dia = DIAS[num(S.cfg.diaPago)].toLowerCase(), k = cortePago(), atraso = hayAtraso(), hoy = pagoHoy97(), sig = masDias(k, 7), d = diasEntre(HOY(), sig);
   // Con la semana al día, muestra lo que se va juntando para el próximo pago
   const L = atraso ? pagosTocan() : Object.values(S.compras.filter(c => debeCompra(c) > 1).reduce((o, c) => { (o[c.prodId] ||= { pid: c.prodId, monto: 0 }).monto += debeCompra(c); return o; }, {})).filter(x => x.monto >= 10);
-  const tot = suma(L, x => Math.floor(x.monto / 10) * 10), a = f => fec(f).slice(0, 5), ini = atraso ? [masDias(k, -7), ...L.map(x => x.desde)].sort()[0] : k, fin = masDias(k, atraso ? -1 : 6);
+  const tot = suma(L, x => pago76(x.pid, x.monto)), a = f => fec(f).slice(0, 5), ini = atraso ? [masDias(k, -7), ...L.map(x => x.desde)].sort()[0] : k, fin = masDias(k, atraso ? -1 : 6);
   if (!L.length && k !== HOY()) return '';
   return `<button type="button" class="cj93 pg97 ${hoy ? 'hoy' : ''}" onclick="hojaDiaPago()"><span class="cj93-h"><b>${hoy ? 'Hoy es día de pago' : atraso ? 'Falta pagar la semana pasada' : `Pagas el ${dia} ${a(sig)}`}</b><span>${atraso ? '' : d === 1 ? 'mañana ' : `en ${d} días `}›</span></span>
    <span class="pg97-m">${L.length ? clp(tot) : 'Semana pagada'}</span><span class="cj93-p">${L.length ? (L.length === 1 ? 'A ' + esc(prod(L[0].pid).nombre.trim()) : 'A ' + L.length + ' productores') + '. ' : ''}${L.length ? 'Cuenta' : 'Ahora cuenta'} del ${a(ini)} al ${a(fin)}.</span></button>`;

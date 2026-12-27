@@ -20,10 +20,10 @@ function adelanto170(pid) {
   const p = prod(pid), s = sobreDe(pid), d = Math.floor(debe170(pid) / 10) * 10, st = stockPago(), libre = Math.min(saldos().efectivo, st ? Infinity : saldos().efectivo) - suma(sobresListos(), x => x.monto);
   if (s) return hoja(`<h3>Adelanto a ${esc(n170(p))}</h3><p class="ad170g">Ya tiene un sobre listo con ${clp(s.monto)}. Entrégale ese sobre, o desármalo para darle solo una parte.</p><button class="btn p" onclick="entregarSobre('${s.id}')">Entregar el sobre</button><button class="btn" onclick="deshacerSobre('${s.id}')">Desarmar el sobre</button><button class="btn" onclick="cerrar()">Cerrar</button>`);
   F = { ad170: pid, monto: '', medio: tiene119(p) ? 'transferencia' : 'efectivo', debe: d, libre: Math.max(0, libre) };
-  const T = [10000, 20000, 30000, 50000].filter(x => x < d).slice(0, 3); if (d >= 10) T.push(d);
+  const T = [10000, 20000, 30000, 50000].filter(x => x < d).slice(0, 3); if (d >= 10) T.push(pago76(pid, d));
   hoja(`<h3>Adelanto a ${esc(n170(p))}</h3><div class="ad170"><span><small>Le debes</small><b>${d >= 10 ? clp(d) : 'Nada'}</b></span><span><small>Tienes en efectivo</small><b>${clp(F.libre)}</b></span></div>
    <label for="m170">Cuánto le das</label><input id="m170" class="gr170" inputmode="numeric" autocomplete="off" placeholder="0" oninput="F.monto=this.value.replace(/\\D/g,'');this.value=F.monto?num(F.monto).toLocaleString('es-CL',{useGrouping:'always'}):'';ve170()">
-   ${T.length ? `<div class="ch170">${T.map(x => `<button type="button" onclick="pon170(${x})">${x === d ? 'Todo' : clp(x)}</button>`).join('')}</div>` : ''}
+   ${T.length ? `<div class="ch170">${T.map(x => `<button type="button" onclick="pon170(${x})">${x === pago76(pid, d) ? 'Todo' : clp(x)}</button>`).join('')}</div>` : ''}
    <div class="seg" id="me170">${[['efectivo', 'Efectivo'], ['transferencia', 'Transferencia']].map(([k, t]) => `<button type="button" class="${F.medio === k ? 'on' : ''}" data-k="${k}" onclick="F.medio='${k}';ve170()">${t}</button>`).join('')}</div>
    <div id="r170"></div><button class="btn p" id="b170" onclick="da170()">Anotar adelanto</button><button class="btn" onclick="cerrar()">Cancelar</button>`); ve170();
 }
@@ -58,6 +58,10 @@ const fila170 = c => `Fruta ${clp(c.fruta)}, menos ${clp(c.m)} que ya le diste $
 armarSobre = (_a => function (pid) {
   const r = _a.apply(this, arguments), c = cuenta170(pid); if (!c.m || !F || F.pid !== pid) return r; F.kg = c.kg; F.vales = c.C.map(x => x.folio || 's/n');
   const s = $('#sheetIn .card .sub'), b = s?.querySelector('b'); if (b) b.textContent = `${prod(pid).nombre} · ${kg3(c.kg)} · ${clp(F.monto + (F.falta || 0))}`; s?.closest('.card').insertAdjacentHTML('afterend', `<p class="ad170g">${fila170(c)}.</p>`); return r;
+})(armarSobre);
+armarSobre = (_a => function (pid) {   // el redondeo se dice, no se esconde
+  const r = _a.apply(this, arguments); if (!F || F.pid !== pid || !F.bill) return r; const L = S.compras.filter(c => c.prodId === pid && debeCompra(c) > 1 && tocaPagar(c)), t = Math.round(suma(L, debeCompra) - Math.max(0, Math.min(-suma(creditosDe(pid), debeCompra), suma(L, debeCompra)))), m = F.monto + (F.falta || 0);
+  if (t - m >= 1 && t - m < 100) $('#sheetIn .card')?.insertAdjacentHTML('afterend', `<p class="ad170g">Le debes ${clp(t)}. Redondeado a ${clp(m)}, sin monedas chicas. Díselo al pagarle.</p>`); return r;
 })(armarSobre);
 hojaPago = (_h => function (o) { const r = _h.apply(this, arguments), i = S.productores.find(p => o.titulo === 'Pagar a ' + p.nombre.split(' ')[0] && adel170(p.id).length); if (i) { const d = $('#sheetIn .calc'), c = cuenta170(i.id); if (d) { d.innerHTML = d.innerHTML.replace('Descuento de la planta:', 'Adelanto que ya le diste:'); d.insertAdjacentHTML('beforebegin', `<p class="ad170g">${fila170(c)}.</p>`); } } return r; })(hojaPago);
 hojaDiaPago = (_h => function () {

@@ -76,7 +76,7 @@ const _fin81 = finanzas;
 finanzas = function () {
   const r = _fin81.apply(this, arguments);
   if (r && Array.isArray(r.pagar)) {
-    r.pagar = r.pagar.map(x => ({ ...x, monto: Math.floor(num(x.monto) / 10) * 10 })).filter(x => x.monto >= 10);
+    r.pagar = r.pagar.map(x => ({ ...x, monto: pago76(x.pid, x.monto) })).filter(x => x.monto >= 10);
     const d = r.totPagar - suma(r.pagar, x => x.monto); r.totPagar -= d; r.alcanza += d; r.conCobros += d;
   }
   return r;

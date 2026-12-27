@@ -234,8 +234,8 @@ function pagarProductor(pid) {
   const cred = Math.max(0, Math.min(-suma(creditosDe(pid), debeCompra), suma(L, debeCompra)));
   hojaPago({
     titulo: 'Pagar a ' + p.nombre.split(' ')[0], sub: `${L.length} vale${L.length > 1 ? 's' : ''}: N° ${L.map(c => c.folio || 's/n').join(', ')}`,
-    detalle: `${L.map(c => `${fec(c.fecha).slice(0, 5)} · vale ${esc(c.folio || 's/n')} · ${kg3(kgNeto(c))}: ${clp(debeCompra(c))}`).join('<br>')}<br>${cred > 1 ? `Descuento de la planta: −${clp(cred)}<br>` : ''}`,
-    total: Math.round(suma(L, debeCompra) - cred),
+    detalle: `${L.map(c => `${fec(c.fecha).slice(0, 5)} · vale ${esc(c.folio || 's/n')} · ${kg3(kgNeto(c))}: ${clp(debeCompra(c))}`).join('<br>')}<br>${cred > 1 ? `Descuento de la planta: −${clp(cred)}<br>` : ''}${(s => s >= 1 ? `Redondeo, sin monedas chicas: −${clp(s)}<br>` : '')(Math.round(suma(L, debeCompra) - cred) - pago76(pid, suma(L, debeCompra) - cred))}`,
+    total: pago76(pid, suma(L, debeCompra) - cred),
     volver: () => DIA ? siguientePago() : hojaDiaPago(),
     ok: (efe, tra, fecha) => {
       aplicarCredito(pid, L);

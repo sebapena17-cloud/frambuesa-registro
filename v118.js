@@ -5,7 +5,7 @@ const SB118 = { modo: 'todo' };
 function pagos118() {   // lo que toca pagar ahora o, si está al día, lo que se junta para el próximo pago
   const k = cortePago(), toca = pagosTocan().filter(x => x.monto >= 10), ya = hayAtraso() && toca.length > 0;
   const L = ya ? toca : Object.values(S.compras.filter(c => debeCompra(c) > 1).reduce((o, c) => { (o[c.prodId] ||= { pid: c.prodId, monto: 0 }).monto += debeCompra(c); return o; }, {}));
-  const T = L.map(x => ({ pid: x.pid, m: Math.floor(Math.round(x.monto) / 10) * 10, p: prod(x.pid) })).filter(x => x.m > 0), efe = T.filter(x => !(x.p.banco || x.p.nCta));
+  const T = L.map(x => ({ pid: x.pid, m: pago76(x.pid, x.monto), p: prod(x.pid) })).filter(x => x.m > 0), efe = T.filter(x => !(x.p.banco || x.p.nCta));
   return { ya, fecha: ya ? HOY() : masDias(k, 7), efe: efe.filter(x => !sobreDe(x.pid)), listos: efe.filter(x => sobreDe(x.pid)).length, tra: suma(T.filter(x => x.p.banco || x.p.nCta), x => x.m) };
 }
 function sacar118(L, st) {   // st: billetes libres que se usan primero; lo que falte se pide al banco
