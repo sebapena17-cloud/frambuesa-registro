@@ -2,8 +2,8 @@
 // v175: al abrir una compra ya hecha, primero el comprobante; al deslizar, el análisis de la fruta con su foto y cada foto de respaldo en grande.
 // La pantalla de Recibir (v108) se había tragado el comprobante dentro de "Otros datos". El formulario queda guardado detrás de Editar.
 const paso175 = P => {
-  const w = P.clientWidth || 1, H = [...P.children], k = Math.max(0, Math.min(H.length - 1, Math.round(P.scrollLeft / (w + 14)))), T = [...document.querySelectorAll('#tab175 button')];
-  H.forEach((p, i) => { const a = Math.max(-1, Math.min(1, (i * (w + 14) - P.scrollLeft) / w)); p.style.transformOrigin = a < 0 ? 'right center' : 'left center'; p.style.transform = a ? `perspective(1100px) rotateY(${a * -52}deg) scale(${1 - Math.abs(a) * .05})` : ''; p.style.opacity = String(1 - Math.abs(a) * .3); p.style.setProperty('--so', Math.abs(a).toFixed(2)); });
+  const w = P.clientWidth, H = [...P.children]; if (!w) return H.forEach(p => { p.style.transform = ''; p.style.opacity = ''; }); const x = Math.max(0, Math.min((H.length - 1) * (w + 14), P.scrollLeft)), k = Math.max(0, Math.min(H.length - 1, Math.round(x / (w + 14)))), T = [...document.querySelectorAll('#tab175 button')];
+  H.forEach((p, i) => { const a = Math.max(-1, Math.min(1, (i * (w + 14) - x) / w)); p.style.transformOrigin = a < 0 ? 'right center' : 'left center'; p.style.transform = Math.abs(a) > .01 ? `perspective(1100px) rotateY(${a * -52}deg) scale(${1 - Math.abs(a) * .05})` : ''; p.style.opacity = String(1 - Math.abs(a) * .3); p.style.setProperty('--so', Math.abs(a).toFixed(2)); });
   T.forEach((b, i) => { const on = i === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
 };
 const ir175 = i => { const P = $('#bolPags'); P?.scrollTo({ left: i * (P.clientWidth + 14), behavior: 'smooth' }); };
@@ -23,13 +23,13 @@ async function analiza175(cid, fid, b) {
 }
 function editar175(b) { const r = $('#rec108'); if (!r) return; r.hidden = false; b.hidden = true; r.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function comprobante175(cid) {
-  const c = S.compras.find(x => x.id === cid), v = $('#bolPags'), s = $('#sheetIn'); if (!c || !v) return; const bol = v.querySelector('.bol'), rec = $('#rec108'); if (!bol) return;
+  const c = S.compras.find(x => x.id === cid), v = $('#bolPags'), s = $('#sheetIn'); if (!c || !v) return; const viejo = v.querySelector('.bol'), rec = $('#rec108'); if (!viejo) return; const bol = viejo.cloneNode(true);   // copia: el deslizar antiguo (v51) seguía torciendo la hoja original después de cambiarla de lugar
   const P = document.createElement('div'), d = document.createElement('div'); d.id = 'ver175'; P.className = 'pags'; bol.dataset.t = 'Comprobante'; bol.removeAttribute('style');
   const pasar = s.querySelector('[onclick^="pasarVale("]'), sep = s.querySelector('.bol-sep'), top = s.querySelector('.bol-top'); $('#bolDots')?.remove(); top?.remove(); v.remove(); P.id = 'bolPags'; P.append(bol); P.insertAdjacentHTML('beforeend', paginas175(c).join(''));
   d.innerHTML = `<h3>${esc(prod(c.prodId).nombre.trim())}</h3><div id="pie175"><span>Desliza para pasar la hoja</span><div id="tab175"></div></div>`; d.append(P);
   if (rec) { sep?.remove(); rec.hidden = true; if (!esSec()) { d.insertAdjacentHTML('beforeend', '<button type="button" class="btn p" onclick="editar175(this)">Editar esta compra</button>'); if (pasar) d.append(pasar); } else pasar?.remove(); rec.before(d); } else (s.querySelector('.xCerrar')?.after(d), s.contains(d) || s.prepend(d));
   const tabs = () => { const H = [...P.children]; $('#tab175').innerHTML = H.length > 1 ? H.map((p, i) => `<button type="button" aria-label="${esc(p.dataset.t)}" onclick="ir175(${i})"></button>`).join('') : ''; $('#pie175').hidden = H.length < 2; H.forEach((p, i) => { let n = p.querySelector('.nh175'); if (!n) { n = document.createElement('div'); n.className = 'nh175'; p.append(n); } n.textContent = H.length > 1 ? `Hoja ${i + 1} de ${H.length}` : ''; }); paso175(P); };
-  tabs(); P.addEventListener('scroll', () => requestAnimationFrame(() => paso175(P)), { passive: true }); cargarFotosRV(P);
+  tabs(); P.addEventListener('scroll', () => requestAnimationFrame(() => paso175(P)), { passive: true }); let fin; P.addEventListener('scroll', () => { clearTimeout(fin); fin = setTimeout(() => paso175(P), 160); }, { passive: true }); setTimeout(() => paso175(P), 400); cargarFotosRV(P);
   // la misma foto guardada dos veces sale una sola vez
   (async () => {
     const H = new Set(); if (c.revIA?.fotoId) { const x = await fotoLeer(c.revIA.fotoId).catch(() => 0); if (x) H.add(huella78(x)); }

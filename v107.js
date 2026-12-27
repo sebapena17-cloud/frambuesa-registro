@@ -31,6 +31,7 @@ function todo107() {
     'PLANTAS (precio actual; días de pago; cambios de precio): ' + S.compradores.map(c => `${c.nombre.trim()}: ${$$p(c.precio)}; ${c.diasPago || 'días de pago sin anotar'}; ${(c.precios || []).map(x => `${dia(x.fecha)} ${x.tipo || ''} ${$$p(x.precio)}`).join(', ')}`).join(' | '),
     'MOVIMIENTOS DE CAJA (fecha; tipo; monto; dónde; detalle): ' + [...S.movs].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 35).map(m => `${dia(m.fecha)}; ${m.tipo}; ${$$p(m.monto)}; ${m.medio || ''}; ${corto(sec ? limpia106(m.nota || m.motivo) : m.nota || m.motivo)}`).join(' | '),
     'GASTOS: ' + [...S.gastos].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 25).map(g => `${dia(g.fecha)} ${g.cat} ${$$p(g.monto)} ${g.medio || ''} ${corto(g.nota || g.proveedor, 40)}${g.para && g.para !== 'frambuesa' ? ', es de ' + NomParte(g.para) : ''}`).join(' | '),
+    texto177(),
     'VIAJES (fecha; qué; km; petróleo total; de eso pagó Sebastián): ' + viajes80().slice(0, 25).map(x => `${dia(x.f)}; ${x.t}; ${n(x.km)}; ${$$p(x.full)}; ${$$p(x.paga)}`).join(' | '),
     'CUENTAS CON OTROS (quién le debe a quién): ' + (cuentas().filter(x => x.saldo > .5).map(x => `${NomParte(x.de)} le debe ${$$p(x.saldo)} a ${x.a === 'yo' ? 'Sebastián' : NomParte(x.a)}`).join(' | ') || 'nadie debe nada'),
     'CAJAS PRESTADAS Y DEVUELTAS: ' + S.cajas.slice(-20).map(c => `${dia(c.fecha)} ${c.mov === 'recibi' ? 'recibió' : 'entregó'} ${c.n} ${c.tipo} ${c.quien.startsWith('p:') ? 'a ' + nom(c.quien.slice(2)) : 'con ' + comp(c.quien.slice(2)).nombre.trim()}`).join(' | '),

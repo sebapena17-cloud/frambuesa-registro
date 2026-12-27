@@ -1,0 +1,40 @@
+'use strict';
+// v177: quién le echa mucha fruta a cada caja. Kilos netos de la entrega divididos en sus cajas; si pasa el tope, avisa.
+// El tope lo pone Sebastián. Parte en 2,5 kg porque en sus compras lo normal es cerca de 2,1.
+const tope177 = () => num(S.cfg.topeCaja) || 2.5, k177 = n => (Math.round(n * 10) / 10).toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+function llenas177() {   // por productor: su última entrega y su promedio
+  const G = {}; S.compras.forEach(c => { const n = num(c.bandejas), k = kgNeto(c); if (!n || !(k > 0)) return; const g = (G[c.prodId] ||= { pid: c.prodId, D: {}, n: 0, k: 0 }), d = g.D[c.fecha] ||= { f: c.fecha, n: 0, k: 0, id: c.id }; d.n += n; d.k += k; d.id = c.id; g.n += n; g.k += k; });
+  return Object.values(G).filter(g => S.productores.some(p => p.id === g.pid)).map(g => { const D = Object.values(g.D).sort((a, b) => a.f < b.f ? 1 : -1), u = D[0]; return { ...g, D, u, x: Math.round(u.k / u.n * 100) / 100, prom: g.k / g.n, veces: D.filter(d => d.k / d.n >= tope177()).length }; }).sort((a, b) => b.x - a.x);
+}
+const avisa177 = () => llenas177().filter(g => g.x >= tope177() && g.u.f >= masDias(HOY(), -7) && (S.cfg.lleOk || {})[g.pid] !== g.u.f);
+const cajas177 = u => Math.max(u.n + 1, Math.ceil(u.k / (tope177() * .88)));   // en cuántas cajas iba bien esa fruta
+const texto177 = () => { const L = llenas177(), n = suma(L, g => g.n); return n ? `FRUTA POR CAJA (kilos netos por caja en su última entrega; promedio; veces que pasó el tope de ${k177(tope177())} kg): ${L.map(g => `${prod(g.pid).nombre.trim()}: ${k177(g.x)}; ${k177(g.prom)}; ${g.veces} de ${g.D.length}`).join(' | ')}. Lo normal es ${k177(suma(L, g => g.k) / n)}. Si una caja va muy llena, la fruta de abajo se aplasta` : 'FRUTA POR CAJA: sin compras'; };
+
+function hojaLlenas177(pid) {
+  const L = llenas177(), t = tope177(), n = suma(L, g => g.n), mx = Math.max(t * 1.15, ...L.map(g => g.x)), av = new Set(avisa177().map(g => g.pid)), sec = esSec(); F = null;
+  hoja(`<h3 id="ll177">Fruta por caja</h3>${!L.length ? '<p class="empty">Cuando anotes compras, aquí ves cuánta fruta trae cada caja.</p>' : `
+   <div class="card ll177"><div class="re177"><small>Lo normal en tus compras</small><b>${k177(suma(L, g => g.k) / n)} kg</b></div>
+    ${L.map(g => { const p = prod(g.pid), m = g.x >= t; return `<div class="fi177 ${m ? 'mal' : ''}" data-pid="${g.pid}"><button type="button" onclick="editCompra('${g.u.id}')"><span><b>${esc(p.nombre.trim())}</b><small>${cap112(tNom(g.u.f))}, ${g.u.n} ${g.u.n === 1 ? 'caja' : 'cajas'}</small></span><strong>${k177(g.x)} kg</strong><i><u style="width:${g.x / mx * 100}%"></u><s style="left:${t / mx * 100}%"></s></i></button>
+     ${m ? `<p>Esa fruta iba bien en ${cajas177(g.u)} cajas.${g.veces > 1 ? ` Ya van ${g.veces} veces.` : ''}</p>${sec ? '' : `<div class="bo177">${num111(p.tel) ? `<a href="${wa(p.tel, `Hola ${nom142(p)}, le pido un favor: échele un poco menos de fruta a cada caja, porque la de abajo se aplasta. Con unos 2 kilos por caja está bien. Si le faltan cajas, le dejo más.`)}" target="_blank" rel="noopener">Escribirle</a>` : ''}<button type="button" onclick="dejar98('${g.pid}',0)">Dejarle más cajas</button>${av.has(g.pid) ? `<button type="button" onclick="dicho177('${g.pid}')">Ya le dije</button>` : ''}</div>`}` : ''}</div>`; }).join('')}</div>
+   ${sec ? '' : `<div class="card to177"><span><b>Avisarme desde</b><small>kilos por caja, sin el peso de la caja</small></span><div><button type="button" onclick="mueve177(-.1)" aria-label="Bajar">−</button><b>${k177(t)}</b><button type="button" onclick="mueve177(.1)" aria-label="Subir">+</button></div></div>`}`}
+   <button class="btn" onclick="cerrar()">Cerrar</button>`);
+  if (pid) document.querySelector(`.fi177[data-pid="${pid}"]`)?.scrollIntoView({ block: 'center' });
+}
+function mueve177(d) { S.cfg.topeCaja = Math.max(1, Math.min(6, Math.round((tope177() + d) * 10) / 10)); guardar(); const s = $('#sheetIn'), y = s.scrollTop; hojaLlenas177(); s.scrollTop = y; }
+function dicho177(pid) { const g = llenas177().find(x => x.pid === pid); if (!g) return; (S.cfg.lleOk ||= {})[pid] = g.u.f; guardar(); toast('Listo. Te aviso si le vuelve a pasar'); hojaLlenas177(); }
+
+render = (_r => function () {
+  const r = _r.apply(this, arguments); try {
+    if (esSec()) return r; const m = document.querySelector('#app main'); if (!m || m.querySelector('.av177')) return r;
+    if (vista === 'inicio') { const L = avisa177(); if (!L.length) return r; const h = `<section class="card av177"><h2>Cajas muy llenas</h2>${L.map(g => `<button type="button" onclick="hojaLlenas177('${g.pid}')"><span><b>${esc(prod(g.pid).nombre.trim())}</b><small>${kg98(g.u.k)} en ${g.u.n} ${g.u.n === 1 ? 'caja' : 'cajas'}</small></span><strong>${k177(g.x)} kg<small>por caja</small></strong></button>`).join('')}</section>`, a = m.querySelector('.fh175') || m.querySelector('.fm132') || [...m.querySelectorAll('.cg174')].pop(); a ? a.insertAdjacentHTML('afterend', h) : m.insertAdjacentHTML('afterbegin', h); }
+    else if (vista === 'comprar' && S.compras.length) { const t = m.querySelector('.ti142'); if (t) t.insertAdjacentHTML('afterend', '<button type="button" class="btn av177" onclick="hojaLlenas177()">Fruta por caja</button>'); }
+  } catch (e) { console.error('v177', e); } return r;
+})(render);
+document.head.insertAdjacentHTML('beforeend', `<style id="css177">
+#app main section.av177{padding:16px;cursor:default}#app main .av177 h2{margin:0 0 4px;padding:0;font-size:20px}section.av177 button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:62px;padding:8px 0;border:0;border-top:1px solid color-mix(in srgb,var(--tx) 13%,transparent);background:none;color:var(--tx);font:inherit;text-align:left;cursor:pointer}section.av177 h2+button{border-top:0}.av177 b{display:block;font-size:17px}.av177 small{display:block;font-size:14px;font-weight:400;color:var(--tx2)}.av177 strong{font-size:22px;text-align:right;color:var(--bad);line-height:1.15;font-variant-numeric:tabular-nums}
+.ll177{padding:16px;margin:0 0 12px}.re177{padding:0 0 12px}.re177 small{display:block;font-size:15px;color:var(--tx2)}.re177 b{font-size:36px;line-height:1.1;letter-spacing:-.03em}
+.fi177{padding:12px 0;border-top:1px solid color-mix(in srgb,var(--tx) 13%,transparent)}.fi177>button{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;width:100%;padding:0;border:0;background:none;color:var(--tx);font:inherit;text-align:left;cursor:pointer}.fi177 span b{display:block;font-size:17px}.fi177 small{font-size:14px;color:var(--tx2)}.fi177 strong{font-size:20px;font-variant-numeric:tabular-nums}.fi177.mal strong{color:var(--bad)}.fi177 i{grid-column:1/3;display:block;position:relative;height:10px;border-radius:5px;background:color-mix(in srgb,var(--tx) 12%,transparent)}.fi177 u{display:block;height:100%;border-radius:5px;background:var(--ok)}.fi177.mal u{background:var(--bad)}.fi177 s{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;border-radius:2px;background:var(--tx)}#sheetIn .fi177 p{margin:10px 0 0;font-size:16px;color:var(--tx)}
+.bo177{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.bo177>*{min-height:46px;display:inline-flex;align-items:center;padding:0 16px;border:0;border-radius:14px;background:color-mix(in srgb,var(--tx) 10%,transparent);color:var(--tx);font:inherit;font-size:16px;font-weight:600;text-decoration:none;cursor:pointer}
+.to177{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;margin:0 0 12px}.to177 span b{display:block;font-size:17px}.to177 small{font-size:14px;color:var(--tx2)}.to177 div{display:flex;align-items:center;gap:10px}.to177 div b{min-width:42px;text-align:center;font-size:22px;font-variant-numeric:tabular-nums}.to177 div button{width:46px;height:46px;border:0;border-radius:14px;background:color-mix(in srgb,var(--tx) 10%,transparent);color:var(--tx);font:inherit;font-size:24px;cursor:pointer}
+</style>`);
+render();
