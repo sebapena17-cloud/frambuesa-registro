@@ -107,7 +107,7 @@ function pinta108() {
   const A = [];
   if (br && n && pc >= br) A.push('Las cajas pesan más que el total. Revisa el peso o cuántas cajas son.');
   else if (br && n && neto / n > 9) A.push(`Son ${kg(neto / n)} de fruta por caja. Revisa el peso o cuántas cajas son.`);
-  else if (br && n && neto / n >= tope177()) A.push(`Cajas muy llenas: ${kg98(neto / n)} por caja. Pídele que le eche menos, así no se aplasta.`);
+  else if (br && n && pasa177(neto / n)) A.push(`Cajas muy llenas: ${kg98(neto / n)} por caja, y el máximo es ${kg98(tope177())}. Pídele que le eche menos, así no se aplasta.`);
   else if (br && !n) A.push('Falta anotar cuántas cajas son.');
   document.querySelectorAll('#calcC .aviso.bad, #calcC span[style*="--bad"]').forEach(e => { const t = e.textContent.trim(); if (t && !/peso real/i.test(e.closest('div')?.textContent.slice(0, 0) || '')) A.push(t); });
   // Lo ve el productor que está al lado: solo se pide revisar, sin decir cuánto se gana
