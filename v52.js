@@ -109,9 +109,6 @@ verRegistro = function (tipo, rid) {
   const ps = [...P.children], dots = $('#bolDots');
   if (dots) dots.innerHTML = ps.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('');
   else if (ps.length > 1) P.insertAdjacentHTML('afterend', `<div class="pag-dots" id="bolDots">${ps.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>`);
-  const ds = () => [...document.querySelectorAll('#bolDots i')];
-  const efecto = () => { const w = P.clientWidth || 1; [...P.children].forEach(p => { const a = Math.max(-1, Math.min(1, (p.offsetLeft - P.scrollLeft) / w)); p.style.transformOrigin = a < 0 ? 'right center' : 'left center'; p.style.transform = `perspective(1100px) rotateY(${a * -38}deg) scale(${1 - Math.abs(a) * .06})`; p.style.opacity = String(1 - Math.abs(a) * .35); }); const k = Math.round(P.scrollLeft / w); ds().forEach((d, i) => d.classList.toggle('on', i === k)); };
-  P.addEventListener('scroll', () => requestAnimationFrame(efecto), { passive: true }); efecto();
   P.querySelectorAll('.resp [data-foto]').forEach(async el => { try { const d = await fotoLeer(el.dataset.foto); el.querySelector('.resp-i').innerHTML = d ? `<img src="${d}" alt="">` : ''; } catch {} });
   // si hay fotos de guías sin escanear, se escanean ahora
   if (tipo === 'venta' && (x.fotos || []).some(f => esGuia(f) && !(x.hojas || []).some(h => h._foto === f.id))) {

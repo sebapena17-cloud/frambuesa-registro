@@ -64,12 +64,7 @@ function hojaPeso135() {
    <details class="pa135"><summary><b>4</b><span>Mira las dos pesadas</span></summary><p>La planta pesa el pallet vacío y después lo descuenta. Sácale foto a los dos números.</p><p>El total menos el pallet tiene que dar tus kilos con cajas. Si no da, pide que lo pesen de nuevo ahí mismo.</p><p class="dl135">${DILE135}</p><button type="button" class="btn" onclick="copia135()">Copiar mensaje</button></details>
    <button type="button" class="btn p" onclick="cerrar();hojaEquipo('¿Por qué la planta me pesa menos y qué hago en la próxima carga?')">Preguntarle al equipo</button><button type="button" class="btn" onclick="cerrar()">Cerrar</button>`);
 }
-// ---------- A la vista ----------
-armarInicio = (_ai => function () {
-  const r = _ai.apply(this, arguments); if (esSec()) return r; const m = document.querySelector('#app main'); if (!m || m.querySelector('.pe135')) return r; const L = pesos135(); if (!L.length) return r;
-  const u = L[0], n = L.filter(x => x.dif < -.04).length, h = `<section class="cj93 pe135" onclick="hojaPeso135()"><span class="cj93-h"><b>Tu peso y el de la planta</b></span><div class="gr133 ${u.dif < 0 ? 'mal' : 'bien'}">${mas135(u.dif)} kg</div><p>En la última carga pesaste ${coma135(u.mio)} y la planta ${coma135(u.pl)}, con cajas. ${n > 1 ? `Te pesó menos en ${n} de ${L.length}.` : ''}${mucho135(u.dif, u.mio) && u.dif < 0 ? ` Son ${clp(-u.plata)}.` : ''}</p><button type="button" class="btn">Buscar la causa</button></section>`, a = m.querySelector('.ga133');
-  a ? a.insertAdjacentHTML('afterend', h) : m.insertAdjacentHTML('beforeend', h); return r;
-})(armarInicio);
+// Ya no va en Inicio: está al final de Más, en Diferencia de peso (v179).
 render = (_r => function () {
   const r = _r.apply(this, arguments); try {
     if (vista !== 'inicio' || esSec() || document.querySelector('#app .ca135')) return r; const k = cargas().find(x => x.estado === 'abierta' && comprasDe(x).length), a = document.querySelector('#app .fm132');

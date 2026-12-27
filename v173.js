@@ -37,7 +37,7 @@ cerrarCarga = (_c => function () {
 })(cerrarCarga);
 let falta173 = '';
 guardarCarga = (_g => function (cierra) {
-  if (cierra && F && !F.compId && S.compradores.length && falta173 !== F.id) { falta173 = F.id; $('#pl173')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); $('#pl173')?.classList.add('pide'); return toast('Elige a qué planta la llevas'); }
+  if (cierra && F && !F.compId && S.compradores.length && falta173 !== F.id) { falta173 = F.id; aVer179($('#pl173'), true); $('#pl173')?.classList.add('pide'); return toast('Elige a qué planta la llevas'); }
   return _g.apply(this, arguments);
 })(guardarCarga);
 

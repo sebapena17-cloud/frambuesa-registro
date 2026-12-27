@@ -5525,9 +5525,6 @@ function verRegistro(tipo, rid) {
     ${pags.length > 1 ? `<div class="pag-dots" id="bolDots">${pags.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}
     <div class="bol-sep">Editar</div>`);
   $('#hojasBox')?.remove(); // las hojas ya están arriba, en el comprobante
-  const P = $('#bolPags'), ps = [...P.children], dots = [...document.querySelectorAll('#bolDots i')];
-  const efecto = () => { const w = P.clientWidth || 1; ps.forEach(p => { const a = Math.max(-1, Math.min(1, (p.offsetLeft - P.scrollLeft) / w)); p.style.transformOrigin = a < 0 ? 'right center' : 'left center'; p.style.transform = `perspective(1100px) rotateY(${a * -38}deg) scale(${1 - Math.abs(a) * .06})`; p.style.opacity = String(1 - Math.abs(a) * .35); }); const k = Math.round(P.scrollLeft / w); dots.forEach((d, i) => d.classList.toggle('on', i === k)); };
-  P.addEventListener('scroll', () => requestAnimationFrame(efecto), { passive: true }); efecto();
   document.querySelectorAll('#sheetIn [data-foto]').forEach(async el => { try { const d = await fotoLeer(el.dataset.foto); el.innerHTML = d ? `<img src="${d}" alt="" onclick="verFoto('${el.dataset.foto}')">` : '<span class="sub">Foto no disponible en este teléfono</span>'; } catch { el.innerHTML = '<span class="sub">Foto no disponible</span>'; } });
 }
 
@@ -5678,9 +5675,6 @@ verRegistro = function (tipo, rid) {
   const ps = [...P.children], dots = $('#bolDots');
   if (dots) dots.innerHTML = ps.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('');
   else if (ps.length > 1) P.insertAdjacentHTML('afterend', `<div class="pag-dots" id="bolDots">${ps.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>`);
-  const ds = () => [...document.querySelectorAll('#bolDots i')];
-  const efecto = () => { const w = P.clientWidth || 1; [...P.children].forEach(p => { const a = Math.max(-1, Math.min(1, (p.offsetLeft - P.scrollLeft) / w)); p.style.transformOrigin = a < 0 ? 'right center' : 'left center'; p.style.transform = `perspective(1100px) rotateY(${a * -38}deg) scale(${1 - Math.abs(a) * .06})`; p.style.opacity = String(1 - Math.abs(a) * .35); }); const k = Math.round(P.scrollLeft / w); ds().forEach((d, i) => d.classList.toggle('on', i === k)); };
-  P.addEventListener('scroll', () => requestAnimationFrame(efecto), { passive: true }); efecto();
   P.querySelectorAll('.resp [data-foto]').forEach(async el => { try { const d = await fotoLeer(el.dataset.foto); el.querySelector('.resp-i').innerHTML = d ? `<img src="${d}" alt="">` : ''; } catch {} });
   // si hay fotos de guías sin escanear, se escanean ahora
   if (tipo === 'venta' && (x.fotos || []).some(f => esGuia(f) && !(x.hojas || []).some(h => h._foto === f.id))) {
@@ -13163,12 +13157,7 @@ function hojaPeso135() {
    <details class="pa135"><summary><b>4</b><span>Mira las dos pesadas</span></summary><p>La planta pesa el pallet vacío y después lo descuenta. Sácale foto a los dos números.</p><p>El total menos el pallet tiene que dar tus kilos con cajas. Si no da, pide que lo pesen de nuevo ahí mismo.</p><p class="dl135">${DILE135}</p><button type="button" class="btn" onclick="copia135()">Copiar mensaje</button></details>
    <button type="button" class="btn p" onclick="cerrar();hojaEquipo('¿Por qué la planta me pesa menos y qué hago en la próxima carga?')">Preguntarle al equipo</button><button type="button" class="btn" onclick="cerrar()">Cerrar</button>`);
 }
-// ---------- A la vista ----------
-armarInicio = (_ai => function () {
-  const r = _ai.apply(this, arguments); if (esSec()) return r; const m = document.querySelector('#app main'); if (!m || m.querySelector('.pe135')) return r; const L = pesos135(); if (!L.length) return r;
-  const u = L[0], n = L.filter(x => x.dif < -.04).length, h = `<section class="cj93 pe135" onclick="hojaPeso135()"><span class="cj93-h"><b>Tu peso y el de la planta</b></span><div class="gr133 ${u.dif < 0 ? 'mal' : 'bien'}">${mas135(u.dif)} kg</div><p>En la última carga pesaste ${coma135(u.mio)} y la planta ${coma135(u.pl)}, con cajas. ${n > 1 ? `Te pesó menos en ${n} de ${L.length}.` : ''}${mucho135(u.dif, u.mio) && u.dif < 0 ? ` Son ${clp(-u.plata)}.` : ''}</p><button type="button" class="btn">Buscar la causa</button></section>`, a = m.querySelector('.ga133');
-  a ? a.insertAdjacentHTML('afterend', h) : m.insertAdjacentHTML('beforeend', h); return r;
-})(armarInicio);
+// Ya no va en Inicio: está al final de Más, en Diferencia de peso (v179).
 render = (_r => function () {
   const r = _r.apply(this, arguments); try {
     if (vista !== 'inicio' || esSec() || document.querySelector('#app .ca135')) return r; const k = cargas().find(x => x.estado === 'abierta' && comprasDe(x).length), a = document.querySelector('#app .fm132');
@@ -13382,7 +13371,7 @@ function hojaTemp137() {
     ${mal && t.caja > .5 ? `<p class="sub">De esos ${coma135(-t.dif)} kg, ${coma135(Math.min(t.caja, -t.dif))} ya los recuperas porque descuentas más por la caja que ellos. ${t.kc - t.kr > .1 ? `Quedan ${coma135(t.kc - t.kr)} kg que pagaste y no te cuentan.` : ''}</p>` : ''}</div>`; }).join('')}
    <p class="sub">Peso con cajas. Plata sin IVA ni petróleo, si pagan los kilos que pesan ellos.</p><button type="button" class="btn p" onclick="hojaPeso135()">Ver carga por carga</button><button type="button" class="btn" onclick="cerrar()">Cerrar</button>`);
 }
-const temp137T = () => temp137().map(t => `TEMPORADA CON ${t.n.toUpperCase()}, CUENTA EXACTA: en ${t.L.length} cargas él pesó ${coma135(t.mio)} kg con cajas y la planta ${coma135(t.pl)}, ${mas135(t.dif)} kg, ${t.plata < 0 ? '−' : ''}${clp(Math.abs(t.plata))} sin IVA. Si pagan los kilos que pesan ellos, la fruta le deja en total ${t.g < 0 ? '−' : ''}${clp(Math.abs(t.g))} antes de petróleo; con los kilos de él serían ${t.gs < 0 ? '−' : ''}${clp(Math.abs(t.gs))}. En kilos de fruta pagó ${coma135(t.kc)} y le cuentan ${coma135(t.kr)}: el resto lo tapa el mayor descuento por caja.`).join(' ') + (temp137().length ? ' Vitafood es una empresa grande: él no puede negociar directo, solo su tata, y cree poco probable que cambien. No le propongas reclamarles como solución principal; busca lo que depende de él.' : '');
+const temp137T = () => temp137().map(t => `TEMPORADA CON ${t.n.toUpperCase()}, CUENTA EXACTA: en ${t.L.length} cargas él pesó ${coma135(t.mio)} kg con cajas y la planta ${coma135(t.pl)}, ${mas135(t.dif)} kg, ${t.plata < 0 ? '−' : ''}${clp(Math.abs(t.plata))} sin IVA. Si pagan los kilos que pesan ellos, la fruta le deja en total ${t.g < 0 ? '−' : ''}${clp(Math.abs(t.g))} antes de petróleo; con los kilos de él serían ${t.gs < 0 ? '−' : ''}${clp(Math.abs(t.gs))}. En kilos de fruta pagó ${coma135(t.kc)} y le cuentan ${coma135(t.kr)}: el resto lo tapa el mayor descuento por caja.`).join(' ') + (temp137().length ? ' El 26-12 decidió ir él mismo a Vitafood, tranquilo, a mostrarles sus pesos. Si pregunta por eso, ayúdalo a prepararse: que compare siempre kilos con cajas, porque en kilos de fruta la diferencia es mucho menor y se la van a mostrar; que diga primero las cargas en que ellos le contaron de más; que pida el pallet vacío y el total; y que ofrezca probar las dos pesas con el mismo peso. No afirmes que le quitan kilos a propósito: no está probado.' : '');
 function cal137T() {
   const C = cal137(), F = Array.from({ length: 10 }, (_, i) => tMas(HOY(), i)); return `CALENDARIO, respétalo al recomendar un día (día; plantas): hoy es ${tNom(HOY())}. ${F.map(f => `${tNom(f)}${C_FER[f] ? ` feriado ${C_FER[f]}` : ''}; ${Object.values(C).map(p => `${p.n} ${{ si: 'recibe', no: 'NO recibe', medio: 'recibe solo medio día', duda: 'falta preguntar' }[cPlanta(p, f)]}${hasta137(p, f) ? ` hasta las ${hasta137(p, f)}` : ''}`).join(', ')}`).join(' | ')}. ${Object.values(C).map(p => p.desde || p.hasta ? `${p.n} recibe ${p.desde ? 'desde las ' + p.desde : ''} ${p.hasta ? 'hasta las ' + p.hasta : ''}.` : `${p.n}: horario sin confirmar.`).join(' ')} En Vitafood lo han pesado entre las 13:56 y las 22:41, de lunes a viernes. La fruta se entrega el mismo día: no mandar a cosechar si ninguna planta recibe.`;
 }
@@ -15987,7 +15976,7 @@ PANT146.dato = (([n, f]) => [n, o => { const h = f(o), t = pinta162(o?.r?.tira);
 hila134 = (_h => function (j) { const h = _h.apply(this, arguments), t = j.lista && j.r153?.tira; return t ? h.replace('<p class="p101">', m => pinta162(t) + m) : h; })(hila134);
 document.head.insertAdjacentHTML('beforeend', `<style>.ti162{display:flex;align-items:flex-end;gap:5px;margin:14px 0 6px}.ti162 span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0}.ti162 i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:#4A90E2}.ti162 em{font-style:normal;font-size:12.5px;font-weight:700}.ti162 small{font-size:12.5px;opacity:.75}</style>`);
 // ---------- La app se actualiza sola al abrirla ----------
-const VER162 = '230';
+const VER162 = '231';
 const libre162 = () => !R146 && !F && !$('#sheet')?.classList.contains('on') && !$('#sala134') && !$('#chat101') && !(typeof VIAJE !== 'undefined' && VIAJE) && !NB.sucio && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
 async function nueva162() {
   const t = Date.now(); try {
@@ -17708,7 +17697,7 @@ cerrarCarga = (_c => function () {
 })(cerrarCarga);
 let falta173 = '';
 guardarCarga = (_g => function (cierra) {
-  if (cierra && F && !F.compId && S.compradores.length && falta173 !== F.id) { falta173 = F.id; $('#pl173')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); $('#pl173')?.classList.add('pide'); return toast('Elige a qué planta la llevas'); }
+  if (cierra && F && !F.compId && S.compradores.length && falta173 !== F.id) { falta173 = F.id; aVer179($('#pl173'), true); $('#pl173')?.classList.add('pide'); return toast('Elige a qué planta la llevas'); }
   return _g.apply(this, arguments);
 })(guardarCarga);
 
@@ -17818,12 +17807,24 @@ render();
 'use strict';
 // v175: al abrir una compra ya hecha, primero el comprobante; al deslizar, el análisis de la fruta con su foto y cada foto de respaldo en grande.
 // La pantalla de Recibir (v108) se había tragado el comprobante dentro de "Otros datos". El formulario queda guardado detrás de Editar.
+// Cada hoja va dentro de un marco quieto: gira la hoja y no el marco. Si gira el marco, el iPhone no sabe dónde parar y queda a medias o se salta hojas.
+const ancho175 = P => P.clientWidth + 14;
 const paso175 = P => {
-  const w = P.clientWidth, H = [...P.children]; if (!w) return H.forEach(p => { p.style.transform = ''; p.style.opacity = ''; }); const x = Math.max(0, Math.min((H.length - 1) * (w + 14), P.scrollLeft)), k = Math.max(0, Math.min(H.length - 1, Math.round(x / (w + 14)))), T = [...document.querySelectorAll('#tab175 button')];
-  H.forEach((p, i) => { const a = Math.max(-1, Math.min(1, (i * (w + 14) - x) / w)); p.style.transformOrigin = a < 0 ? 'right center' : 'left center'; p.style.transform = Math.abs(a) > .01 ? `perspective(1100px) rotateY(${a * -52}deg) scale(${1 - Math.abs(a) * .05})` : ''; p.style.opacity = String(1 - Math.abs(a) * .3); p.style.setProperty('--so', Math.abs(a).toFixed(2)); });
-  T.forEach((b, i) => { const on = i === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  [...P.children].forEach(q => { if (q.matches('.hj175') && !q.firstElementChild) q.remove(); });
+  const w = P.clientWidth, H = [...P.children]; if (!w) return; const x = Math.max(0, Math.min((H.length - 1) * (w + 14), P.scrollLeft)), k = Math.max(0, Math.min(H.length - 1, Math.round(x / (w + 14)))); P._k = k;
+  H.forEach((q, i) => { const p = q.firstElementChild, a = Math.max(-1, Math.min(1, (i * (w + 14) - x) / w)), g = Math.abs(a) > .01 && Math.abs(a) < 1; p.style.transformOrigin = a < 0 ? 'right center' : 'left center'; p.style.transform = g ? `perspective(1100px) rotateY(${a * -52}deg) scale(${1 - Math.abs(a) * .05})` : ''; p.style.opacity = g ? String(1 - Math.abs(a) * .3) : ''; });
+  P._al?.(k, H.length);
 };
-const ir175 = i => { const P = $('#bolPags'); P?.scrollTo({ left: i * (P.clientWidth + 14), behavior: 'smooth' }); };
+function libro175(P, al) {
+  if (!P) return; [...P.children].forEach(p => { if (p.matches('.hj175')) return; const q = document.createElement('div'); q.className = 'hj175'; q.dataset.t = p.dataset.t || ''; p.removeAttribute('style'); p.replaceWith(q); q.append(p); });
+  if (al) P._al = al; if (P._lb) return paso175(P); P._lb = 1; P.classList.add('lb175'); let toca = 0, fin = 0;
+  const asienta = () => { if (!P.isConnected || !P.clientWidth) return; paso175(P); const x = P._k * ancho175(P); if (!toca && Math.abs(P.scrollLeft - x) > 1) P.scrollTo({ left: x, behavior: 'smooth' }); }, luego = () => { clearTimeout(fin); fin = setTimeout(asienta, 140); };
+  P.addEventListener('scroll', () => { requestAnimationFrame(() => paso175(P)); luego(); }, { passive: true }); P.addEventListener('touchstart', () => { toca = 1; }, { passive: true }); ['touchend', 'touchcancel'].forEach(t => P.addEventListener(t, () => { toca = 0; luego(); }, { passive: true }));
+  P.scrollLeft = 0; paso175(P);
+}
+const hoja175 = () => { const P = $('#bolPags'); return P?.clientWidth ? Math.round(P.scrollLeft / ancho175(P)) : 0; };
+const ir175 = i => { const P = $('#bolPags'); P?.scrollTo({ left: i * ancho175(P), behavior: 'smooth' }); };
+const queda175 = i => { const P = $('#bolPags'); if (P && i) { P.scrollLeft = i * ancho175(P); paso175(P); } };   // vuelve a la hoja que se estaba mirando, sin moverse
 const pagFoto175 = (id, t, h) => `<article class="pag fo175" data-t="${esc(t)}"><h4>${esc(h || t)}</h4><img data-f175="${esc(id)}" alt="${esc(h || t)}" onclick="verFoto('${esc(id)}')"></article>`;
 const enc175 = (c, t) => `<header class="en175"><small>${t}</small><b>${esc(prod(c.prodId).nombre.trim())}</b><small>${fec(c.fecha)}, vale N° ${esc(c.nVale || c.folio || 's/n')}</small></header>`;
 function paginas175(c) {
@@ -17836,7 +17837,7 @@ function paginas175(c) {
 async function analiza175(cid, fid, b) {
   const c = S.compras.find(x => x.id === cid); if (!c) return; if (!navigator.onLine) return toast('Sin internet. Prueba cuando tengas señal'); b.disabled = true; b.textContent = 'Mirando la fruta';
   c.revPend ||= { id: fid }; await repasa172(c, true); if (!F || F.id !== cid || !b.isConnected) return;
-  if (c.revIA) { editCompra(cid); setTimeout(() => ir175(1), 250); toast('Análisis listo'); } else { b.disabled = false; b.textContent = 'Analizar la foto'; toast('La IA no pudo ahora. Se intenta sola más tarde'); }
+  if (c.revIA) { const k = hoja175(); editCompra(cid); queda175(k); toast('Análisis listo'); } else { b.disabled = false; b.textContent = 'Analizar la foto'; toast('La IA no pudo ahora. Se intenta sola más tarde'); }
 }
 function editar175(b) { const r = $('#rec108'); if (!r) return; r.hidden = false; b.hidden = true; r.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function comprobante175(cid) {
@@ -17845,12 +17846,13 @@ function comprobante175(cid) {
   const pasar = s.querySelector('[onclick^="pasarVale("]'), sep = s.querySelector('.bol-sep'), top = s.querySelector('.bol-top'); $('#bolDots')?.remove(); top?.remove(); v.remove(); P.id = 'bolPags'; P.append(bol); P.insertAdjacentHTML('beforeend', paginas175(c).join(''));
   d.innerHTML = `<h3>${esc(prod(c.prodId).nombre.trim())}</h3><div id="pie175"><span>Desliza para pasar la hoja</span><div id="tab175"></div></div>`; d.append(P);
   if (rec) { sep?.remove(); rec.hidden = true; if (!esSec()) { d.insertAdjacentHTML('beforeend', '<button type="button" class="btn p" onclick="editar175(this)">Editar esta compra</button>'); if (pasar) d.append(pasar); } else pasar?.remove(); rec.before(d); } else (s.querySelector('.xCerrar')?.after(d), s.contains(d) || s.prepend(d));
-  const tabs = () => { const H = [...P.children]; $('#tab175').innerHTML = H.length > 1 ? H.map((p, i) => `<button type="button" aria-label="${esc(p.dataset.t)}" onclick="ir175(${i})"></button>`).join('') : ''; $('#pie175').hidden = H.length < 2; H.forEach((p, i) => { let n = p.querySelector('.nh175'); if (!n) { n = document.createElement('div'); n.className = 'nh175'; p.append(n); } n.textContent = H.length > 1 ? `Hoja ${i + 1} de ${H.length}` : ''; }); paso175(P); };
-  tabs(); P.addEventListener('scroll', () => requestAnimationFrame(() => paso175(P)), { passive: true }); let fin; P.addEventListener('scroll', () => { clearTimeout(fin); fin = setTimeout(() => paso175(P), 160); }, { passive: true }); setTimeout(() => paso175(P), 400); cargarFotosRV(P);
+  libro175(P, k => document.querySelectorAll('#tab175 button').forEach((b, i) => { const on = i === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
+  const tabs = () => { paso175(P); const H = [...P.children]; $('#tab175').innerHTML = H.length > 1 ? H.map((p, i) => `<button type="button" aria-label="${esc(p.dataset.t)}" onclick="ir175(${i})"></button>`).join('') : ''; $('#pie175').hidden = H.length < 2; H.forEach((q, i) => { const p = q.firstElementChild; let n = p.querySelector('.nh175'); if (!n) { n = document.createElement('div'); n.className = 'nh175'; p.append(n); } n.textContent = H.length > 1 ? `Hoja ${i + 1} de ${H.length}` : ''; }); paso175(P); };
+  tabs(); cargarFotosRV(P);
   // la misma foto guardada dos veces sale una sola vez
   (async () => {
     const H = new Set(); if (c.revIA?.fotoId) { const x = await fotoLeer(c.revIA.fotoId).catch(() => 0); if (x) H.add(huella78(x)); }
-    for (const i of P.querySelectorAll('img[data-f175]')) { const x = await fotoLeer(i.dataset.f175).catch(() => 0); if (!x) { i.outerHTML = '<p>Esta foto no está en este teléfono.</p>'; continue; } const h = huella78(x); if (H.has(h)) { i.closest('.pag').remove(); if (P.isConnected) tabs(); continue; } H.add(h); i.src = x; }
+    for (const i of P.querySelectorAll('img[data-f175]')) { const x = await fotoLeer(i.dataset.f175).catch(() => 0); if (!x) { i.outerHTML = '<p>Esta foto no está en este teléfono.</p>'; continue; } const h = huella78(x); if (H.has(h)) { i.closest('.hj175').remove(); if (P.isConnected) tabs(); continue; } H.add(h); i.src = x; }
   })();
   s.scrollTop = 0; $('#sheet').scrollTop = 0;
 }
@@ -17870,7 +17872,7 @@ function llega175(yo) {   // la compra guardada puede ser otra copia: el resulta
 }
 function pinta175(id) {   // refresca lo que se está mirando, sin tocar un formulario a medio llenar
   const v = $('#ver175'), rec = $('#rec108'); if (!F) { if (!$('#sheet').classList.contains('on') && ['inicio', 'comprar'].includes(vista)) { const y = scrollY; render(); scrollTo(0, y); } return; }
-  if (F.id === id && v && (!rec || rec.hidden)) { editCompra(id); setTimeout(() => ir175(1), 250); }
+  if (F.id === id && v && (!rec || rec.hidden)) { const k = hoja175(); editCompra(id); queda175(k); }
 }
 revisarFruta = (_r => async function (file) {
   const yo = F; if (!yo || !file) return _r.apply(this, arguments); const antes = yo.revIA; VIVA175.add(yo.id); let r;
@@ -17900,7 +17902,7 @@ listaCompras = (_l => function () {
 render = (_r => function () {   // en Inicio, la fruta que recibiste hoy
   const r = _r.apply(this, arguments); try {
     if (vista !== 'inicio' || esSec()) return r; const m = document.querySelector('#app main'), L = S.compras.filter(c => c.fecha === HOY() && fruta175(c)).sort((a, b) => num(b.folio) - num(a.folio)); if (!m || !L.length || m.querySelector('.fh175')) return r;
-    const fm = m.querySelector('.fm132'), g0 = [...m.querySelectorAll('.cg174')].pop(); if (fm && g0 && !(g0.compareDocumentPosition(fm) & 4)) g0.after(fm); const h = `<section class="card fh175"><h2>Fruta de hoy</h2>${L.map(c => { const x = fruta175(c); return `<button type="button" onclick="editCompra('${c.id}');setTimeout(()=>ir175(1),250)"><span><b>${esc(prod(c.prodId).nombre.trim())}</b><small>${kg98(kgNeto(c))}</small></span><strong class="${x.c}">${x.c === 'va' ? '<i></i>' : ''}${rango175(c.revIA) || x.t}${c.revIA?.rap ? '<small>vistazo</small>' : ''}</strong></button>`; }).join('')}</section>`, g = fm || g0; g ? g.insertAdjacentHTML('afterend', h) : m.insertAdjacentHTML('afterbegin', h);
+    const fm = m.querySelector('.fm132'), g0 = [...m.querySelectorAll('.cg174')].pop(); if (fm && g0 && !(g0.compareDocumentPosition(fm) & 4)) g0.after(fm); const h = `<section class="card fh175"><h2>Fruta de hoy</h2>${L.map(c => { const x = fruta175(c); return `<button type="button" onclick="editCompra('${c.id}')"><span><b>${esc(prod(c.prodId).nombre.trim())}</b><small>${kg98(kgNeto(c))}</small></span><strong class="${x.c}">${x.c === 'va' ? '<i></i>' : ''}${rango175(c.revIA) || x.t}${c.revIA?.rap ? '<small>vistazo</small>' : ''}</strong></button>`; }).join('')}</section>`, g = fm || g0; g ? g.insertAdjacentHTML('afterend', h) : m.insertAdjacentHTML('afterbegin', h);
   } catch (e) { console.error('v175', e); } return r;
 })(render);
 
@@ -17911,7 +17913,7 @@ document.head.insertAdjacentHTML('beforeend', `<style id="css175">
 #sheet.con108 #rec108.ed #quien108{margin:-54px 14px 14px}
 #rec108[hidden]{display:none!important}#sheet.rec108 #ver175{padding:20px 14px 24px}#ver175>h3{margin:0 60px 14px 2px;font-size:26px;line-height:1.2;overflow-wrap:anywhere}
 #tab175{display:flex}#tab175 button{width:30px;height:32px;padding:0;border:0;background:none;cursor:pointer}#tab175 button:before{content:'';display:block;width:9px;height:9px;margin:auto;border-radius:50%;background:var(--tx);opacity:.3;transition:opacity .2s,transform .2s}#tab175 button.on:before{opacity:1;transform:scale(1.25)}
-#ver175 .pags{align-items:stretch;padding:4px 0 14px}#ver175 .pag{position:relative;display:flex;flex-direction:column}#ver175 .pag:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(60,40,10,.22),transparent 20px)}.nh175{margin-top:auto;padding-top:16px;text-align:center;font-size:14px;color:#8a7f6a}.nh175:empty{display:none}
+.lb175{padding-left:0!important;padding-right:0!important;overscroll-behavior-x:contain}.hj175{flex:0 0 100%;min-width:0;display:flex;scroll-snap-align:start;scroll-snap-stop:always}.hj175>.pag{flex:1 1 100%;width:100%;scroll-snap-align:none;transition:none}#ver175 .pags{align-items:stretch;padding:4px 0 14px}#ver175 .pag{position:relative;display:flex;flex-direction:column}#ver175 .pag:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(60,40,10,.22),transparent 20px)}.nh175{margin-top:auto;padding-top:16px;text-align:center;font-size:14px;color:#8a7f6a}.nh175:empty{display:none}
 .en175{display:block!important;margin:0 0 12px!important;padding:0 0 12px!important;border-bottom:1px dashed #d9d1bf}.en175 small{display:block;font-size:14px;color:#7a705c}.en175 b{display:block;font-size:20px;line-height:1.25;color:#1d1b16}
 #pie175{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin:0 2px 8px;font-size:15px;color:var(--tx2)}#pie175[hidden]{display:none}.fh175 strong{flex-wrap:wrap;justify-content:flex-end}.fh175 strong small{width:100%;font-weight:500}#ver175 .pag{--tx:#1d1b16;--tx2:#5f5646;--line:#e2d9c6;--card:#f6f1e4;--card2:#f6f1e4;color:#1d1b16}#ver175 .pag>h4{margin:0 0 12px;font-size:20px;color:#1d1b16}
 .fo175 img{display:block;width:100%;min-height:200px;max-height:66vh;object-fit:contain;border-radius:10px;background:#eee7d8;cursor:zoom-in}.fo175 p{margin:14px 0 4px;font-size:16px;color:#5f5646}#ver175 .an175 .rv-ver img{display:block;width:100%}
@@ -18008,7 +18010,7 @@ function hojaAn176(kid, escribe) {
    <button type="button" class="btn" onclick="hojaAnalisis()">Todos los papeles y promedios</button><button class="btn" onclick="cerrar()">Cerrar</button>`);
   document.querySelectorAll('#pp176 img[data-pa]').forEach(i => fotoLeer(i.dataset.pa).then(d => { if (d) i.src = d; else i.closest('.pa176').remove(); }));
   const on = document.querySelector('.ch176 .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 40;
-  if (escribe) { $('#pl132').scrollIntoView({ block: 'center' }); $('#pb132')?.focus({ preventScroll: true }); }
+  if (escribe) { aVer179($('#pl132')); $('#pb132')?.focus({ preventScroll: true }); }
 }
 const fruta176 = a => (JSON.stringify([(a.doc || {}).campos || [], (a.doc || {}).filas || [], (a.doc || {}).tablas || []]).match(/ar[aá]ndano|mora\b|frutilla/i) || ['otra fruta'])[0].toLowerCase().replace('arandano', 'arándano');
 async function papel176(kid, file) {
@@ -18061,18 +18063,32 @@ function llenas177() {   // por productor: su última entrega y su promedio
 }
 const avisa177 = () => llenas177().filter(g => pasa177(g.x) && g.u.f >= masDias(HOY(), -7) && (S.cfg.lleOk || {})[g.pid] !== g.u.f);
 const cajas177 = u => Math.max(u.n + 1, Math.ceil(u.k / (tope177() * .88)));   // en cuántas cajas iba bien esa fruta
-const texto177 = () => { const L = llenas177(), n = suma(L, g => g.n); return n ? `FRUTA POR CAJA (kilos netos por caja en su última entrega; promedio; veces que pasó el tope de ${k177(tope177())} kg): ${L.map(g => `${prod(g.pid).nombre.trim()}: ${k177(g.x)}; ${k177(g.prom)}; ${g.veces} de ${g.D.length}`).join(' | ')}. Lo normal en sus compras es ${k177(suma(L, g => g.k) / n)}. CUÁNTA FRUTA SE LE PUEDE ECHAR A UNA CAJA: lo ideal son 2 kg y el máximo prudente ${k177(tope177())} kg, sin pasar el borde y con 4 frutas de alto como mucho. No existe una norma oficial en Chile: sale de la bandeja de 2 kilos que usa ODEPA, de una planta congeladora de Serbia que exige 2 kg justos y de una guía que habla de cajas de 2 a 3 kg` : 'FRUTA POR CAJA: sin compras'; };
+const texto177 = () => { const L = llenas177(), n = suma(L, g => g.n); return n ? `FRUTA POR CAJA (kilos netos por caja en su última entrega; promedio; veces que pasó el tope de ${k177(tope177())} kg): ${L.map(g => `${prod(g.pid).nombre.trim()}: ${k177(g.x)}; ${k177(g.prom)}; ${g.veces} de ${g.D.length}`).join(' | ')}. KILOS POR CAJA DE TODOS POR SEMANA: ${semanas177().map(w => `del ${dm98(w.f)}: ${k177(w.x)}`).join('; ')}. Lo normal en sus compras es ${k177(suma(L, g => g.k) / n)}. CUÁNTA FRUTA SE LE PUEDE ECHAR A UNA CAJA: lo ideal son 2 kg y el máximo prudente ${k177(tope177())} kg, sin pasar el borde y con 4 frutas de alto como mucho. No existe una norma oficial en Chile: sale de la bandeja de 2 kilos que usa ODEPA, de una planta congeladora de Serbia que exige 2 kg justos y de una guía que habla de cajas de 2 a 3 kg` : 'FRUTA POR CAJA: sin compras'; };
 
+let PER177 = 'ult';
+const PERS177 = [['ult', 'Última'], ['sem', 'Semana'], ['mes', 'Mes'], ['temp', 'Temporada']], lunes177 = f => masDias(f, -((new Date(f + 'T12:00:00Z').getUTCDay() + 6) % 7));
+function periodo177(k) {   // por productor, solo las entregas del período; "última" es la última entrega de cada uno
+  const h = HOY(), de = k === 'sem' ? lunes177(h) : k === 'mes' ? h.slice(0, 7) + '-01' : S.cfg.temporadaDesde || '';
+  return llenas177().map(g => { const D = (k === 'ult' ? [g.u] : g.D.filter(d => d.f >= de)).slice().reverse(), n = suma(D, d => d.n), q = suma(D, d => d.k); return n ? { ...g, P: D, pn: n, pk: q, px: q / n, pv: D.filter(d => pasa177(d.k / d.n)).length } : null; }).filter(Boolean).sort((a, b) => b.px - a.px);
+}
+function semanas177() { const W = {}; S.compras.filter(enTemporada).forEach(c => { const n = num(c.bandejas), k = kgNeto(c); if (!n || !(k > 0)) return; const w = W[lunes177(c.fecha)] ||= { n: 0, k: 0 }; w.n += n; w.k += k; }); return Object.entries(W).sort().slice(-6).map(([f, w]) => ({ f, x: w.k / w.n, n: w.n })); }
+const barras177 = (L, t) => { const mx = Math.max(t * 1.12, ...L.map(b => b.x)); return `<div class="ba177" style="--m:${t / mx * 100}%">${L.map(b => `<span class="${pasa177(b.x) ? 'mal' : ''}"><b>${k177(b.x)}</b><i><u style="height:${b.x / mx * 100}%"></u></i><small>${b.t}</small></span>`).join('')}</div>`; };
+const pide177 = (p, g) => `Hola ${nom142(p)}, le quería pedir algo con las cajas. ${g.veces > 1 ? `Van ${g.veces} entregas en que pasan` : `En la última pasaron`} de ${k177(tope177())} kilos cada una y la fruta de abajo se aplasta. A mí me la revisan al entregarla, así que necesito máximo ${k177(tope177())} kilos por caja, ojalá 2. Si le faltan cajas, yo le llevo más.`;
+function per177(k) { PER177 = k; const s = $('#sheetIn'), y = s.scrollTop; hojaLlenas177(); s.scrollTop = y; }
 function hojaLlenas177(pid) {
-  const L = llenas177(), t = tope177(), n = suma(L, g => g.n), mx = Math.max(t * 1.15, ...L.map(g => g.x)), av = new Set(avisa177().map(g => g.pid)), sec = esSec(); F = null;
-  hoja(`<h3 id="ll177">Fruta por caja</h3>${!L.length ? '<p class="empty">Cuando anotes compras, aquí ves cuánta fruta trae cada caja.</p>' : `
-   <div class="card ll177"><div class="re177"><span><small>Ideal</small><b>2 kg</b></span><span><small>Máximo</small><b>${k177(t)} kg</b></span><span><small>Lo tuyo</small><b>${k177(suma(L, g => g.k) / n)} kg</b></span></div>
-    ${L.map(g => { const p = prod(g.pid), m = pasa177(g.x); return `<div class="fi177 ${m ? 'mal' : ''}" data-pid="${g.pid}"><button type="button" onclick="editCompra('${g.u.id}')"><span><b>${esc(p.nombre.trim())}</b><small>${cap112(tNom(g.u.f))}, ${g.u.n} ${g.u.n === 1 ? 'caja' : 'cajas'}</small></span><strong>${k177(g.x)} kg</strong><i><u style="width:${g.x / mx * 100}%"></u><s style="left:${t / mx * 100}%"></s></i></button>
-     ${m ? `<p>Esa fruta iba bien en ${cajas177(g.u)} cajas.${g.veces > 1 ? ` Ya van ${g.veces} veces.` : ''}</p>${sec ? '' : `<div class="bo177">${num111(p.tel) ? `<a href="${wa(p.tel, `Hola ${nom142(p)}, le pido un favor: échele un poco menos de fruta a cada caja, porque la de abajo se aplasta. Con unos 2 kilos por caja está bien. Si le faltan cajas, le dejo más.`)}" target="_blank" rel="noopener">Escribirle</a>` : ''}<button type="button" onclick="dejar98('${g.pid}',0)">Dejarle más cajas</button>${av.has(g.pid) ? `<button type="button" onclick="dicho177('${g.pid}')">Ya le dije</button>` : ''}</div>`}` : ''}</div>`; }).join('')}</div>
+  const t = tope177(), L = periodo177(PER177), n = suma(L, g => g.pn), pr = n ? suma(L, g => g.pk) / n : 0, mal = L.filter(g => pasa177(g.px)), ev = suma(L, g => g.pv), en = suma(L, g => g.P.length), mx = Math.max(t * 1.15, ...L.map(g => g.px)), av = new Set(avisa177().map(g => g.pid)), sec = esSec(), W = semanas177(); F = null;
+  const nm = L2 => L2.map(g => esc(nom142(prod(g.pid)))).join(', ').replace(/, ([^,]*)$/, ' y $1'), dicta = !n ? '' : mal.length ? `<p class="ve177 mal">${mal.length === 1 ? `${nm(mal)} echa mucha fruta por caja.` : `${nm(mal)} echan mucha fruta por caja.`}</p>` : ev ? `<p class="ve177 ojo">En promedio van bien, pero se pasaron ${ev} de ${en} veces.</p>` : '<p class="ve177 bien">Van bien. Nadie se pasó.</p>';
+  hoja(`<h3 id="ll177">Fruta por caja</h3>${!S.compras.length ? '<p class="empty">Cuando anotes compras, aquí ves cuánta fruta trae cada caja.</p>' : `
+   <div class="seg se177" role="group" aria-label="Período">${PERS177.map(([k, x]) => `<button type="button" class="${k === PER177 ? 'on' : ''}" aria-pressed="${k === PER177}" onclick="per177('${k}')">${x}</button>`).join('')}</div>
+   <div class="card ll177"><div class="re177"><span><small>Ideal</small><b>2 kg</b></span><span><small>Máximo</small><b>${k177(t)} kg</b></span><span><small>Lo tuyo</small><b class="${n && pasa177(pr) ? 'mal' : ''}">${n ? k177(pr) + ' kg' : 'Sin datos'}</b></span></div>${dicta || '<p class="ve177">No has comprado en este período.</p>'}
+    ${L.map(g => { const p = prod(g.pid), m = pasa177(g.px), u = PER177 === 'ult', pasado = m || (!u && g.pv > 0); return `<div class="fi177 ${m ? 'mal' : ''}" data-pid="${g.pid}"><button type="button" onclick="editCompra('${g.P[g.P.length - 1].id}')"><span><b>${esc(p.nombre.trim())}</b><small>${u ? `${cap112(tNom(g.u.f))}, ${g.pn} ${g.pn === 1 ? 'caja' : 'cajas'}` : `${kg98(g.pk)} en ${g.pn} ${g.pn === 1 ? 'caja' : 'cajas'}${g.pv ? `, se pasó ${g.pv} de ${g.P.length} ${g.P.length === 1 ? 'vez' : 'veces'}` : ''}`}</small></span><strong>${k177(g.px)} kg</strong>${u || g.P.length < 2 ? `<i><u style="width:${g.px / mx * 100}%"></u><s style="left:${t / mx * 100}%"></s></i>` : ''}</button>
+     ${u || g.P.length < 2 ? '' : barras177(g.P.slice(-7).map(d => ({ x: d.k / d.n, t: dm98(d.f) })), t)}
+     ${m && u ? `<p>Esa fruta iba bien en ${cajas177(g.u)} cajas.</p>` : ''}${pasado && !sec ? `<div class="bo177">${num111(p.tel) ? `<a href="${wa(p.tel, pide177(p, g))}" target="_blank" rel="noopener">Escribirle</a>` : ''}<button type="button" onclick="dejar98('${g.pid}',0)">Dejarle más cajas</button>${av.has(g.pid) ? `<button type="button" onclick="dicho177('${g.pid}')">Ya le dije</button>` : ''}</div>` : ''}</div>`; }).join('')}</div>
+   ${W.length > 1 ? `<div class="card ll177 ev177"><b>Cómo ha cambiado</b><small>Kilos por caja, promedio de todos en cada semana</small>${barras177(W.map(w => ({ x: w.x, t: 'del ' + dm98(w.f) })), t)}</div>` : ''}
    <div class="card ll177 re178"><b>Para que no se aplaste</b><ul><li>La fruta no pasa el borde, porque encima va otra caja.</li><li>Hasta 4 frutas de alto. Con 5 o más, la de abajo se revienta.</li><li>Si está muy madura o hace calor, mejor no pasar de 2 kg.</li></ul></div>
    ${sec ? '' : `<div class="card to177"><span><b>Máximo por caja</b><small>Te aviso si se pasan. Sin contar el peso de la caja</small></span><div><button type="button" onclick="mueve177(-.1)" aria-label="Bajar">−</button><b>${k177(t)}</b><button type="button" onclick="mueve177(.1)" aria-label="Subir">+</button></div></div>`}`}
    <button class="btn" onclick="cerrar()">Cerrar</button>`);
-  if (pid) document.querySelector(`.fi177[data-pid="${pid}"]`)?.scrollIntoView({ block: 'center' });
+  if (pid) aVer179(document.querySelector(`.fi177[data-pid="${pid}"]`));
 }
 function mueve177(d) { S.cfg.topeCaja = Math.max(1, Math.min(6, Math.round((tope177() + d) * 10) / 10)); guardar(); const s = $('#sheetIn'), y = s.scrollTop; hojaLlenas177(); s.scrollTop = y; }
 function dicho177(pid) { const g = llenas177().find(x => x.pid === pid); if (!g) return; (S.cfg.lleOk ||= {})[pid] = g.u.f; guardar(); toast('Listo. Te aviso si le vuelve a pasar'); hojaLlenas177(); }
@@ -18080,7 +18096,7 @@ function dicho177(pid) { const g = llenas177().find(x => x.pid === pid); if (!g)
 render = (_r => function () {
   const r = _r.apply(this, arguments); try {
     if (esSec()) return r; const m = document.querySelector('#app main'); if (!m || m.querySelector('.av177')) return r;
-    if (vista === 'inicio') { const L = avisa177(); if (!L.length) return r; const h = `<section class="card av177"><h2>Cajas muy llenas</h2>${L.map(g => `<button type="button" onclick="hojaLlenas177('${g.pid}')"><span><b>${esc(prod(g.pid).nombre.trim())}</b><small>${kg98(g.u.k)} en ${g.u.n} ${g.u.n === 1 ? 'caja' : 'cajas'}</small></span><strong>${k177(g.x)} kg<small>por caja</small></strong></button>`).join('')}</section>`, a = m.querySelector('.fh175') || m.querySelector('.fm132') || [...m.querySelectorAll('.cg174')].pop(); a ? a.insertAdjacentHTML('afterend', h) : m.insertAdjacentHTML('afterbegin', h); }
+    if (vista === 'inicio') { const L = avisa177(); if (!L.length) return r; const h = `<section class="card av177"><h2>Cajas muy llenas</h2>${L.map(g => `<button type="button" onclick="PER177='ult';hojaLlenas177('${g.pid}')"><span><b>${esc(prod(g.pid).nombre.trim())}</b><small>${kg98(g.u.k)} en ${g.u.n} ${g.u.n === 1 ? 'caja' : 'cajas'}</small></span><strong>${k177(g.x)} kg<small>por caja</small></strong></button>`).join('')}</section>`, a = m.querySelector('.fh175') || m.querySelector('.fm132') || [...m.querySelectorAll('.cg174')].pop(); a ? a.insertAdjacentHTML('afterend', h) : m.insertAdjacentHTML('afterbegin', h); }
     else if (vista === 'comprar' && S.compras.length) { const t = m.querySelector('.ti142'); if (t) t.insertAdjacentHTML('afterend', '<button type="button" class="btn av177" onclick="hojaLlenas177()">Fruta por caja</button>'); }
   } catch (e) { console.error('v177', e); } return r;
 })(render);
@@ -18090,6 +18106,9 @@ document.head.insertAdjacentHTML('beforeend', `<style id="css177">
 .fi177{padding:12px 0;border-top:1px solid color-mix(in srgb,var(--tx) 13%,transparent)}.fi177>button{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;width:100%;padding:0;border:0;background:none;color:var(--tx);font:inherit;text-align:left;cursor:pointer}.fi177 span b{display:block;font-size:17px}.fi177 small{font-size:14px;color:var(--tx2)}.fi177 strong{font-size:20px;font-variant-numeric:tabular-nums}.fi177.mal strong{color:var(--bad)}.fi177 i{grid-column:1/3;display:block;position:relative;height:10px;border-radius:5px;background:color-mix(in srgb,var(--tx) 12%,transparent)}.fi177 u{display:block;height:100%;border-radius:5px;background:var(--ok)}.fi177.mal u{background:var(--bad)}.fi177 s{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;border-radius:2px;background:var(--tx)}#sheetIn .fi177 p{margin:10px 0 0;font-size:16px;color:var(--tx)}
 .bo177{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.bo177>*{min-height:46px;display:inline-flex;align-items:center;padding:0 16px;border:0;border-radius:14px;background:color-mix(in srgb,var(--tx) 10%,transparent);color:var(--tx);font:inherit;font-size:16px;font-weight:600;text-decoration:none;cursor:pointer}
 .to177{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;margin:0 0 12px}.to177 span b{display:block;font-size:17px}.to177 small{font-size:14px;color:var(--tx2)}.to177 div{display:flex;align-items:center;gap:10px}.to177 div b{min-width:42px;text-align:center;font-size:22px;font-variant-numeric:tabular-nums}.to177 div button{width:46px;height:46px;border:0;border-radius:14px;background:color-mix(in srgb,var(--tx) 10%,transparent);color:var(--tx);font:inherit;font-size:24px;cursor:pointer}
+.se177{display:grid!important;grid-template-columns:repeat(4,auto);margin:0 0 12px!important}#sheetIn .se177 button{min-width:0;padding-left:4px;padding-right:4px;font-size:15px;white-space:nowrap}.re177 b.mal{color:var(--bad)}.ve177{margin:0 0 12px!important;font-size:17px;font-weight:600;line-height:1.35}.ve177.mal{color:var(--bad)}.ve177.bien{color:var(--ok)}.ve177.ojo{color:var(--warn,#d99a1e)}
+.ba177{position:relative;display:flex;align-items:flex-end;gap:8px;margin-top:12px}.ba177 span{flex:1 1 0;min-width:0;max-width:64px;text-align:center}.ba177 b{display:block;margin-bottom:4px;font-size:15px;font-variant-numeric:tabular-nums}#sheetIn .ba177 i{display:block;position:relative;height:64px;border-radius:0;background:none}.ba177 i:after{content:'';position:absolute;left:-4px;right:-4px;bottom:var(--m);height:2px;background:var(--tx);opacity:.55}#sheetIn .ba177 u{position:absolute;left:0;right:0;bottom:0;border-radius:5px 5px 0 0;background:var(--ok)}#sheetIn .ba177 .mal u{background:var(--bad)}.ba177 .mal b{color:var(--bad)}#sheetIn .ba177 small{display:block;margin-top:5px;font-size:13px;white-space:nowrap;color:var(--tx2)}
+.ev177>b{display:block;font-size:17px}.ev177>small{font-size:14px;color:var(--tx2)}#sheetIn .ev177 .ba177 i{height:90px}
 </style>`);
 render();
 
@@ -18144,6 +18163,90 @@ document.head.insertAdjacentHTML('beforeend', `<style id="css178">#app main>h2.g
 render();
 
 //# sourceURL=v178.js
+</script><script>
+'use strict';
+// v179: (1) la hoja de abajo no se corre sola. (2) Ventas con el mismo libro que las compras. (3) Diferencia de peso: las pruebas para mostrárselas a la planta.
+
+// ---------- (1) ----------
+// Al abrir una hoja y pedir que mostrara a alguien, el iPhone corría la ventana entera hacia arriba y quedaba transparente. Ahora solo se mueve lo de adentro.
+$('#sheet').addEventListener('scroll', () => { const s = $('#sheet'); if (s.scrollTop || s.scrollLeft) s.scrollTo(0, 0); }, { passive: true });
+function aVer179(e, suave) {
+  const s = $('#sheetIn'); if (!e) return; if (!s.contains(e)) return e.scrollIntoView({ block: 'center', behavior: suave ? 'smooth' : 'auto' });
+  const y = e.getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop - Math.max(70, (s.clientHeight - e.offsetHeight) / 2); s.scrollTo({ top: Math.max(0, y), behavior: suave ? 'smooth' : 'auto' });
+}
+
+// ---------- (2) ----------
+verRegistro = (_v => function (tipo) {
+  const r = _v.apply(this, arguments); if (tipo === 'venta') { const P = $('#bolPags'); if (P) libro175(P, (k, n) => { const D = [...document.querySelectorAll('#bolDots i')]; D.slice(n).forEach(i => i.remove()); D.forEach((d, i) => d.classList.toggle('on', i === k)); }); } return r;
+})(verRegistro);
+
+// ---------- (3) ----------
+const planta179 = i => temp137().find(t => i ? t.i === i : t.dif < -.5) || temp137()[0];
+const dato179 = (v, re) => { for (const h of v.hojas || []) for (const [k, x] of h.campos || []) if (x && re.test(k)) return String(x); return ''; };
+const pesadas179 = v => Object.keys(v.lotes || {}).map(i => S.compras.find(c => c.id === i)).filter(Boolean).map(c => ({ c, kg: num(c.bruto), n: num(c.bandejas), f: (c.fotos || []).filter(f => f.tipo === 'Pesa').map(f => f.id) }));
+const suHoja179 = v => (v.fotos || []).filter(f => f.tipo === 'Guía').map(f => f.id);
+const cxt179 = v => Object.entries(cxtDe(v, 'cajas')).filter(([, n]) => num(n)).map(([k, n]) => `${num(n)} ${/verde/i.test(k) ? num(n) === 1 ? 'verde' : 'verdes' : num(n) === 1 ? 'azul' : 'azules'}`).join(' y ');
+const pruebas179 = L => L.filter(x => suHoja179(x.v).length && pesadas179(x.v).every(p => p.f.length)).length;
+const dec179 = L => { const b = L.filter(x => mucho135(x.dif, x.mio) && x.dif < 0).sort((a, c) => a.dif - c.dif).slice(0, 2); return b.map(x => `${+x.v.fecha.slice(8)}`); };
+function hojaReclamo179(i) {
+  if (esSec()) return; const t = planta179(i); if (!t) return hojaPeso135();
+  const L = t.L, n = esc(t.n), d = -t.dif, men = d > .5, cv = Math.round(d / azul135()), mas = L.filter(x => x.dif > .04), otra = temp137().find(x => x.i !== t.i && Math.abs(x.dif) < Math.max(1, x.mio * .02)), fr = t.kc - t.kr, p = S.cfg.pesa135, sin = L.filter(x => x.dif < -2).map(x => ({ x, p: pesadas179(x.v).filter(q => Math.abs(q.kg + x.dif) < 1.5) })).filter(o => o.p.length), ok = pruebas179(L), B = dec179(L), T = temp137(), ch = (b, x, y) => `<li class="${b ? 'si' : ''}"><b>${x}</b><span>${y}</span></li>`; F = null;
+  hoja(`<h3>Diferencia de peso</h3>${T.length > 1 ? `<div class="seg">${T.map(x => `<button type="button" class="${x.i === t.i ? 'on' : ''}" onclick="hojaReclamo179('${x.i}')">${esc(x.n)}</button>`).join('')}</div>` : ''}
+   <div class="card rc179"><small>${men ? `${n} te contó de menos` : `Con ${n}`}</small><div class="gr133 ${men ? 'mal' : 'bien'}">${men ? coma135(d) + ' kg' : 'Calza'}</div><p>${men ? `En ${L.length} cargas, pesando con cajas. Es como si descontaran ${cv} cajas vacías de más, unos ${clp(-t.plata)}.` : `Hay ${coma135(Math.abs(t.dif))} kg de diferencia en ${L.length} ${L.length === 1 ? 'carga' : 'cargas'}.`}</p>
+    <button type="button" class="btn p" onclick="muestra179('${t.i}')">Mostrarle a la planta</button></div>
+   ${men ? `<div class="card rc179"><h2>Antes de ir</h2><ul class="ch179">${ch(p && Math.abs(p.marca / p.real - 1) <= .01, 'Tu pesa probada', p ? `Con ${coma135(p.real)} kg marcó ${coma135(p.marca)}.` : 'Pruébala con algo que sepas cuánto pesa.')}${ch(ok === L.length, 'Fotos de los dos pesos', `Completas en ${ok} de ${L.length} cargas.`)}${ch(0, 'Lleva algo de peso conocido', 'Una mancuerna sirve. Pídeles ponerla en su pesa, con la fruta encima.')}</ul></div>
+   <div class="card rc179"><h2>Lo que te pueden decir</h2>
+    ${sin.map(o => `<details open><summary>Pregunta primero por el ${+o.x.v.fecha.slice(8)}</summary><p>Faltan ${coma135(-o.x.dif)} kg, casi lo mismo que pesó una sola entrega de ese día. Puede ser que no la hayan pesado, y no que la pesa esté mala. Pide el detalle y cuenten las cajas.</p></details>`).join('')}
+    ${fr < d - .5 ? `<details><summary>Tu cuenta de fruta casi calza</summary><p>Es cierto, y es lo más importante. Tú descuentas 350 g por caja y ellos 230. En kilos de fruta tú tienes ${coma135(t.kc)} y ellos ${coma135(t.kr)}: ${fr > .04 ? `solo ${coma135(fr)} menos` : 'no te falta nada'}.</p><p><b>Responde:</b> comparemos el peso con cajas, que es lo que marca cada pesa.</p></details>` : ''}
+    ${mas.length ? `<details><summary>También te contamos de más</summary><p>Sí, el ${mas.map(x => +x.v.fecha.slice(8)).join(' y el ')}: ${coma135(suma(mas, x => x.dif))} kg a tu favor. Dilo tú primero, así te creen lo demás.</p></details>` : ''}
+    <details><summary>Tu pesa está mala</summary><p>${otra ? `Con otra planta y la misma pesa la diferencia fue de ${coma135(Math.abs(otra.dif))} kg en ${otra.L.length} ${otra.L.length === 1 ? 'carga' : 'cargas'}. ` : ''}<b>Responde:</b> puede ser, probemos las dos con el mismo peso.</p></details>
+    <details><summary>La fruta pierde agua</summary><p>Algo pierde en el viaje, pero eso no explica 4 o 6 kilos en una tarde.</p></details></div>
+   <div class="card rc179"><h2>Qué decir</h2><p class="di179">Hola, vengo a ordenar mis pesos, no a pelear. Anoto cada caja que recibo y en algunas entregas no me calza con ustedes.${B.length ? ` ${B.length > 1 ? `Las más grandes son la del ${B.join(' y la del ')}` : `La más grande es la del ${B[0]}`}.` : ''}${mas.length ? ` También hay una a mi favor, la del ${+mas[0].v.fecha.slice(8)}.` : ''} ¿Me pueden mostrar cuánto pesó el pallet vacío y cuánto el total?</p><p>Muestra la carga y quédate callado hasta que respondan. No digas que te roban: eso todavía no está probado.</p></div>` : ''}
+   <button type="button" class="btn" onclick="hojaPeso135()">Ver carga por carga y probar mi pesa</button><button type="button" class="btn" onclick="cerrar()">Cerrar</button>`);
+}
+// Lo que se le muestra a la planta: sin plata, sin nombres de productores ni de la otra planta
+let MU179 = null;
+const foto179 = (id, t) => `<img data-m179="${esc(id)}" alt="${esc(t)}" onclick="verFoto('${esc(id)}')">`;
+const dif179 = x => `<b class="df179 ${mucho135(x.dif, x.mio) ? x.dif < 0 ? 'mal' : 'ojo' : ''}">${mas135(x.dif)}</b>`;
+function muestra179(i) {
+  const t = planta179(i); if (!t || esSec()) return; const L = t.L.slice().sort((a, b) => a.v.fecha.localeCompare(b.v.fecha)), G = L.slice().sort((a, b) => a.dif - b.dif), otra = temp137().find(x => x.i !== t.i && Math.abs(x.dif) < Math.max(1, x.mio * .02)), quien = L.map(x => dato179(x.v, /^productor$/i)).find(Boolean) || S.cfg.empresa?.nombre || '', g = n => num(n).toLocaleString('es-CL', { maximumFractionDigits: 0 }); MU179 = t.i; $('#mu179')?.remove();
+  const d = document.createElement('div'); d.id = 'mu179'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Pesos para mostrar a la planta');
+  d.innerHTML = `<div class="ba179"><span id="mp179"></span><button type="button" onclick="cierra179()" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div><div class="pags" id="mg179">
+   <article class="pag mu179"><h4>Pesos entregados a ${esc(t.n)}</h4><p class="sm179">${quien ? esc(titulo(quien)) + '. ' : ''}Kilos con cajas, sin pallet.</p>
+    <table><tr><th>Entrega</th><th>Mi pesa</th><th>Su pesa</th><th>Diferencia</th></tr>${L.map(x => `<tr><td>${dm98(x.v.fecha)}</td><td>${coma135(x.mio)}</td><td>${coma135(x.pl)}</td><td>${dif179(x)}</td></tr>`).join('')}<tr class="to179"><td>Total</td><td>${coma135(t.mio)}</td><td>${coma135(t.pl)}</td><td><b>${mas135(t.dif)}</b></td></tr></table>
+    <p class="sm179">Su peso es la fruta de su hoja más las cajas: ${g(azul135() * 1000)} g la azul y ${g(VERDE135 * 1000)} g la verde. Si descuentan otra cosa por caja, lo corregimos.</p>${otra ? `<p class="ot179">Con otra planta y la misma pesa: ${coma135(otra.mio)} contra ${coma135(otra.pl)} kg.</p>` : ''}</article>
+   ${G.map(x => { const P = pesadas179(x.v), H = suHoja179(x.v), lo = x.v.lotePlanta || dato179(x.v, /lote/i), gp = x.v.guiaPesaje; return `<article class="pag mu179"><h4>Entrega del ${dm98(x.v.fecha)}</h4><p class="sm179">${[x.v.guia && `Guía ${esc(x.v.guia)}`, gp && `pesaje ${esc(gp)}`, lo && `lote ${esc(lo)}`].filter(Boolean).join(', ')}</p>
+    <div class="dos179"><div><small>Mi pesa</small><b>${coma135(x.mio)}</b><small>kg con cajas</small></div><div><small>Su pesa</small><b>${coma135(x.pl)}</b><small>kg con cajas</small></div><div class="${mucho135(x.dif, x.mio) && x.dif < 0 ? 'mal' : ''}"><small>Diferencia</small><b>${mas135(x.dif)}</b><small>kg</small></div></div>
+    <p class="sm179">Su hoja dice ${coma135(x.v.kgRec)} kg de fruta con ${cxt179(x.v)}.</p>
+    <h5>Mis pesadas</h5>${P.map((p, k) => `<div class="pe179"><span>Pesada ${k + 1}<small>${p.n} ${p.n === 1 ? 'caja' : 'cajas'}</small></span><b>${coma135(p.kg)} kg</b></div>${p.f.map(f => foto179(f, `Foto de mi pesa, pesada ${k + 1}`)).join('') || '<p class="nf179">Sin foto de la pesa.</p>'}`).join('')}
+    <h5>Su hoja de pesaje</h5>${H.map(f => foto179(f, 'Hoja de la planta')).join('') || '<p class="nf179">Falta la foto de su hoja.</p>'}</article>`; }).join('')}
+   <article class="pag mu179"><h4>Lo que les pido</h4><ol class="pi179"><li>Ver cuánto pesó el pallet vacío y cuánto el total en estas entregas.</li><li>Poner el mismo peso en su pesa y en la mía.</li><li>Pesar la próxima carga juntos.</li><li>Saber con qué kilos hacen la factura.</li></ol></article></div>
+   <div class="pi2179"><button type="button" class="btn" onclick="manda179()">Mandar el resumen</button></div>`;
+  document.body.append(d); let u = -1; libro175($('#mg179'), (k, n) => { $('#mp179').textContent = `Hoja ${k + 1} de ${n}`; if (k !== u) { u = k; [k, k + 1].forEach(carga179); } });
+}
+function carga179(k) { const q = $('#mg179')?.children[k]; q?.querySelectorAll('img[data-m179]:not([src]):not(.ya)').forEach(async m => { m.classList.add('ya'); const v = await fotoLeer(m.dataset.m179).catch(() => 0); if (v) m.src = v; else m.outerHTML = '<p class="nf179">Esta foto no está en este teléfono.</p>'; }); }
+function cierra179() { $('#mu179')?.remove(); MU179 = null; }
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('#mu179') && !$('#zm59')) cierra179(); });
+async function manda179() {
+  const t = planta179(MU179); if (!t) return; const x = `Pesos entregados a ${t.n}, kilos con cajas y sin pallet:\n${t.L.slice().sort((a, b) => a.v.fecha.localeCompare(b.v.fecha)).map(l => `${dm98(l.v.fecha)}${l.v.guia ? `, guía ${l.v.guia}` : ''}: mi pesa ${coma135(l.mio)}, su pesa ${coma135(l.pl)}, diferencia ${mas135(l.dif)}`).join('\n')}\nTotal: ${mas135(t.dif)} kg.\n¿Me pueden mandar cuánto pesó el pallet vacío y cuánto el total en cada entrega?`;
+  try { if (navigator.share) return await navigator.share({ text: x }); await navigator.clipboard.writeText(x); toast('Resumen copiado'); } catch (e) { if (e.name !== 'AbortError') toast('No se pudo mandar'); }
+}
+// Al final de Más
+MENU99.push(['Por si acaso', [[/hojaReclamo179/, 'peso']]]);
+V.mas = (_m => a => { const h = _m(a); return a || esSec() || !pesos135().length ? h : h.replace(/(<\/main>)\s*$/, () => `<div class="item" onclick="hojaReclamo179()"><div><div class="t">Diferencia de peso</div><div class="d">Tu pesa contra la de la planta, con las pruebas</div></div></div></main>`); })(V.mas);
+
+document.head.insertAdjacentHTML('beforeend', `<style id="css179">
+#sheet{overflow:hidden!important;overflow:clip!important}
+.rc179{padding:16px;margin:0 0 12px}#sheetIn .rc179 h2{margin:0 0 8px;padding:0;font-size:20px;line-height:1.2}.rc179>small{font-size:16px;color:var(--tx2)}#sheetIn .rc179 p{margin:6px 0 12px;font-size:16px;line-height:1.4;color:var(--tx)}.rc179 .gr133{margin:2px 0}.rc179 .btn{margin:0}
+.ch179{list-style:none;margin:0;padding:0}.ch179 li{position:relative;padding:10px 0 10px 36px;border-top:1px solid color-mix(in srgb,var(--tx) 13%,transparent)}.ch179 li:first-child{border-top:0}.ch179 li:before{content:'';position:absolute;left:2px;top:13px;width:18px;height:18px;border:2px solid var(--tx2);border-radius:50%}.ch179 li.si:before{border-color:var(--ok);background:var(--ok)}.ch179 li.si:after{content:'';position:absolute;left:9px;top:16px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.ch179 b{display:block;font-size:17px}.ch179 span{font-size:15px;color:var(--tx2)}
+.rc179 details{border-top:1px solid color-mix(in srgb,var(--tx) 13%,transparent)}.rc179 details:first-of-type{border-top:0}.rc179 summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;font-size:17px;font-weight:600;list-style:none;cursor:pointer}.rc179 summary::-webkit-details-marker{display:none}.rc179 summary:after{content:'';flex:none;width:9px;height:9px;margin-right:4px;border:solid var(--tx2);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}.rc179 details[open] summary:after{transform:rotate(225deg)}#sheetIn .di179{padding:14px;border-radius:14px;background:color-mix(in srgb,var(--tx) 8%,transparent);font-size:17px}
+#mu179{position:fixed;inset:0;z-index:16;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:#14100f;color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))}#mu179>*{max-width:560px;margin-left:auto;margin-right:auto}.ba179{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:16px;color:#d9d2cb}.ba179 button{display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}.ba179 svg{width:22px;height:22px}#mu179 .pags{align-items:stretch}
+#mu179 .pag,#mu179 .pag *{font-family:-apple-system,system-ui,'Segoe UI',sans-serif}#mu179 .pag{padding:20px 18px;min-height:60vh;font-size:17px;line-height:1.4}#mu179 h4{margin:0;font-size:24px;line-height:1.2;color:#1d1b16}#mu179 h5{margin:20px 0 4px;font-size:18px;color:#1d1b16}.sm179{margin:6px 0 12px;font-size:15px;color:#5f5646}#mu179 table{font-size:17px;margin:8px 0 12px;font-variant-numeric:tabular-nums}#mu179 th{font-size:13px;padding:6px 2px}#mu179 td{padding:11px 2px}#mu179 .to179 td{border:0;border-top:2px solid #1d1b16;font-weight:700}.df179.mal,#mu179 .to179 b,.dos179 .mal b{color:#b3261e}.ot179{padding:12px 14px;border-radius:12px;background:#f1ead9;font-size:16px}
+.dos179{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.dos179 small{display:block;font-size:13px;color:#5f5646}.dos179 b{display:block;font-size:30px;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.pe179{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px dashed #d9d1bf}.pe179 small{display:block;font-size:14px;color:#5f5646}.pe179 b{font-size:20px}#mu179 .pag img{display:block;width:100%;min-height:120px;margin:0 0 12px;border-radius:10px;background:#eee7d8;cursor:zoom-in}.nf179{margin:0 0 10px;font-size:15px;color:#7a705c}.pi179{margin:16px 0 0;padding-left:24px;font-size:19px;line-height:1.4}.pi179 li{padding:8px 0}.pi2179{margin-top:12px}.pi2179 .btn{background:rgba(255,255,255,.14);color:#fff}
+</style>`);
+render();
+
+//# sourceURL=v179.js
 </script>
 </body>
 </html>

@@ -1,12 +1,24 @@
 'use strict';
 // v175: al abrir una compra ya hecha, primero el comprobante; al deslizar, el análisis de la fruta con su foto y cada foto de respaldo en grande.
 // La pantalla de Recibir (v108) se había tragado el comprobante dentro de "Otros datos". El formulario queda guardado detrás de Editar.
+// Cada hoja va dentro de un marco quieto: gira la hoja y no el marco. Si gira el marco, el iPhone no sabe dónde parar y queda a medias o se salta hojas.
+const ancho175 = P => P.clientWidth + 14;
 const paso175 = P => {
-  const w = P.clientWidth, H = [...P.children]; if (!w) return H.forEach(p => { p.style.transform = ''; p.style.opacity = ''; }); const x = Math.max(0, Math.min((H.length - 1) * (w + 14), P.scrollLeft)), k = Math.max(0, Math.min(H.length - 1, Math.round(x / (w + 14)))), T = [...document.querySelectorAll('#tab175 button')];
-  H.forEach((p, i) => { const a = Math.max(-1, Math.min(1, (i * (w + 14) - x) / w)); p.style.transformOrigin = a < 0 ? 'right center' : 'left center'; p.style.transform = Math.abs(a) > .01 ? `perspective(1100px) rotateY(${a * -52}deg) scale(${1 - Math.abs(a) * .05})` : ''; p.style.opacity = String(1 - Math.abs(a) * .3); p.style.setProperty('--so', Math.abs(a).toFixed(2)); });
-  T.forEach((b, i) => { const on = i === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  [...P.children].forEach(q => { if (q.matches('.hj175') && !q.firstElementChild) q.remove(); });
+  const w = P.clientWidth, H = [...P.children]; if (!w) return; const x = Math.max(0, Math.min((H.length - 1) * (w + 14), P.scrollLeft)), k = Math.max(0, Math.min(H.length - 1, Math.round(x / (w + 14)))); P._k = k;
+  H.forEach((q, i) => { const p = q.firstElementChild, a = Math.max(-1, Math.min(1, (i * (w + 14) - x) / w)), g = Math.abs(a) > .01 && Math.abs(a) < 1; p.style.transformOrigin = a < 0 ? 'right center' : 'left center'; p.style.transform = g ? `perspective(1100px) rotateY(${a * -52}deg) scale(${1 - Math.abs(a) * .05})` : ''; p.style.opacity = g ? String(1 - Math.abs(a) * .3) : ''; });
+  P._al?.(k, H.length);
 };
-const ir175 = i => { const P = $('#bolPags'); P?.scrollTo({ left: i * (P.clientWidth + 14), behavior: 'smooth' }); };
+function libro175(P, al) {
+  if (!P) return; [...P.children].forEach(p => { if (p.matches('.hj175')) return; const q = document.createElement('div'); q.className = 'hj175'; q.dataset.t = p.dataset.t || ''; p.removeAttribute('style'); p.replaceWith(q); q.append(p); });
+  if (al) P._al = al; if (P._lb) return paso175(P); P._lb = 1; P.classList.add('lb175'); let toca = 0, fin = 0;
+  const asienta = () => { if (!P.isConnected || !P.clientWidth) return; paso175(P); const x = P._k * ancho175(P); if (!toca && Math.abs(P.scrollLeft - x) > 1) P.scrollTo({ left: x, behavior: 'smooth' }); }, luego = () => { clearTimeout(fin); fin = setTimeout(asienta, 140); };
+  P.addEventListener('scroll', () => { requestAnimationFrame(() => paso175(P)); luego(); }, { passive: true }); P.addEventListener('touchstart', () => { toca = 1; }, { passive: true }); ['touchend', 'touchcancel'].forEach(t => P.addEventListener(t, () => { toca = 0; luego(); }, { passive: true }));
+  P.scrollLeft = 0; paso175(P);
+}
+const hoja175 = () => { const P = $('#bolPags'); return P?.clientWidth ? Math.round(P.scrollLeft / ancho175(P)) : 0; };
+const ir175 = i => { const P = $('#bolPags'); P?.scrollTo({ left: i * ancho175(P), behavior: 'smooth' }); };
+const queda175 = i => { const P = $('#bolPags'); if (P && i) { P.scrollLeft = i * ancho175(P); paso175(P); } };   // vuelve a la hoja que se estaba mirando, sin moverse
 const pagFoto175 = (id, t, h) => `<article class="pag fo175" data-t="${esc(t)}"><h4>${esc(h || t)}</h4><img data-f175="${esc(id)}" alt="${esc(h || t)}" onclick="verFoto('${esc(id)}')"></article>`;
 const enc175 = (c, t) => `<header class="en175"><small>${t}</small><b>${esc(prod(c.prodId).nombre.trim())}</b><small>${fec(c.fecha)}, vale N° ${esc(c.nVale || c.folio || 's/n')}</small></header>`;
 function paginas175(c) {
@@ -19,7 +31,7 @@ function paginas175(c) {
 async function analiza175(cid, fid, b) {
   const c = S.compras.find(x => x.id === cid); if (!c) return; if (!navigator.onLine) return toast('Sin internet. Prueba cuando tengas señal'); b.disabled = true; b.textContent = 'Mirando la fruta';
   c.revPend ||= { id: fid }; await repasa172(c, true); if (!F || F.id !== cid || !b.isConnected) return;
-  if (c.revIA) { editCompra(cid); setTimeout(() => ir175(1), 250); toast('Análisis listo'); } else { b.disabled = false; b.textContent = 'Analizar la foto'; toast('La IA no pudo ahora. Se intenta sola más tarde'); }
+  if (c.revIA) { const k = hoja175(); editCompra(cid); queda175(k); toast('Análisis listo'); } else { b.disabled = false; b.textContent = 'Analizar la foto'; toast('La IA no pudo ahora. Se intenta sola más tarde'); }
 }
 function editar175(b) { const r = $('#rec108'); if (!r) return; r.hidden = false; b.hidden = true; r.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function comprobante175(cid) {
@@ -28,12 +40,13 @@ function comprobante175(cid) {
   const pasar = s.querySelector('[onclick^="pasarVale("]'), sep = s.querySelector('.bol-sep'), top = s.querySelector('.bol-top'); $('#bolDots')?.remove(); top?.remove(); v.remove(); P.id = 'bolPags'; P.append(bol); P.insertAdjacentHTML('beforeend', paginas175(c).join(''));
   d.innerHTML = `<h3>${esc(prod(c.prodId).nombre.trim())}</h3><div id="pie175"><span>Desliza para pasar la hoja</span><div id="tab175"></div></div>`; d.append(P);
   if (rec) { sep?.remove(); rec.hidden = true; if (!esSec()) { d.insertAdjacentHTML('beforeend', '<button type="button" class="btn p" onclick="editar175(this)">Editar esta compra</button>'); if (pasar) d.append(pasar); } else pasar?.remove(); rec.before(d); } else (s.querySelector('.xCerrar')?.after(d), s.contains(d) || s.prepend(d));
-  const tabs = () => { const H = [...P.children]; $('#tab175').innerHTML = H.length > 1 ? H.map((p, i) => `<button type="button" aria-label="${esc(p.dataset.t)}" onclick="ir175(${i})"></button>`).join('') : ''; $('#pie175').hidden = H.length < 2; H.forEach((p, i) => { let n = p.querySelector('.nh175'); if (!n) { n = document.createElement('div'); n.className = 'nh175'; p.append(n); } n.textContent = H.length > 1 ? `Hoja ${i + 1} de ${H.length}` : ''; }); paso175(P); };
-  tabs(); P.addEventListener('scroll', () => requestAnimationFrame(() => paso175(P)), { passive: true }); let fin; P.addEventListener('scroll', () => { clearTimeout(fin); fin = setTimeout(() => paso175(P), 160); }, { passive: true }); setTimeout(() => paso175(P), 400); cargarFotosRV(P);
+  libro175(P, k => document.querySelectorAll('#tab175 button').forEach((b, i) => { const on = i === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }));
+  const tabs = () => { paso175(P); const H = [...P.children]; $('#tab175').innerHTML = H.length > 1 ? H.map((p, i) => `<button type="button" aria-label="${esc(p.dataset.t)}" onclick="ir175(${i})"></button>`).join('') : ''; $('#pie175').hidden = H.length < 2; H.forEach((q, i) => { const p = q.firstElementChild; let n = p.querySelector('.nh175'); if (!n) { n = document.createElement('div'); n.className = 'nh175'; p.append(n); } n.textContent = H.length > 1 ? `Hoja ${i + 1} de ${H.length}` : ''; }); paso175(P); };
+  tabs(); cargarFotosRV(P);
   // la misma foto guardada dos veces sale una sola vez
   (async () => {
     const H = new Set(); if (c.revIA?.fotoId) { const x = await fotoLeer(c.revIA.fotoId).catch(() => 0); if (x) H.add(huella78(x)); }
-    for (const i of P.querySelectorAll('img[data-f175]')) { const x = await fotoLeer(i.dataset.f175).catch(() => 0); if (!x) { i.outerHTML = '<p>Esta foto no está en este teléfono.</p>'; continue; } const h = huella78(x); if (H.has(h)) { i.closest('.pag').remove(); if (P.isConnected) tabs(); continue; } H.add(h); i.src = x; }
+    for (const i of P.querySelectorAll('img[data-f175]')) { const x = await fotoLeer(i.dataset.f175).catch(() => 0); if (!x) { i.outerHTML = '<p>Esta foto no está en este teléfono.</p>'; continue; } const h = huella78(x); if (H.has(h)) { i.closest('.hj175').remove(); if (P.isConnected) tabs(); continue; } H.add(h); i.src = x; }
   })();
   s.scrollTop = 0; $('#sheet').scrollTop = 0;
 }
@@ -53,7 +66,7 @@ function llega175(yo) {   // la compra guardada puede ser otra copia: el resulta
 }
 function pinta175(id) {   // refresca lo que se está mirando, sin tocar un formulario a medio llenar
   const v = $('#ver175'), rec = $('#rec108'); if (!F) { if (!$('#sheet').classList.contains('on') && ['inicio', 'comprar'].includes(vista)) { const y = scrollY; render(); scrollTo(0, y); } return; }
-  if (F.id === id && v && (!rec || rec.hidden)) { editCompra(id); setTimeout(() => ir175(1), 250); }
+  if (F.id === id && v && (!rec || rec.hidden)) { const k = hoja175(); editCompra(id); queda175(k); }
 }
 revisarFruta = (_r => async function (file) {
   const yo = F; if (!yo || !file) return _r.apply(this, arguments); const antes = yo.revIA; VIVA175.add(yo.id); let r;
@@ -83,7 +96,7 @@ listaCompras = (_l => function () {
 render = (_r => function () {   // en Inicio, la fruta que recibiste hoy
   const r = _r.apply(this, arguments); try {
     if (vista !== 'inicio' || esSec()) return r; const m = document.querySelector('#app main'), L = S.compras.filter(c => c.fecha === HOY() && fruta175(c)).sort((a, b) => num(b.folio) - num(a.folio)); if (!m || !L.length || m.querySelector('.fh175')) return r;
-    const fm = m.querySelector('.fm132'), g0 = [...m.querySelectorAll('.cg174')].pop(); if (fm && g0 && !(g0.compareDocumentPosition(fm) & 4)) g0.after(fm); const h = `<section class="card fh175"><h2>Fruta de hoy</h2>${L.map(c => { const x = fruta175(c); return `<button type="button" onclick="editCompra('${c.id}');setTimeout(()=>ir175(1),250)"><span><b>${esc(prod(c.prodId).nombre.trim())}</b><small>${kg98(kgNeto(c))}</small></span><strong class="${x.c}">${x.c === 'va' ? '<i></i>' : ''}${rango175(c.revIA) || x.t}${c.revIA?.rap ? '<small>vistazo</small>' : ''}</strong></button>`; }).join('')}</section>`, g = fm || g0; g ? g.insertAdjacentHTML('afterend', h) : m.insertAdjacentHTML('afterbegin', h);
+    const fm = m.querySelector('.fm132'), g0 = [...m.querySelectorAll('.cg174')].pop(); if (fm && g0 && !(g0.compareDocumentPosition(fm) & 4)) g0.after(fm); const h = `<section class="card fh175"><h2>Fruta de hoy</h2>${L.map(c => { const x = fruta175(c); return `<button type="button" onclick="editCompra('${c.id}')"><span><b>${esc(prod(c.prodId).nombre.trim())}</b><small>${kg98(kgNeto(c))}</small></span><strong class="${x.c}">${x.c === 'va' ? '<i></i>' : ''}${rango175(c.revIA) || x.t}${c.revIA?.rap ? '<small>vistazo</small>' : ''}</strong></button>`; }).join('')}</section>`, g = fm || g0; g ? g.insertAdjacentHTML('afterend', h) : m.insertAdjacentHTML('afterbegin', h);
   } catch (e) { console.error('v175', e); } return r;
 })(render);
 
@@ -94,7 +107,7 @@ document.head.insertAdjacentHTML('beforeend', `<style id="css175">
 #sheet.con108 #rec108.ed #quien108{margin:-54px 14px 14px}
 #rec108[hidden]{display:none!important}#sheet.rec108 #ver175{padding:20px 14px 24px}#ver175>h3{margin:0 60px 14px 2px;font-size:26px;line-height:1.2;overflow-wrap:anywhere}
 #tab175{display:flex}#tab175 button{width:30px;height:32px;padding:0;border:0;background:none;cursor:pointer}#tab175 button:before{content:'';display:block;width:9px;height:9px;margin:auto;border-radius:50%;background:var(--tx);opacity:.3;transition:opacity .2s,transform .2s}#tab175 button.on:before{opacity:1;transform:scale(1.25)}
-#ver175 .pags{align-items:stretch;padding:4px 0 14px}#ver175 .pag{position:relative;display:flex;flex-direction:column}#ver175 .pag:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(60,40,10,.22),transparent 20px)}.nh175{margin-top:auto;padding-top:16px;text-align:center;font-size:14px;color:#8a7f6a}.nh175:empty{display:none}
+.lb175{padding-left:0!important;padding-right:0!important;overscroll-behavior-x:contain}.hj175{flex:0 0 100%;min-width:0;display:flex;scroll-snap-align:start;scroll-snap-stop:always}.hj175>.pag{flex:1 1 100%;width:100%;scroll-snap-align:none;transition:none}#ver175 .pags{align-items:stretch;padding:4px 0 14px}#ver175 .pag{position:relative;display:flex;flex-direction:column}#ver175 .pag:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgba(60,40,10,.22),transparent 20px)}.nh175{margin-top:auto;padding-top:16px;text-align:center;font-size:14px;color:#8a7f6a}.nh175:empty{display:none}
 .en175{display:block!important;margin:0 0 12px!important;padding:0 0 12px!important;border-bottom:1px dashed #d9d1bf}.en175 small{display:block;font-size:14px;color:#7a705c}.en175 b{display:block;font-size:20px;line-height:1.25;color:#1d1b16}
 #pie175{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:32px;margin:0 2px 8px;font-size:15px;color:var(--tx2)}#pie175[hidden]{display:none}.fh175 strong{flex-wrap:wrap;justify-content:flex-end}.fh175 strong small{width:100%;font-weight:500}#ver175 .pag{--tx:#1d1b16;--tx2:#5f5646;--line:#e2d9c6;--card:#f6f1e4;--card2:#f6f1e4;color:#1d1b16}#ver175 .pag>h4{margin:0 0 12px;font-size:20px;color:#1d1b16}
 .fo175 img{display:block;width:100%;min-height:200px;max-height:66vh;object-fit:contain;border-radius:10px;background:#eee7d8;cursor:zoom-in}.fo175 p{margin:14px 0 4px;font-size:16px;color:#5f5646}#ver175 .an175 .rv-ver img{display:block;width:100%}

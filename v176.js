@@ -85,7 +85,7 @@ function hojaAn176(kid, escribe) {
    <button type="button" class="btn" onclick="hojaAnalisis()">Todos los papeles y promedios</button><button class="btn" onclick="cerrar()">Cerrar</button>`);
   document.querySelectorAll('#pp176 img[data-pa]').forEach(i => fotoLeer(i.dataset.pa).then(d => { if (d) i.src = d; else i.closest('.pa176').remove(); }));
   const on = document.querySelector('.ch176 .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 40;
-  if (escribe) { $('#pl132').scrollIntoView({ block: 'center' }); $('#pb132')?.focus({ preventScroll: true }); }
+  if (escribe) { aVer179($('#pl132')); $('#pb132')?.focus({ preventScroll: true }); }
 }
 const fruta176 = a => (JSON.stringify([(a.doc || {}).campos || [], (a.doc || {}).filas || [], (a.doc || {}).tablas || []]).match(/ar[aá]ndano|mora\b|frutilla/i) || ['otra fruta'])[0].toLowerCase().replace('arandano', 'arándano');
 async function papel176(kid, file) {

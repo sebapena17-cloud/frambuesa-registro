@@ -63,9 +63,6 @@ function verRegistro(tipo, rid) {
     ${pags.length > 1 ? `<div class="pag-dots" id="bolDots">${pags.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}
     <div class="bol-sep">Editar</div>`);
   $('#hojasBox')?.remove(); // las hojas ya están arriba, en el comprobante
-  const P = $('#bolPags'), ps = [...P.children], dots = [...document.querySelectorAll('#bolDots i')];
-  const efecto = () => { const w = P.clientWidth || 1; ps.forEach(p => { const a = Math.max(-1, Math.min(1, (p.offsetLeft - P.scrollLeft) / w)); p.style.transformOrigin = a < 0 ? 'right center' : 'left center'; p.style.transform = `perspective(1100px) rotateY(${a * -38}deg) scale(${1 - Math.abs(a) * .06})`; p.style.opacity = String(1 - Math.abs(a) * .35); }); const k = Math.round(P.scrollLeft / w); dots.forEach((d, i) => d.classList.toggle('on', i === k)); };
-  P.addEventListener('scroll', () => requestAnimationFrame(efecto), { passive: true }); efecto();
   document.querySelectorAll('#sheetIn [data-foto]').forEach(async el => { try { const d = await fotoLeer(el.dataset.foto); el.innerHTML = d ? `<img src="${d}" alt="" onclick="verFoto('${el.dataset.foto}')">` : '<span class="sub">Foto no disponible en este teléfono</span>'; } catch { el.innerHTML = '<span class="sub">Foto no disponible</span>'; } });
 }
 
