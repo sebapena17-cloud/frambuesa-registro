@@ -66,15 +66,21 @@ function junta131(P, faltan) {
 }
 let ARCH131 = null;
 // Llamada corta: el modelo piensa poco y, si uno no contesta, la nube pasa al siguiente
-// Siempre el mismo modelo, porque cada uno es más o menos exigente; si está lleno, uno parecido, y si no, se espera y se repite
+// Cada modelo bueno tiene 20 fotos gratis al día y se renuevan a la medianoche de California. Si se acaban todos, da un primer vistazo el de reserva,
+// que no es exacto: queda marcado, con rango ancho, y la foto se repite sola con uno bueno.
+const BUENOS131 = ['gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3.7-flash'], dia131 = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+const topes131 = () => { try { return JSON.parse(localStorage.getItem('fr-ia-tope') || '{}'); } catch { return {}; } }, libres131 = () => { const T = topes131(), d = dia131(); return BUENOS131.filter(m => T[m] !== d); };
+let SOLOBUENOS131 = false;
 async function ia131(partes) {
-  if (iaKey()) return llamarGemini(partes); let u;
-  for (const [m, seg] of [['gemini-3.6-flash', 0], ['gemini-3.8-flash', 0], ['gemini-3.6-flash', 20], ['gemini-3.8-flash', 0]]) { if (seg) await new Promise(r => setTimeout(r, seg * 1000)); try { return await pide131(partes, m); } catch (e) { u = e; if (e.message === 'sin_senal') throw e; } }
+  if (iaKey()) return llamarGemini(partes); let u = new Error('limite'); const solo = SOLOBUENOS131, prueba = async m => { try { return await pide131(partes, m); } catch (e) { u = e; if (e.message === 'sin_senal') throw e; if (e.message === 'limite' && e.dia) localStorage.setItem('fr-ia-tope', JSON.stringify({ ...topes131(), [m]: dia131() })); } };
+  for (const m of libres131()) { const t = await prueba(m); if (t) return t; }
+  const q = libres131(); if (q.length) { await new Promise(r => setTimeout(r, 12000)); const t = await prueba(q[0]); if (t) return t; }
+  if (!solo) for (const seg of [0, 6]) { if (seg) await new Promise(r => setTimeout(r, seg * 1000)); const t = await prueba('gemini-helium'); if (t) return t.replace(/^[^{]*\{/, '{"rap":1,').replace(/\}\s*\]\s*$/, '}'); }
   throw u;
 }
 async function pide131(partes, modelo) {
   let r; try { r = await fetch(IA_NUBE, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: IA_ANON, Authorization: 'Bearer ' + IA_ANON }, body: JSON.stringify({ partes, json: true, fino: true, lamina: true, modelo, nivel: 'low' }) }); } catch (e) { throw new Error('sin_senal'); }
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error === 'limite' ? 'limite' : 'ocupada'); return j.texto || '';
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error === 'limite' ? 'limite' : 'ocupada'), { dia: /PerDay/.test((j.log || []).join(' ')) }); return j.texto || '';
 }
 revisarFruta = async function (file, igual) {
   if (!file || !F) return; const yo = F, caja = () => F === yo ? $('#revRes') : null, t0 = Date.now(); let i, u;
@@ -89,9 +95,9 @@ revisarFruta = async function (file, igual) {
   try {
     const W = i.width, H = i.height, w = Z.w / 2, h = Z.h / 2, d = corte131(i, 0, 0, W, H, Math.min(1600, Math.max(W, H)), .75), Q = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => { const x = Z.x + a * w, y = Z.y + b * h; return { ox: x / W * 1000, oy: y / H * 1000, sx: w / W, sy: h / H, d: corte131(i, x, y, w, h, 1400, .85) }; }); URL.revokeObjectURL(u);
     const k = 'f' + id(); await fotoGuardar(k, d); (yo.fotos ||= []).push({ id: k, tipo: 'Fruta', ts: new Date().toISOString() }); yo.revPend = { id: k, ...(igual ? { mala: 1 } : {}) }; if (S.compras.includes(yo)) guardar(); if (F === yo) repintarFotos();
-    const mira = async par => { const t = await Promise.race([ia131([{ text: PROMPT131 }, ...par.map(q => ({ inline_data: { mime_type: 'image/jpeg', data: q.d.split(',')[1] } }))]), new Promise((_, no) => setTimeout(() => no(new Error('lenta')), 110000))]); const r = JSON.parse(String(t).replace(/^```json\s*|```$/g, '') || '{}'), L = (r.partes || []).slice(0, 4); if (L.length !== 4) throw new Error('lenta'); return { c: r.consejo || '', P: L.map((p, n) => ({ ...suma131(p), ox: par[n].ox, oy: par[n].oy, sx: par[n].sx, sy: par[n].sy })) }; };
+    const mira = async par => { const t = await Promise.race([ia131([{ text: PROMPT131 }, ...par.map(q => ({ inline_data: { mime_type: 'image/jpeg', data: q.d.split(',')[1] } }))]), new Promise((_, no) => setTimeout(() => no(new Error('lenta')), 170000))]); const r = JSON.parse(String(t).replace(/^```json\s*|```$/g, '') || '{}'), L = (r.partes || []).slice(0, 4); if (L.length !== 4) throw new Error('lenta'); return { c: r.consejo || '', rap: r.rap, P: L.map((p, n) => ({ ...suma131(p), ox: par[n].ox, oy: par[n].oy, sx: par[n].sx, sy: par[n].sy })) }; };
     const x = await mira(Q), r = junta131(x.P, 0);
-    r.consejo = x.c; r.fotoId = k; r.ts = new Date().toISOString(); if (igual) r.floja = 1; if (Z.sombra) { r.sombra = 1; r.an = Math.max(8, r.an || 0); } yo.revIA = r;
+    r.consejo = x.c; r.fotoId = k; r.ts = new Date().toISOString(); if (igual) r.floja = 1; if (x.rap) { r.rap = 1; r.an = 20; } if (Z.sombra) { r.sombra = 1; r.an = Math.max(8, r.an || 0); } yo.revIA = r;
     try { sonar(r.es_frambuesa !== false && r.buena_pct >= 60 ? 'ok' : 'error'); } catch { } if (F !== yo) { if (S.compras.includes(yo)) guardar(); }
   } catch (e) { toast(e.message === 'lenta' ? 'La IA se demoró mucho. La foto quedó guardada y se revisa sola más rato.' : e instanceof SyntaxError ? 'La IA respondió mal. Prueba de nuevo.' : ['limite', 'ocupada'].includes(e.message) ? 'La IA está llena por ahora. La foto quedó guardada y se revisa sola más rato.' : msgError(e)); } finally { clearInterval(iv); }
   if (F === yo) pintarRev();
@@ -110,11 +116,11 @@ const aj131 = () => 0;   // la corrección ahora sale solo de la caja mezclada (
 const _rh131 = revHTML; revHTML = function (r) {
   if (!r || r.v !== 131) return _rh131.apply(this, arguments); if (r.es_frambuesa === false) return _rh131.apply(this, arguments);
   const aj = aj131(), b = Math.max(0, Math.min(100, r.buena_pct + aj)), lo = Math.max(0, b - r.an), hi = Math.min(100, b + r.an);
-  return rvFoto(r) + `<div class="ra131 ${clsFruta(b)}"><small>Fruta buena</small><b>Entre ${lo} y ${hi}%</b><i><u style="left:${lo}%;width:${hi - lo}%"></u></i></div>
+  return rvFoto(r) + `<div class="ra131 ${r.rap ? '' : clsFruta(b)}"><small>${r.rap ? 'Primer vistazo, todavía no es el análisis' : 'Fruta buena'}</small><b>Entre ${lo} y ${hi}%</b><i><u style="left:${lo}%;width:${hi - lo}%"></u></i></div>
    <div class="rv-mini m131"><div><span>Block</span><b>${pct(r.block_pct)}</b></div><div><span>Descarte</span><b>${pct(r.descarte_pct)}</b></div></div>
    ${r.defectos.slice().sort((a, c) => c.pct - a.pct).map(d => `<div class="an-f"><span>${esc(d.nombre)}</span><b>${pct(d.pct)}</b></div>`).join('')}
    ${r.consejo ? `<div class="rv-con">Para el productor: ${esc(r.consejo)}</div>` : ''}
-   <div class="rv-pie">${r.faltan ? 'Alcanzó a mirar solo la mitad de la foto. ' : ''}${r.floja ? 'La foto no estaba buena. ' : ''}${r.sombra ? 'Le pegaba sol a una parte: hazle sombra a toda la bandeja y sale más exacto. ' : ''}Solo ve la fruta de arriba.</div>`;
+   <div class="rv-pie">${r.rap ? 'Lo miró la IA de reserva, que se equivoca más. La buena repite la foto sola. ' : ''}${r.faltan ? 'Alcanzó a mirar solo la mitad de la foto. ' : ''}${r.floja ? 'La foto no estaba buena. ' : ''}${r.sombra ? 'Le pegaba sol a una parte: hazle sombra a toda la bandeja y sale más exacto. ' : ''}Solo ve la fruta de arriba.</div>`;
 };
 const _pr131 = pintarRev; pintarRev = function () { const r = _pr131.apply(this, arguments), p = $('#revRes>p.sub'); if (p && F && !F.revIA) p.textContent = 'Elige una caja sin mirar cuál, da vuelta un poco de fruta y hazle sombra. Acércate hasta que llene la foto.'; return r; };
 // La planta también entrega análisis de otras frutas: no cuentan para la frambuesa
