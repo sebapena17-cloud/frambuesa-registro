@@ -190,9 +190,9 @@ function esconder101() { POS101.pon({ esc: true }); cerrar101(); toast(A101.n + 
   b.addEventListener('pointerdown', e => { const r = b.getBoundingClientRect(); d = { x: e.clientX - r.left, y: e.clientY - r.top, x0: e.clientX, y0: e.clientY }; movio = false; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
   b.addEventListener('pointermove', e => {
     if (!d || b.classList.contains('esc')) return; if (!movio && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 8) return;
-    movio = true; b.style.transition = 'none'; b.style.left = Math.min(Math.max(0, e.clientX - d.x), innerWidth - 60) + 'px'; b.style.top = Math.min(Math.max(10, e.clientY - d.y), innerHeight - 70) + 'px';
+    movio = true; b.style.transition = 'none'; b.style.left = Math.min(Math.max(-34, e.clientX - d.x), innerWidth - 26) + 'px'; b.style.top = Math.min(Math.max(10, e.clientY - d.y), innerHeight - 70) + 'px';
   });
-  const suelta = () => { if (d && movio) { const r = b.getBoundingClientRect(); POS101.pon({ lado: r.left + 30 < innerWidth / 2 ? 'izq' : 'der', y: r.top / innerHeight }); ubicar101(); } d = null; };
+  const suelta = () => { if (d && movio) { const r = b.getBoundingClientRect(); const esc = r.left < -12 || r.left > innerWidth - 48; POS101.pon({ lado: r.left + 30 < innerWidth / 2 ? 'izq' : 'der', y: r.top / innerHeight, esc }); ubicar101(); if (esc) toast('Quedó en el borde. Tócalo y vuelve'); } d = null; };
   b.addEventListener('pointerup', suelta); b.addEventListener('pointercancel', suelta);
   b.addEventListener('click', () => { if (movio) { movio = false; return; } if (POS101.lee().esc) { POS101.pon({ esc: false }); return ubicar101(); } hojaPregunta(); });
   addEventListener('resize', ubicar101); ubicar101();

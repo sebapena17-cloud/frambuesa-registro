@@ -13,7 +13,7 @@ IVA: a la venta se le suma 19%. De ese 19, la planta retiene ${num(S.cfg.retIVA)
 Comprar a alguien que no da boleta ni factura: el respaldo correcto es una factura de compra, que la hace el que compra. Se ordena con un contador o en el SII, y mientras tanto conviene guardar vales y fotos.
 Inicio de actividades: es gratis, en sii.cl, Servicios online, RUT e inicio de actividades, con Clave Tributaria o Clave Única. Hay plazo hasta dos meses después de empezar a trabajar.
 ${sec ? '' : `Vehículos: ${(S.cfg.vehiculos || []).map(v => `${v.nombre}, ${v.rend} km por litro`).join('; ')}. ${kc ? `Una caja lleva en promedio ${kg98(kc)} de fruta. ` : ''}Cuántas cajas caben en cada uno no está medido: con el largo, ancho y alto de una caja y del espacio de carga se saca.
-EL EQUIPO DE ASISTENTES, están en Inicio, Tu equipo, y también en Reunión por voz: Leonidas dirige y sabe de todo; ${Object.values(EQ134).map(e => `${e.n} ve ${e.c.toLowerCase()}`).join('; ')}. Son inteligencia artificial, no personas.
+EL EQUIPO DE ASISTENTES, se abre con el círculo que flota en toda la app o en Inicio, Tu equipo, y también en Reunión por voz. El círculo se arrastra y se esconde llevándolo al borde; tocándolo vuelve: Leonidas dirige y sabe de todo; ${Object.values(EQ134).map(e => `${e.n} ve ${e.c.toLowerCase()}`).join('; ')}. Son inteligencia artificial, no personas.
 `}`;
 }
 function copia150(b) { const t = b.closest('.tx150').querySelector('p').innerText; navigator.clipboard?.writeText(t).then(() => toast('Copiado'), () => toast('No se pudo copiar. Mantén apretado el texto')); }

@@ -10362,9 +10362,9 @@ function esconder101() { POS101.pon({ esc: true }); cerrar101(); toast(A101.n + 
   b.addEventListener('pointerdown', e => { const r = b.getBoundingClientRect(); d = { x: e.clientX - r.left, y: e.clientY - r.top, x0: e.clientX, y0: e.clientY }; movio = false; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
   b.addEventListener('pointermove', e => {
     if (!d || b.classList.contains('esc')) return; if (!movio && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 8) return;
-    movio = true; b.style.transition = 'none'; b.style.left = Math.min(Math.max(0, e.clientX - d.x), innerWidth - 60) + 'px'; b.style.top = Math.min(Math.max(10, e.clientY - d.y), innerHeight - 70) + 'px';
+    movio = true; b.style.transition = 'none'; b.style.left = Math.min(Math.max(-34, e.clientX - d.x), innerWidth - 26) + 'px'; b.style.top = Math.min(Math.max(10, e.clientY - d.y), innerHeight - 70) + 'px';
   });
-  const suelta = () => { if (d && movio) { const r = b.getBoundingClientRect(); POS101.pon({ lado: r.left + 30 < innerWidth / 2 ? 'izq' : 'der', y: r.top / innerHeight }); ubicar101(); } d = null; };
+  const suelta = () => { if (d && movio) { const r = b.getBoundingClientRect(); const esc = r.left < -12 || r.left > innerWidth - 48; POS101.pon({ lado: r.left + 30 < innerWidth / 2 ? 'izq' : 'der', y: r.top / innerHeight, esc }); ubicar101(); if (esc) toast('Quedó en el borde. Tócalo y vuelve'); } d = null; };
   b.addEventListener('pointerup', suelta); b.addEventListener('pointercancel', suelta);
   b.addEventListener('click', () => { if (movio) { movio = false; return; } if (POS101.lee().esc) { POS101.pon({ esc: false }); return ubicar101(); } hojaPregunta(); });
   addEventListener('resize', ubicar101); ubicar101();
@@ -14612,7 +14612,7 @@ IVA: a la venta se le suma 19%. De ese 19, la planta retiene ${num(S.cfg.retIVA)
 Comprar a alguien que no da boleta ni factura: el respaldo correcto es una factura de compra, que la hace el que compra. Se ordena con un contador o en el SII, y mientras tanto conviene guardar vales y fotos.
 Inicio de actividades: es gratis, en sii.cl, Servicios online, RUT e inicio de actividades, con Clave Tributaria o Clave Única. Hay plazo hasta dos meses después de empezar a trabajar.
 ${sec ? '' : `Vehículos: ${(S.cfg.vehiculos || []).map(v => `${v.nombre}, ${v.rend} km por litro`).join('; ')}. ${kc ? `Una caja lleva en promedio ${kg98(kc)} de fruta. ` : ''}Cuántas cajas caben en cada uno no está medido: con el largo, ancho y alto de una caja y del espacio de carga se saca.
-EL EQUIPO DE ASISTENTES, están en Inicio, Tu equipo, y también en Reunión por voz: Leonidas dirige y sabe de todo; ${Object.values(EQ134).map(e => `${e.n} ve ${e.c.toLowerCase()}`).join('; ')}. Son inteligencia artificial, no personas.
+EL EQUIPO DE ASISTENTES, se abre con el círculo que flota en toda la app o en Inicio, Tu equipo, y también en Reunión por voz. El círculo se arrastra y se esconde llevándolo al borde; tocándolo vuelve: Leonidas dirige y sabe de todo; ${Object.values(EQ134).map(e => `${e.n} ve ${e.c.toLowerCase()}`).join('; ')}. Son inteligencia artificial, no personas.
 `}`;
 }
 function copia150(b) { const t = b.closest('.tx150').querySelector('p').innerText; navigator.clipboard?.writeText(t).then(() => toast('Copiado'), () => toast('No se pudo copiar. Mantén apretado el texto')); }
@@ -15240,15 +15240,15 @@ const DE156 = { leonidas: 'Tu consejero, pregúntale lo que sea', elena: 'Gananc
 const grupo156 = () => `<span class="gr156">${['leonidas', 'elena', 'raul', 'bruno'].map(k => `<span>${cara134(k)}</span>`).join('')}</span>`;
 function lista156() {
   const fila = (k, n, av) => { const u = ult156(k), d = u?.h ? new Date(u.h) : null, f = d ? new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) : ''; return `<button type="button" class="fc156" onclick="entra156('${k}')">${av}<span><b>${n}</b><small>${esc(u ? u.t : DE156[k] || 'Pregúntales y opinan todos')}</small></span><i>${f ? f === HOY() ? hora156(d) : dia156(f) : ''}</i></button>`; };
-  return fila('grupo', 'Tu equipo', grupo156()) + ['leonidas', ...OP134].map(k => fila(k, nom150(k), `<span class="ca134">${cara134(k)}</span>`)).join('') + '<p class="nt156">Son asistentes con inteligencia artificial y se pueden equivocar. Tú decides.</p>';
+  return fila('grupo', 'Tu equipo', grupo156()) + OP134.map(k => fila(k, nom150(k), `<span class="ca134">${cara134(k)}</span>`)).join('') + '<p class="nt156">Son asistentes con inteligencia artificial y se pueden equivocar. Tú decides.</p>';
 }
 function entra156(k) { if (k === 'leonidas') { cerrar134(); V156.vuelve = true; return hojaPregunta(); } V156.lista = false; J134.solo = k === 'grupo' ? '' : k; J134.abre = ''; sala134(); const m = $('#ms134'); m.scrollTop = m.scrollHeight; }
-function atras156() { if (V156.lista) return cerrar134(); V156.lista = true; J134.solo = ''; sala134(); $('#ms134').scrollTop = 0; }
+function atras156() { if (V156.lista || V156.circ && !J134.solo) return cerrar134(); V156.lista = true; J134.solo = ''; sala134(); $('#ms134').scrollTop = 0; }
 cerrar101 = (_c => function () { const r = _c.apply(this, arguments); if (V156.vuelve) { V156.vuelve = false; if (!V156.salta) { hojaEquipo(); V156.lista = true; J134.solo = ''; sala134(); } } return r; })(cerrar101);
 function cabeza156() {
   const h = $('#sala134>header'); if (!h) return; const run = jun134().find(j => j.run && (J134.solo ? j.solo === J134.solo : !j.solo)), k = J134.solo, P = run?.piensan || [];
-  const s = run ? (k ? 'escribiendo…' : P.length > 1 ? `${P.map(nom150).join(', ').replace(/, ([^,]+)$/, ' y $1')} están escribiendo…` : `${nom150(P[0] || run.uno || 'leonidas')} está escribiendo…`) : k ? EQ134[k].c : 'Leonidas, Elena, Raúl, Victoria, Bruno, Gabriel';
-  const z = V156.lista ? `<b class="gd156">Chats</b><button type="button" class="vd156" onclick="hojaReunion()">${ic156('video', 22)}<span>Videollamada</span></button><button type="button" class="ci156" aria-label="Cerrar" onclick="cerrar134()">${ic156('x')}</button>` : `<button type="button" class="ci156" aria-label="Volver a los chats" onclick="atras156()">${ic156('atras', 26)}</button>${k ? `<span class="ca134">${cara134(k)}</span>` : grupo156()}<div><b>${k ? nom150(k) : 'Tu equipo'}</b><small class="${run ? 'es' : ''}" role="status">${s}</small></div><button type="button" class="vd156" onclick="hojaReunion()">${ic156('video', 22)}<span>Llamar</span></button>`;
+  const s = run ? (k ? 'escribiendo…' : P.length > 1 ? `${P.map(nom150).join(', ').replace(/, ([^,]+)$/, ' y $1')} están escribiendo…` : `${nom150(P[0] || run.uno || 'leonidas')} escribe…`) : k ? EQ134[k].c : 'Ver a cada uno';
+  const z = V156.lista ? `<b class="gd156">Chats</b><button type="button" class="vd156" onclick="hojaReunion()">${ic156('video', 22)}<span>Videollamada</span></button><button type="button" class="ci156" aria-label="Cerrar" onclick="cerrar134()">${ic156('x')}</button>` : `<button type="button" class="ci156" aria-label="Volver" onclick="atras156()">${ic156('atras', 26)}</button>${k ? `<span class="ca134">${cara134(k)}</span><div><b>${nom150(k)}</b><small class="${run ? 'es' : ''}" role="status">${s}</small></div>` : `<button type="button" class="ab180" onclick="lista180()">${grupo156()}<span><b>Tu equipo</b><small class="${run ? 'es' : ''}" role="status">${s}</small></span></button>`}<button type="button" class="vd156" onclick="hojaReunion()">${ic156('video', 22)}<span>Llamar</span></button>`;
   if (h._z !== z) { h._z = z; h.innerHTML = z; }
 }
 sala134 = function () {
@@ -15976,7 +15976,7 @@ PANT146.dato = (([n, f]) => [n, o => { const h = f(o), t = pinta162(o?.r?.tira);
 hila134 = (_h => function (j) { const h = _h.apply(this, arguments), t = j.lista && j.r153?.tira; return t ? h.replace('<p class="p101">', m => pinta162(t) + m) : h; })(hila134);
 document.head.insertAdjacentHTML('beforeend', `<style>.ti162{display:flex;align-items:flex-end;gap:5px;margin:14px 0 6px}.ti162 span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0}.ti162 i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:#4A90E2}.ti162 em{font-style:normal;font-size:12.5px;font-weight:700}.ti162 small{font-size:12.5px;opacity:.75}</style>`);
 // ---------- La app se actualiza sola al abrirla ----------
-const VER162 = '231';
+const VER162 = '232';
 const libre162 = () => !R146 && !F && !$('#sheet')?.classList.contains('on') && !$('#sala134') && !$('#chat101') && !(typeof VIAJE !== 'undefined' && VIAJE) && !NB.sucio && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
 async function nueva162() {
   const t = Date.now(); try {
@@ -18247,6 +18247,43 @@ document.head.insertAdjacentHTML('beforeend', `<style id="css179">
 render();
 
 //# sourceURL=v179.js
+</script><script>
+'use strict';
+// v180: el círculo que flota abre el chat del equipo. El chat aparte de Leonidas queda solo para la secretaria; lo que se habló antes se puede leer desde la lista de chats.
+const viejo180 = hojaPregunta;
+hojaPregunta = function () { if (esSec()) return viejo180.apply(this, arguments); if ($('#chat101') || $('#sala134')) return; V156.circ = true; J134.abre = ''; hojaEquipo('', true); };
+cerrar134 = (_c => function () { V156.circ = false; return _c.apply(this, arguments); })(cerrar134);
+function lista180() { V156.lista = true; J134.solo = ''; sala134(); $('#ms134').scrollTop = 0; }
+function esconde180() { POS101.pon({ esc: true }); cerrar134(); toast('Quedó en el borde. Tócalo y vuelve'); }
+// Lo que antes se le preguntaba a Leonidas ahora entra al chat del equipo
+preguntar101 = (_p => function (q) { if (esSec()) return _p.apply(this, arguments); if ($('#chat101')) return; if (!$('#sala134')) hojaPregunta(); return pregunta134(q); })(preguntar101);
+// El Excel sale al tiro, sin esperar a la IA
+pregunta134 = (_p => function (q) {
+  const s = String(q || '').trim(), t = llano101(s), e = s && !esSec() && !jun134().some(j => j.run) && t.split(' ').length <= 14 && !/\by (dime|cuanto|cuanta|quien|que)\b/.test(t) ? pideExcel107(s) : null; if (!e) return _p.apply(this, arguments);
+  const r = entrega107(e), k = J134.solo || 'leonidas', f = r.ia.replace(/\*/g, ''), j = { id: id(), fecha: HOY(), q: s.slice(0, 700), uno: k, ch: r.ia, act: r.act, corta: lim134(f, 170), ops: k === 'leonidas' ? {} : { [k]: { frase: lim134(f, 170), razon: '' } }, lista: true, _mod: new Date().toISOString(), ...(J134.solo ? { solo: J134.solo } : {}) };
+  jun134().push(j); J134.abre = j.id; const i = $('#q134'); if (i) { i.value = ''; i.blur(); } guardar(); sala134(); try { sonar(); } catch { } ver134(j.id);
+})(pregunta134);
+// Si la IA no contesta y la app tiene la cuenta, la da igual
+charla150 = (_c => async function (j) {
+  const r = await _c.apply(this, arguments); if (!j.err || j.lista || fuera149(j.q)) return r;
+  let l = null; try { l = local101(j.q); } catch (e) { console.error('v180', e); } if (!l || !l.t || !Array.isArray(l.L)) return r;
+  delete j.err; const f = `${l.t}: ${l.n}`; Object.assign(j, { r153: { t: l.t, n: l.n, L: l.L, nota: l.nota || '', mal: l.mal, dir: 1 }, ch: f, corta: lim134(f, 170), ops: { [j.uno]: { frase: lim134(f, 170), razon: '' } }, lista: true, _mod: new Date().toISOString() }); guardar(); if ($('#sala134')) sala134(); ver134(j.id); return r;
+})(charla150);
+lista156 = (_l => function () { return _l.apply(this, arguments).replace('<p class="nt156">', () => `${P101.L.length ? '<button type="button" class="an180" onclick="antes180()">Lo que hablaste antes con Leonidas</button>' : ''}<p class="nt156">`); })(lista156);
+function antes180() { cerrar134(); V156.vuelve = true; viejo180(); $('#chat101')?.classList.add('lee180'); }
+sala134 = (_s => function () { _s.apply(this, arguments); const m = $('#ms134'); if (m && !V156.lista && !J134.solo && !m.querySelector('.op156')) m.insertAdjacentHTML('afterbegin', '<div class="op156"><button type="button" onclick="lista180()">Hablar con uno</button><button type="button" onclick="esconde180()">Esconder el círculo</button></div>'); })(sala134);
+ubicar101 = (_u => function () { _u.apply(this, arguments); const b = $('#sofia'); if (b && !esSec()) b.setAttribute('aria-label', POS101.lee().esc ? 'Mostrar el círculo de tu equipo' : 'Hablar con tu equipo'); })(ubicar101);
+// En Inicio ya está la tarjeta de tu equipo: la de Leonidas sobraba
+armarDueno106 = (_a => function () { const r = _a.apply(this, arguments); document.querySelectorAll('.p106 .ch105').forEach(e => e.remove()); return r; })(armarDueno106);
+
+document.head.insertAdjacentHTML('beforeend', `<style id="css180">
+#sala134>header .ab180{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.ab180>span:last-child{flex:1;min-width:0}.ab180 b{display:block;font-size:18px;line-height:1.2}.ab180 small{display:block;font-size:13.5px;line-height:1.25;color:var(--w-s);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ab180 small.es{color:var(--ok)}
+.an180{display:block;width:calc(100% - 32px);min-height:48px;margin:16px 16px 0;border:0;border-radius:14px;background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--tx);font:inherit;font-size:16px;cursor:pointer}
+.lee180 form,.lee180 .s101,.lee180 .op156,.lee180 .vd156{display:none!important}.lee180 #ms101{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+</style>`);
+addEventListener('resize', () => ubicar101()); ubicar101(); render();
+
+//# sourceURL=v180.js
 </script>
 </body>
 </html>
