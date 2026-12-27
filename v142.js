@@ -20,7 +20,7 @@ fichaProd = function (pid) {
   const p = S.productores.find(x => x.id === pid); if (!p) return; F = null;
   const C = S.compras.filter(c => c.prodId === pid).sort((a, b) => b.fecha.localeCompare(a.fecha) || num(b.folio) - num(a.folio)), sec = esSec(), e = estado142(p, C), n = num111(p.tel), nom = esc(nom142(p));
   const D = C.filter(c => debeCompra(c) >= 10), debe = suma(D, debeCompra), toca = D.some(c => c.fecha < lunes(HOY())), cj = tiene98(pid), suyas = suyas98(pid);
-  const Q = C.filter(c => esSi142(c.revIA)).slice(0, 8), prom = Q.length ? Math.round(suma(Q.slice(0, 4), c => buena142(c.revIA)) / Math.min(4, Q.length)) : null;
+  const Q = C.filter(c => esSi142(c.revIA)).slice(0, 8), u181 = uno181(pid), prom = u181 ? u181.b : null;
   const precio = num(p.precio) || num(C[0] && C[0].precio), P = []; C.slice().reverse().forEach(c => { if (num(c.precio) && (!P.length || P[P.length - 1].p !== num(c.precio))) P.push({ p: num(c.precio), f: c.fecha }); });
   const ant = P.filter(x => x.p !== precio).pop(), sube = ant ? precio - ant.p : 0, pagos = gruposPagos().filter(g => g.pid === pid).slice(0, 5);
   const k = (t, v, s, f, c) => `<${f ? 'button type="button"' : 'div'} class="k142" ${f ? `onclick="${f}"` : ''}><small>${t}</small><b class="${c || ''}">${v}</b><span>${s}</span></${f ? 'button' : 'div'}>`;
@@ -33,7 +33,7 @@ fichaProd = function (pid) {
    <div class="gr142">${k('Le debes', debe >= 10 ? clp(debe) : 'Nada', debe >= 10 ? (toca ? 'Ya toca pagarle' : `Se paga el ${tNom(masDias(lunes(HOY()), 7))}`) : 'Está al día', '', debe >= 10 && toca ? 'mal' : debe < 10 ? 'ok' : '')}
     ${k('Cajas tuyas', cj, suyas ? `Tú le debes ${suyas}` : cj ? 'Las tiene en su casa' : 'No tiene ninguna', sec ? '' : `hojaProd98('${pid}')`)}
     ${k('Le pagas', precio ? clp(precio) : 'Falta', sube ? `${sube > 0 ? 'Subió' : 'Bajó'} ${clp(Math.abs(sube))}` : 'por kilo', '')}
-    ${k('Fruta buena', prom === null ? 'Sin foto' : prom + '%', prom === null ? 'Sácala al recibir' : `En ${Math.min(4, Q.length) === 1 ? 'su última foto' : `sus últimas ${Math.min(4, Q.length)} fotos`}`, '', prom === null ? '' : clsFruta(prom))}</div>
+    ${k('Fruta buena', prom === null ? 'Sin foto' : prom + '%', prom === null ? (Q.length ? 'Falta que la mire la IA buena' : 'Sácala al recibir') : `Promedio de ${fo181(u181.n)}`, sec || !u181 ? '' : `de181('${pid}')`, prom === null ? '' : clsFruta(prom))}</div>
    ${Q.length ? `<h4>Su fruta</h4><div class="fo142">${Q.map(c => `<button type="button" data-f142="${esc(c.revIA.fotoId || '')}" onclick="editCompra('${c.id}')"><i></i><b class="${clsFruta(buena142(c.revIA))}">${buena142(c.revIA)}%</b><small>${corta142(c.fecha)}</small></button>`).join('')}</div>` : ''}
    ${C.length ? `<h4>Entregas</h4><div class="li142">${C.map((c, i) => `<button type="button" class="${i > 3 ? 'mas' : ''}" onclick="editCompra('${c.id}')"><span><b>${kg98(kgNeto(c))}</b><small>${cap112(tNom(c.fecha))}, ${num(c.bandejas)} cajas</small></span><span class="d"><b>${clp(totalCompra(c))}</b><small class="${debeCompra(c) >= 10 ? 'mal' : 'ok'}">${debeCompra(c) >= 10 ? 'Por pagar' : 'Pagado'}</small></span></button>`).join('')}${C.length > 4 ? `<button type="button" class="ver" onclick="this.parentNode.classList.add('todo');this.remove()">Ver las ${C.length}</button>` : ''}</div>` : ''}
    ${pagos.length ? `<h4>Pagos</h4><div class="li142">${pagos.map(g => `<button type="button" onclick="verPagoHecho('${g.k}')"><span><b>${clp(Math.round(g.efe + g.tra))}</b><small>${cap112(tNom(g.fecha))}</small></span></button>`).join('')}</div>` : ''}

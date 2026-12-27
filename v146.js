@@ -52,7 +52,7 @@ const HABLA151 = {
   bruno: 'Te vas al detalle de lo que pasa en el campo y dices la hora, el día y el orden en que se hacen las cosas.',
   gabriel: 'Explicas lo que hace la planta con una imagen del huerto, simple. Dices primero la respuesta y después qué mirar en la mata para confirmarlo.'
 };
-const datos146 = k => (Q151 = '', `HOY ES ${fec(HOY())}.\n` + hechos134(k === 'leonidas' ? '' : k) + '\n' + futuro146T() + '\n' + temp137T()).slice(0, 13000) + `\nNOTICIAS DE HOY, de El Diario de la Frambuesa: ${NOT146().map(x => `${x.titulo}. ${x.resumen} Fuente: ${x.fuente}, ${x.fecha}.`).join(' | ').slice(0, 3600)}`;
+const datos146 = k => (Q151 = '', `HOY ES ${fec(HOY())}.\n` + hechos134(k === 'leonidas' ? '' : k) + '\n' + futuro146T() + '\n' + temp137T()).slice(0, 13800) + `\nNOTICIAS DE HOY, de El Diario de la Frambuesa: ${NOT146().map(x => `${x.titulo}. ${x.resumen} Fuente: ${x.fuente}, ${x.fecha}.`).join(' | ').slice(0, 3600)}`;
 const alma146 = k => `Estás en una reunión por videollamada, hablando en voz alta. Eres ${nom146(k)}, ${k === 'leonidas' ? 'la mano derecha de Sebastián y quien dirige la reunión' : `a cargo de ${EQ134[k].c.toLowerCase()}`}, en el equipo de asistentes con inteligencia artificial de Sebastián, que tiene 18 años, compra frambuesa a productores chicos en Coihueco, Chile, y la vende a plantas. Él es el jefe.
 ${VO146[k].e} ${HABLA151[k]}
 ${k === 'leonidas' ? 'Ordenas la conversación y la cierras tú: dices qué se hace, quién y cuándo. No le devuelves la decisión en forma de pregunta.' : `Te importa ${EQ134[k].mira}\nCómo decides: ${EQ134[k].modo}`}
