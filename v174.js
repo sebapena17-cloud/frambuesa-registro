@@ -17,7 +17,7 @@ function carta174(k) {
    <ol class="ps174">${P.map(([t, ok], i) => `<li class="${ok ? 'ok' : i === toca ? 'va' : ''}"><i>${ok ? '' : i + 1}</i>${t}</li>`).join('')}</ol>
    ${elige ? '' : bt}${elige ? `<h3>¿A qué planta la llevas?</h3>${botones173(k.compId, x, 'planta174', k.id)}${dato173(x)}` : `<div class="va174"><span><small>${ab ? 'La llevas a' : 'La llevaste a'}</small><b>${esc(nom173(c))}</b></span><button type="button" onclick="otra174('${k.id}')">Cambiar</button></div>`}
    ${elige ? bt : ''}
-   <div class="ot174"><button type="button" onclick="avisoEntrega('${k.id}')">Avisar a la planta</button>${ab ? '' : `<button type="button" onclick="cerrarCarga('${k.id}')">Ver la carga</button>`}</div></section>`;
+   ${ab || typeof caja183 !== "function" ? "" : caja183(k)}<div class="ot174"><button type="button" onclick="avisoEntrega('${k.id}')">Avisar a la planta</button>${ab ? '' : `<button type="button" onclick="cerrarCarga('${k.id}')">Ver la carga</button>`}</div></section>`;
 }
 // "Vender", arriba en Inicio: si hay una sola carga esperando, abre la venta con esa fruta ya puesta
 function vender174() { const L = pend174().filter(k => k.estado !== 'abierta'); L.length === 1 ? ventaDeCarga(L[0].id) : editVenta(); }

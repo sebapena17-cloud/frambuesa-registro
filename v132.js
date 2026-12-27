@@ -59,7 +59,7 @@ function hojaFruta132(kid, escribe) {
 function achunta132() { const L = cargas().map(k => ({ k, t: total132(k), R: real132(k) })).filter(x => x.R && x.t.b != null).sort((a, b) => a.k.fecha < b.k.fecha ? 1 : -1).slice(0, 5); return L.length ? `<div class="card fm132 ac132"><h2>Lo que calculó y lo que pasó</h2>${L.map(({ k, t, R }) => `<div><span>${tNom(k.fecha)}</span><b>${t.b}%</b><b>${R.t}</b></div>`).join('')}</div>` : ''; }
 const guarda132 = k => { k._mod = new Date().toISOString(); if (F && F._carga && F.id === k.id) F.mz = structuredClone(k.mz); guardar(); };
 async function mezcla132(kid, file, igual, vieja) {
-  const k = cargas().find(x => x.id === kid); if (!k || !file || MZ132[kid]) return; const m = { fotos: [], ...(vieja ? { repite: 1, revPend: { id: vieja } } : {}) }; F = m; MZ132[kid] = 1;
+  const k = cargas().find(x => x.id === kid); if (!k || !file || MZ132[kid]) return; const m = { fotos: [], kz183: kid, ...(vieja ? { repite: 1, revPend: { id: vieja } } : {}) }; F = m; MZ132[kid] = 1;
   document.querySelectorAll('#mz132 .g59w,#mz132>.btn').forEach(e => e.remove());
   try { await revisarFruta(file, igual); } finally { delete MZ132[kid]; }
   const mala = F === m && document.querySelector('#mz132 .ma131 button');

@@ -117,7 +117,7 @@ guardarCompra = (_g => function () {
 
 // ---------- Lo que dice de su fruta ----------
 const FR170 = [['normal', 'Normal'], ['mas', 'Viene más'], ['poca', 'Queda poca'], ['acaba', 'Se le acaba'], ['fin', 'Nada hasta la segunda flor']], N170 = { normal: 0, mas: 1, poca: -1, acaba: -2 };
-const men170 = (pid, k) => [k === 'fin' ? { t: 'p', pid } : { t: 'fr', pid, n: N170[k], f: HOY() }];
+const men170 = (pid, k) => [k === 'baja' ? { t: 'b', pid } : k === 'fin' ? { t: 'p', pid } : { t: 'fr', pid, n: N170[k], f: HOY() }];
 function anota170(pid, k, cj) { aplica166(men170(pid, k)); const x = fru167().find(x => x.pid === pid && x.f === HOY()); if (x && k === 'acaba' && cj) x.cj = cj; }
 const nota170 = pid => { const u = ult166(pid); return fru167().filter(x => x.pid === pid && u <= x.f && diasEntre(x.f, HOY()) <= 7).at(-1); };
 ritmo110 = (_r => function (pid) {   // la fruta que viene no es la de antes si ya avisó que cambia
@@ -129,7 +129,7 @@ function fin170() {   // se le acabó: no se dejan cajas, se recogen
   return `<div class="ok ya"><b>No le dejes cajas</b><span>${d ? `Te devolvió ${d}` : q ? `Recógele ${q === 1 ? 'la que tiene' : `las ${q} que tiene`}` : 'No tiene ninguna tuya'}</span></div>`;
 }
 rec109 = (_r => function () {
-  const k = F?._nuevo && F._prodOk && F.fru170; if (!k || k === 'fin') return _r.apply(this, arguments); const v = S.cfg.fru167, g = fru167();
+  const k = F?._nuevo && F._prodOk && F.fru170; if (!k || k === 'fin' || k === 'baja') return _r.apply(this, arguments); const v = S.cfg.fru167, g = fru167();
   S.cfg.fru167 = [...g.filter(x => x.pid !== F.prodId), { f: HOY(), pid: F.prodId, n: N170[k], ...(k === 'acaba' && num(F.que170) ? { cj: num(F.que170) } : {}) }]; try { return _r.apply(this, arguments); } finally { if (v) S.cfg.fru167 = v; else delete S.cfg.fru167; }
 })(rec109);
 function fruta170() {
@@ -148,8 +148,8 @@ elegirProd = (_e => function () { if (F) { F.fru170 = ''; F.que170 = ''; } const
 calcC = (_c => function () { const r = _c.apply(this, arguments); if ($('#rec108')) { try { fruta170(); barra170(); } catch (e) { console.error('v170', e); } } return r; })(calcC);
 
 // ---------- Qué conviene: lo decide el equipo, a solas ----------
-const est170 = pid => { const x = nota170(pid); return fuera166(pid, HOY()) === 'p' ? 'fin' : x?.n ? (x.n > 0 ? 'mas' : x.n === -2 ? 'acaba' : 'poca') : ''; };
-const TX170 = { fin: 'no tiene más hasta la segunda flor', acaba: 'se le está acabando', poca: 'le queda poca', mas: 'le viene más' };
+const est170 = pid => { const x = nota170(pid); return fuera166(pid, HOY()) === 'p' ? 'fin' : typeof hay183 === 'function' && hay183(pid) ? 'baja' : x?.n ? (x.n > 0 ? 'mas' : x.n === -2 ? 'acaba' : 'poca') : ''; };
+const TX170 = { baja: 'va a sacar pocas cajas hasta la segunda flor', fin: 'no tiene más hasta la segunda flor', acaba: 'se le está acabando', poca: 'le queda poca', mas: 'le viene más' };
 function conviene170(pid, k = est170(pid)) {
   const p = prod(pid), d = datos116(p); if (!k || !d) return null; const c = cor153(p.nombre), ti = tiene98(pid), W = semana165(true).P.find(x => x.p.id === pid), ne = k === 'fin' ? 0 : W ? W.meta : 0, x = nota170(pid), kc = kc169(pid) || 2.2, ks = k === 'fin' ? 0 : x?.cj ? x.cj * kc : W ? W.R.tasa * 6 * kc : 0, an = d.k, sobra = Math.max(0, ti - ne), lleva = Math.max(0, ne - ti), aho = Math.round(ks * 50 / 10) * 10, gan = d.P - d.hoy;
   const P = k === 'mas' ? { n: 'Deja el precio igual', w: `Le pagas ${clp(d.hoy)} y te quedan ${clp(gan)} por kilo, así que con más kilos ganas más sin subirle. Si pide más, tu límite es ${clp(Math.max(d.tope, d.rec))}.` }
@@ -174,7 +174,7 @@ listo = (_l => function (c) {   // el productor está al lado: aquí no se muest
 })(listo);
 armarInicio = (_a => function () {
   const r = _a.apply(this, arguments); if (esSec()) return r; try {
-    const m = document.querySelector('#app main'), a = m?.querySelector('.oc169'); if (!a || m.querySelector('.fr170i')) return r; const h = HOY(), L = S.productores.filter(p => { const k = est170(p.id), c = cos129()[p.id]; return k && (k !== 'fin' || c && diasEntre(c.t, h) <= 7) && conviene170(p.id, k); }); if (!L.length) return r;
+    const m = document.querySelector('#app main'), a = m?.querySelector('.oc169'); if (!a || m.querySelector('.fr170i')) return r; const h = HOY(), L = S.productores.filter(p => { const k = est170(p.id), c = cos129()[p.id]; return k && (k !== 'fin' || c && diasEntre(c.t, h) <= 7) && (k !== 'baja' || diasEntre(hay183(p.id).f, h) <= 7) && conviene170(p.id, k); }); if (!L.length) return r;
     a.insertAdjacentHTML('afterend', `<section class="cj93 oc169 fr170i"><div class="ca169"><span><b>Avisaron de su fruta</b><small>Toca para ver qué te conviene</small></span></div><div class="li169">${L.map(p => { const q = conviene170(p.id); return `<button type="button" onclick="hoja170('${p.id}')"><span><b>${esc(p.nombre.trim())}</b><small>${cap112(TX170[q.k])}</small></span><strong class="fl170">${q.P.n}</strong></button>`; }).join('')}</div></section>`);
   } catch (e) { console.error('v170', e); } return r;
 })(armarInicio);

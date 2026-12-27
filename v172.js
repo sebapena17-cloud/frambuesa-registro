@@ -35,7 +35,7 @@ function ordena172() {
 // ---------- Cajas que le deja: las que él quiera ----------
 function pide172() {
   if (!F?._nuevo || !F._prodOk || !(F.fecha >= lunes(HOY()) && F.fecha <= HOY())) return null; const lleva = de95(F) === 'el' ? 0 : num(F.bandejas), queda = Math.max(0, tiene98(F.prodId) - lleva), k = F.fru170; if (k === 'fin') return { n: 0, queda, fin: 1 };
-  const v = S.cfg.fru167, g = fru167(); if (k) S.cfg.fru167 = [...g.filter(x => x.pid !== F.prodId), { f: HOY(), pid: F.prodId, n: N170[k], ...(k !== 'normal' && num(F.que170) ? { cj: num(F.que170) } : {}) }];
+  const v = S.cfg.fru167, g = fru167(); if (k && k !== 'baja') S.cfg.fru167 = [...g.filter(x => x.pid !== F.prodId), { f: HOY(), pid: F.prodId, n: N170[k], ...(k !== 'normal' && num(F.que170) ? { cj: num(F.que170) } : {}) }];
   try { const R = ritmo110(F.prodId, F, prox170()); return R && { n: pide110(R, queda, dejo110(F.prodId, F.id)), queda, meta: R.meta, prox: R.prox169 }; } finally { if (k) { if (v) S.cfg.fru167 = v; else delete S.cfg.fru167; } }
 }
 const col172 = () => F.tipoDej || S.cfg.tiposCaja[S.cfg.tiposCaja.length - 1];
@@ -52,7 +52,7 @@ function cajas172() {
 }
 
 // ---------- Lo que cuenta de su cosecha: si va a sacar más o menos ----------
-const OP172 = [['mas', 'Va a sacar más'], ['normal', 'Igual que ahora'], ['poca', 'Va a sacar menos'], ['acaba', 'Se le está acabando'], ['fin', 'Nada hasta la segunda flor']];
+const OP172 = [['mas', 'Va a sacar más'], ['normal', 'Igual que ahora'], ['poca', 'Va a sacar menos'], ['acaba', 'Se le está acabando'], ['baja', 'Pocas cajas hasta la segunda flor'], ['fin', 'Nada hasta la segunda flor']];
 Object.assign(TX170, { fin: 'no saca más hasta la segunda flor', acaba: 'se le está acabando', poca: 'va a sacar menos', mas: 'va a sacar más' });
 fruta170 = function () {
   const v = $('.vale108'); if (!F?._nuevo || !v || esSec()) return; let s = $('#fr170'); if (!s) { s = document.createElement('section'); s.id = 'fr170'; s.className = 'blq108'; v.after(s); }
@@ -106,17 +106,17 @@ pintarRev = (_p => function () {
 let CALLA172 = false;
 revisarFruta = (_r => async function (file, igual) {
   const yo = F, antes = yo?.revIA, n = (yo?.fotos || []).length, r = await _r.apply(this, arguments); if (!yo) return r;
-  const f = (yo.fotos || []).slice(n).filter(x => x.tipo === 'Fruta').pop(); if (yo.revIA !== antes) { if (yo.revIA?.rap) yo.revPend = { id: yo.revIA.fotoId || f?.id }; else delete yo.revPend; } else if (f) yo.revPend = { id: f.id, ...(igual ? { mala: 1 } : {}) }; else return r;
+  const f = (yo.fotos || []).slice(n).filter(x => x.tipo === 'Fruta').pop(); if (yo.revIA !== antes) { if (repasa183(yo.revIA)) yo.revPend = { id: yo.revIA.fotoId || f?.id }; else delete yo.revPend; } else if (f) yo.revPend = { id: f.id, ...(igual ? { mala: 1 } : {}) }; else return r;
   if (S.compras.includes(yo)) guardar(); if (F === yo) { pintarRev(); borrador108(); } return r;
 })(revisarFruta);
 async function repasa172(c, ya) {   // mira de nuevo la foto guardada de una compra
   const p = c?.revPend; if (!p || CALLA172 || !navigator.onLine) return; const d = await fotoLeer(p.id); if (!d) { delete c.revPend; return; }
   const file = new File([await (await fetch(d)).blob()], 'fruta.jpg', { type: 'image/jpeg' }), f0 = F, a = c.revIA; let q; CALLA172 = true; SOLOBUENOS131 = !!a; try { F = c; try { q = revisarFruta(file, true); } finally { F = f0; } await q; } catch (e) { console.error('v172', e); } finally { CALLA172 = false; SOLOBUENOS131 = false; const t = $('#toast'); if (!ya && t && /\bIA\b/.test(t.textContent)) t.style.display = 'none'; }
-  if (c.revIA !== a) { if (!p.mala) delete c.revIA.floja; const v = c.revIA.fotoId; c.revIA.fotoId = p.id; if (v !== p.id) c.fotos = c.fotos.filter(x => x.id !== v); if (c.revIA.rap) c.revPend = p; } else { const v = c.revPend?.id; if (v && v !== p.id) c.fotos = c.fotos.filter(x => x.id !== v); c.revPend = p; }
+  if (c.revIA !== a) { if (!p.mala) delete c.revIA.floja; const v = c.revIA.fotoId; c.revIA.fotoId = p.id; if (v !== p.id) c.fotos = c.fotos.filter(x => x.id !== v); if (repasa183(c.revIA)) c.revPend = p; } else { const v = c.revPend?.id; if (v && v !== p.id) c.fotos = c.fotos.filter(x => x.id !== v); c.revPend = p; }
   if (S.compras.includes(c)) guardar(); if (F === c) { pintarRev(); repintarFotos(); borrador108(); }
 }
 async function pendientes172() {
-  if (esSec() || F || Date.now() - num(localStorage.getItem('fr-rev-pend')) < 36e5) return; const L = S.compras.filter(c => c.revPend && !VIVA175.has(c.id) && (!c.revIA || libres131().length) && c.fecha >= masDias(HOY(), -5)); if (!L.length) return; localStorage.setItem('fr-rev-pend', String(Date.now()));
+  if (esSec() || F || Date.now() - num(localStorage.getItem('fr-rev-pend')) < 36e5) return; const L = S.compras.filter(c => c.revPend && !VIVA175.has(c.id) && (!c.revIA || libres131().length || puede183()) && c.fecha >= masDias(HOY(), -5)); if (!L.length) return; localStorage.setItem('fr-rev-pend', String(Date.now()));
   for (const c of L) { await repasa172(c); if (c.revPend) return; } localStorage.removeItem('fr-rev-pend'); render();
 }
 setTimeout(pendientes172, 12000); setInterval(pendientes172, 6e5);

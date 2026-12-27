@@ -8,13 +8,13 @@ const cj181 = n => `${n} ${n === 1 ? 'caja' : 'cajas'}`, fo181 = n => `${n} ${n 
 function corrige181() {   // cuánto corrige la planta a cada carga
   const M = {}; cargas().forEach(k => { const p = planta132(k); if (!p || p.b == null) return; const con = comprasDe(k).filter(c => okRev132(c.revIA) && !c.revIA.rap), kg = suma(con, kgNeto), kt = suma(comprasDe(k), kgNeto); if (!kt || kg / kt < .5) return; M[k.id] = acota181((p.b - suma(con, c => kgNeto(c) * n56(c.revIA.buena_pct)) / kg) / 2, -10, 10); }); return M;
 }
-function todos181() {
-  const M = corrige181(), h = HOY(), ini = masDias(h, -20);
+function todos181(per) {   // sin período: la calidad de toda la temporada y las cajas de las últimas 3 semanas, que es lo que se usa para decidir
+  const M = corrige181(), h = HOY(), ini = per === 'sem' ? lunes177(h) : per === 'mes' ? h.slice(0, 7) + '-01' : per === 'temp' ? '' : masDias(h, -20), corto = per === 'ult' || per === 'sem';
   const L = S.productores.map(p => {
-    const C = S.compras.filter(c => c.prodId === p.id && enTemporada(c) && kgNeto(c) > 0).sort((a, b) => a.fecha.localeCompare(b.fecha)); if (!C.length) return null;
-    const Q = C.filter(c => okRev132(c.revIA) && !c.revIA.rap).map(c => ({ c, f: c.fecha, k: kgNeto(c), b: acota181(n56(c.revIA.buena_pct) + (M[c.cargaId] || 0), 0, 100) })), kq = suma(Q, x => x.k), D = {};
+    const C = S.compras.filter(c => c.prodId === p.id && enTemporada(c) && kgNeto(c) > 0).sort((a, b) => a.fecha.localeCompare(b.fecha)); if (!C.length) return null; const uf = C[C.length - 1].fecha, en = f => per === 'ult' ? f === uf : f >= ini; if (per && !C.some(c => en(c.fecha))) return null;
+    const Q = C.filter(c => okRev132(c.revIA) && !c.revIA.rap && (!per || en(c.fecha))).map(c => ({ c, f: c.fecha, k: kgNeto(c), b: acota181(n56(c.revIA.buena_pct) + (M[c.cargaId] || 0), 0, 100) })), kq = suma(Q, x => x.k), D = {};
     Q.forEach(x => (x.c.revIA.defectos || []).forEach(d => { if (n56(d.pct) > 0) D[d.nombre] = (D[d.nombre] || 0) + n56(d.pct) * x.k / kq; }));
-    const R = C.filter(c => c.fecha >= ini), sem = R.length ? Math.max(1, (diasEntre(R[0].fecha, h) + 1) / 7) : 1;
+    const R = C.filter(c => en(c.fecha)), sem = R.length && !corto ? Math.max(1, (diasEntre(R[0].fecha, h) + 1) / 7) : 1;
     const P = cargas().filter(k => comprasDe(k).some(c => c.prodId === p.id)).map(planta132).filter(x => x && x.b != null);
     return { p, id: p.id, nom: nom142(p), C, Q, n: Q.length, b: Q.length ? Math.round(suma(Q, x => x.b * x.k) / kq) : null, firme: Q.length >= FIRME181, vistazo: C.filter(c => c.revIA && c.revIA.rap).length,
       D: Object.entries(D).map(([n, x]) => ({ n, x: Math.round(x) })).filter(d => d.x > 0).sort((a, b) => b.x - a.x), cj: Math.round(suma(R, c => num(c.bandejas)) / sem), kg: suma(R, kgNeto) / sem, pl: P.length ? { n: P.length, b: Math.round(suma(P, x => x.b) / P.length) } : null };
@@ -41,20 +41,23 @@ function gana181(L) {   // quién va primero en calidad, dicho con la seguridad 
   const u = A.at(-1).b; return { A, b: Q[0].b, r: u < Q[0].b ? `${u} a ${Q[0].b}%` : `${u}%`, f, t: A.length > 1 ? 'Van parejos en calidad' : f ? 'La mejor fruta es de' : 'Por ahora, la mejor es de', n: y181(A.map(x => x.nom)) };
 }
 
-let VE181 = 'b';
+let VE181 = 'b', PE181 = 'temp';
+const CU181 = { ult: 'en su última entrega', sem: 'esta semana', mes: 'a la semana, este mes', temp: 'a la semana' };
+function pe181(k) { PE181 = k; ve181(VE181); }
 const VISTA181 = [['b', 'Calidad'], ['cj', 'Cantidad'], ['nt', 'Las dos']];
 function ve181(k) { VE181 = k; const s = $('#sheetIn'), y = s.scrollTop; hoja181(); s.scrollTop = y; }
 function hoja181() {
-  if (esSec()) return; F = null; const k = VE181, T = todos181(), g = gana181(T), mx = Math.max(1, ...T.map(x => x.cj)), L = T.slice().sort((a, b) => (b[k] ?? -1) - (a[k] ?? -1) || b.cj - a.cj);
+  if (esSec()) return; F = null; const k = VE181, T = todos181(PE181), B = new Map((PE181 === 'temp' ? [] : todos181()).map(x => [x.id, x])), cu = CU181[PE181], cam = x => { const b = B.get(x.id); return x.b != null && b && b.n > x.n && Math.abs(x.b - b.b) >= 3 ? `${x.b > b.b ? 'Subió' : 'Bajó'} ${Math.abs(x.b - b.b)}, su temporada va en ${b.b}%` : ''; }, g = gana181(T), mx = Math.max(1, ...T.map(x => x.cj)), L = T.slice().sort((a, b) => (b[k] ?? -1) - (a[k] ?? -1) || b.cj - a.cj);
   const val = x => x[k] == null ? '<strong class="no">Sin foto</strong>' : k === 'b' ? `<strong class="${clsFruta(x.b)}">${x.b}%</strong>` : k === 'cj' ? `<strong>${x.cj}</strong>` : `<strong>${nota181(x.nt)}</strong>`;
-  const sub = x => k === 'cj' ? `${kg98(x.kg)} a la semana` : k === 'nt' ? (x.nt == null ? cj181(x.cj) + ' a la semana' : `${x.b}% buena, ${cj181(x.cj)}`) : x.b == null ? 'Sácale foto al recibir' : x.firme ? (x.D[0] ? x.D[0].n : fo181(x.n)) : `${fo181(x.n)}, puede cambiar`;
+  const sub = x => k === 'cj' ? `${kg98(x.kg)} ${cu}` : k === 'nt' ? (x.nt == null ? `${cj181(x.cj)} ${cu}` : `${x.b}% buena, ${cj181(x.cj)}`) : x.b == null ? 'Sácale foto al recibir' : cam(x) ? cam(x) : x.firme || PE181 !== 'temp' ? (x.D[0] ? x.D[0].n : fo181(x.n)) : `${fo181(x.n)}, puede cambiar`;
   const an = x => k === 'b' ? x.b || 0 : k === 'cj' ? x.cj / mx * 100 : ((x.nt || 1) - 1) / 6 * 100, l = x => k === 'b' ? x.lb : k === 'cj' ? x.lc : x.lt;
-  const top = L.filter(x => l(x) === 1), he = !T.length ? '' : k === 'b' ? (g ? `<small>${g.t}</small><b>${esc(g.n)}</b><span>${g.r} de fruta buena${g.f ? '' : ', con pocas fotos'}</span>` : '<small>Calidad</small><b>Faltan fotos</b><span>Saca una de la fruta al recibir</span>') : !top.length ? '<small>Las dos juntas</small><b>Faltan fotos</b>' : k === 'cj' ? `<small>Quien más te trae</small><b>${esc(y181(top.map(x => x.nom)))}</b><span>${cj181(top[0].cj)} a la semana, en las últimas 3 semanas</span>` : `<small>Quien más te conviene</small><b>${esc(y181(top.map(x => x.nom)))}</b><span>Nota ${nota181(top[0].nt)} de 7${top.every(x => x.firme) ? '' : ', con pocas fotos todavía'}</span>`;
-  hoja(`<h3 id="me181">Quién trae la mejor fruta</h3>${!T.length ? '<p class="empty">Cuando anotes compras con foto de la fruta, aquí ves quién trae la mejor.</p>' : `
+  const top = L.filter(x => l(x) === 1), he = !T.length ? '<small>Sin entregas</small><b>Nadie todavía</b><span>Mira el mes o la temporada</span>' : k === 'b' ? (g ? `<small>${g.t}</small><b>${esc(g.n)}</b><span>${g.r} de fruta buena${g.f ? '' : ', con pocas fotos'}</span>` : '<small>Calidad</small><b>Faltan fotos</b><span>Saca una de la fruta al recibir</span>') : !top.length ? '<small>Las dos juntas</small><b>Faltan fotos</b>' : k === 'cj' ? `<small>Quien más te trae</small><b>${esc(y181(top.map(x => x.nom)))}</b><span>${cj181(top[0].cj)} ${cu}</span>` : `<small>Quien más te conviene</small><b>${esc(y181(top.map(x => x.nom)))}</b><span>Nota ${nota181(top[0].nt)} de 7${top.every(x => x.firme) ? '' : ', con pocas fotos todavía'}</span>`;
+  hoja(`<h3 id="me181">Quién trae la mejor fruta</h3>${!S.compras.length ? '<p class="empty">Cuando anotes compras con foto de la fruta, aquí ves quién trae la mejor.</p>' : `
    <div class="seg se181" role="group" aria-label="Ordenar por">${VISTA181.map(([a, t]) => `<button type="button" class="${a === k ? 'on' : ''}" aria-pressed="${a === k}" onclick="ve181('${a}')">${t}</button>`).join('')}</div>
+   <div class="seg se181 pe181" role="group" aria-label="Período">${PERS177.map(([a, t]) => `<button type="button" class="${a === PE181 ? 'on' : ''}" aria-pressed="${a === PE181}" onclick="pe181('${a}')">${t}</button>`).join('')}</div>
    <div class="he181">${he}</div>
    <div class="card li181">${L.map(x => `<button type="button" data-pid="${x.id}" onclick="de181('${x.id}')"><em>${l(x) ?? ''}</em>${cara142(x.p)}<span><b>${esc(x.p.nombre.trim())}</b><small>${sub(x)}</small></span>${val(x)}<i class="${k === 'b' && x.b != null ? clsFruta(x.b) : ''}"><u style="width:${an(x)}%"></u>${k === 'b' ? `<s style="left:${MIN_IQF}%"></s>` : ''}</i></button>`).join('')}</div>
-   <p class="sub">${k === 'b' ? `La raya es el ${MIN_IQF}% que pide la planta. Hasta 3 puntos de diferencia es un empate.` : k === 'cj' ? 'Cajas por semana, contando desde su primera entrega.' : 'La calidad vale un poco más que la cantidad.'} Míralo a solas.</p>
+   <p class="sub">${k === 'b' ? `La raya es el ${MIN_IQF}% que pide la planta. Hasta 3 puntos de diferencia es un empate.` : k === 'cj' ? `Cajas ${cu}.` : 'La calidad vale un poco más que la cantidad.'} ${PE181 === 'temp' ? 'La temporada es la que vale para decidir un precio.' : 'Sirve para ver si alguien cambió. Para decidir un precio, mira la temporada.'} Míralo a solas.</p>
    <button class="btn p" onclick="quien116()">Me pidieron más precio</button>`}<button class="btn" onclick="cerrar()">Cerrar</button>`);
 }
 function de181(pid) {
@@ -91,8 +94,8 @@ detalle116 = (_d => function (pid) {
 render = (_r => function () {
   const r = _r.apply(this, arguments); try {
     if (esSec()) return r; const m = document.querySelector('#app main'); if (!m || m.querySelector('.me181')) return r;
-    if (vista === 'comprar' && S.compras.length) { const a = m.querySelector('.btn.av177'); a?.insertAdjacentHTML('beforebegin', '<button type="button" class="btn av177 me181" onclick="VE181=\'b\';hoja181()">Quién trae la mejor fruta</button>'); }
-    else if (vista === 'inicio') { const c = m.querySelector('.pr116'), g = c && gana181(todos181()); if (g) (c.querySelector('.cj93-h') || c).insertAdjacentHTML('afterend', `<button type="button" class="me181 in181" onclick="VE181='b';hoja181()"><small>${g.A.length > 1 ? 'Van parejos en calidad' : g.f ? 'La mejor fruta' : 'La mejor fruta, por ahora'}</small><b>${esc(g.n)}</b><span>${g.r}</span></button>`); }
+    if (vista === 'comprar' && S.compras.length) { const a = m.querySelector('.btn.av177'); a?.insertAdjacentHTML('beforebegin', '<button type="button" class="btn av177 me181" onclick="VE181=\'b\';PE181=\'temp\';hoja181()">Quién trae la mejor fruta</button>'); }
+    else if (vista === 'inicio') { const c = m.querySelector('.pr116'), g = c && gana181(todos181()); if (g) (c.querySelector('.cj93-h') || c).insertAdjacentHTML('afterend', `<button type="button" class="me181 in181" onclick="VE181='b';PE181='temp';hoja181()"><small>${g.A.length > 1 ? 'Van parejos en calidad' : g.f ? 'La mejor fruta' : 'La mejor fruta, por ahora'}</small><b>${esc(g.n)}</b><span>${g.r}</span></button>`); }
   } catch (e) { console.error('v181', e); } return r;
 })(render);
 
@@ -120,7 +123,7 @@ const pre181 = _f => function (q) { try { const r = sabe181(q); if (r) return r;
 exacto148 = pre181(exacto148); local101 = pre181(local101); sabe165 = pre181(sabe165);
 
 document.head.insertAdjacentHTML('beforeend', `<style id="css181">
-.se181{display:grid!important;grid-template-columns:repeat(3,1fr);margin:0 0 12px!important}.he181{padding:6px 2px 16px}.he181 small,.he181 span{display:block;font-size:16px;color:var(--tx2)}.he181 b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.03em;margin:3px 0 5px}
+.pe181.se181{grid-template-columns:repeat(4,1fr)!important}.pe181.se181 button{padding-left:2px!important;padding-right:2px!important;min-width:0;font-size:15px}.se181{display:grid!important;grid-template-columns:repeat(3,1fr);margin:0 0 12px!important}.he181{padding:6px 2px 16px}.he181 small,.he181 span{display:block;font-size:16px;color:var(--tx2)}.he181 b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.03em;margin:3px 0 5px}
 .li181{padding:4px 16px;margin:0 0 12px}.li181 button{display:grid;grid-template-columns:18px 42px 1fr auto;gap:8px 10px;align-items:center;width:100%;padding:13px 0;border:0;border-top:1px solid color-mix(in srgb,var(--tx) 13%,transparent);background:none;color:var(--tx);font:inherit;text-align:left;cursor:pointer}.li181 button:first-child{border-top:0}.li181 em{font-style:normal;font-size:18px;font-weight:700;color:var(--tx2);text-align:center}.li181 .ca142{width:42px;height:42px;font-size:15px}.li181 span b{display:block;font-size:17px;line-height:1.2}.li181 small{display:block;font-size:14px;line-height:1.3;color:var(--tx2)}.li181 strong{font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.li181 strong.no{font-size:15px;letter-spacing:0;color:var(--tx2)}
 .li181 button>i:last-child{grid-column:1/-1;display:block;position:relative;height:9px;border-radius:5px;background:color-mix(in srgb,var(--tx) 12%,transparent)}.li181 u,.df181 u{display:block;height:100%;border-radius:5px;background:var(--ac)}.li181 .bien u{background:var(--ok)}.li181 .reg u{background:var(--warn,#d99a1e)}.li181 .mal u{background:var(--bad)}.li181 s{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;border-radius:2px;background:var(--tx)}
 #sheetIn .li181 strong.bien,.de181 b.bien,.fe181 b.bien{color:var(--ok)}#sheetIn .li181 strong.reg,.de181 b.reg{color:var(--warn,#d99a1e)}#sheetIn .li181 strong.mal,.de181 b.mal{color:var(--bad)}

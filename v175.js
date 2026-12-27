@@ -57,7 +57,7 @@ editCompra = (_e => function (cid) {
 // ---------- Guardas al tiro y el porcentaje aparece solo ----------
 const VIVA175 = new Set();   // compras con la foto mirándose ahora
 const rango175 = r => { const b0 = n56(r?.buena_pct); if (b0 == null || r.es_frambuesa === false) return ''; const b = Math.max(0, Math.min(100, b0 + (r.v === 131 ? aj131() : 0))), a = r.an || 0; return a ? `${Math.round(Math.max(0, b - a))} a ${Math.round(Math.min(100, b + a))}%` : `${Math.round(b)}%`; };
-const fruta175 = c => c.revIA ? (rango175(c.revIA) ? c.revIA.rap ? { t: `Primer vistazo ${rango175(c.revIA)}`, c: '' } : { t: `Fruta buena ${rango175(c.revIA)}`, c: clsFruta(n56(c.revIA.buena_pct)) } : { t: 'No parece frambuesa', c: 'mal' }) : VIVA175.has(c.id) ? { t: 'Mirando la fruta', c: 'va' } : c.revPend ? { t: 'Análisis pendiente', c: '' } : null;
+const fruta175 = c => c.revIA ? (rango175(c.revIA) ? c.revIA.rap ? { t: `Primer vistazo ${rango175(c.revIA)}`, c: '' } : { t: `Fruta buena ${rango175(c.revIA)}`, c: clsFruta(n56(c.revIA.buena_pct)) } : { t: 'No parece frambuesa', c: 'mal' }) : VIVA175.has(c.id) ? { t: 'Mirando la fruta', c: 'va' } : c.revPend ? { t: typeof cola183 === 'function' && cola183()[c.revPend.id] ? 'Se mira en la nube' : 'Análisis pendiente', c: '' } : null;
 const chapa175 = c => { const x = fruta175(c); return x ? `<div class="ch175 ${x.c}">${x.c === 'va' ? '<i></i>' : ''}${x.t}</div>` : ''; };
 function llega175(yo) {   // la compra guardada puede ser otra copia: el resultado se pasa por su número, no por el objeto
   const c = S.compras.find(x => x.id === yo.id); if (!c) return; let n = 0;
