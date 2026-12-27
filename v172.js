@@ -18,7 +18,7 @@ const fila172 = (k, t) => { const id0 = foto170(k); return `<div class="ft172">$
 // El resultado sale en el mismo botón, para que el vale no se corra mientras lo copia. El detalle queda más abajo
 function txt172() {
   const m = $('#revRes .ma131>b')?.textContent.match(/salió (.+)$/), r = F?.revIA; if ($('#revRes .rv-esp')) return 'Mirando la fruta'; if (m) return `Salió ${m[1]}, repítela`; if (!r) return F?.revPend ? 'Foto guardada' : 'Foto a la fruta';
-  if (r.es_frambuesa === false) return 'No parece frambuesa'; const b = n56(r.buena_pct), a = r.an || 0; return b == null ? 'Foto a la fruta' : `Buena: ${Math.max(0, b - a)} a ${Math.min(100, b + a)}%`;
+  if (r.es_frambuesa === false) return 'No parece frambuesa'; return rango175(r) ? `Buena: ${rango175(r)}` : 'Foto a la fruta';
 }
 const ffruta172 = () => { if (F && $('#ffruta172')) pon172($('#ffruta172'), fila172('fruta', txt172())); };
 
@@ -116,7 +116,7 @@ async function repasa172(c, ya) {   // mira de nuevo la foto guardada de una com
   if (S.compras.includes(c)) guardar(); if (F === c) { pintarRev(); repintarFotos(); borrador108(); }
 }
 async function pendientes172() {
-  if (esSec() || F || Date.now() - num(localStorage.getItem('fr-rev-pend')) < 36e5) return; const L = S.compras.filter(c => c.revPend && c.fecha >= masDias(HOY(), -5)); if (!L.length) return; localStorage.setItem('fr-rev-pend', String(Date.now()));
+  if (esSec() || F || Date.now() - num(localStorage.getItem('fr-rev-pend')) < 36e5) return; const L = S.compras.filter(c => c.revPend && !VIVA175.has(c.id) && c.fecha >= masDias(HOY(), -5)); if (!L.length) return; localStorage.setItem('fr-rev-pend', String(Date.now()));
   for (const c of L) { await repasa172(c); if (c.revPend) return; } localStorage.removeItem('fr-rev-pend'); render();
 }
 setTimeout(pendientes172, 12000); setInterval(pendientes172, 6e5);

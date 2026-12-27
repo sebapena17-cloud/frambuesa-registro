@@ -88,12 +88,12 @@ revisarFruta = async function (file, igual) {
   tic(); const iv = setInterval(tic, 1000);
   try {
     const W = i.width, H = i.height, w = Z.w / 2, h = Z.h / 2, d = corte131(i, 0, 0, W, H, Math.min(1600, Math.max(W, H)), .75), Q = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) => { const x = Z.x + a * w, y = Z.y + b * h; return { ox: x / W * 1000, oy: y / H * 1000, sx: w / W, sy: h / H, d: corte131(i, x, y, w, h, 1400, .85) }; }); URL.revokeObjectURL(u);
-    const k = 'f' + id(); await fotoGuardar(k, d); (yo.fotos ||= []).push({ id: k, tipo: 'Fruta', ts: new Date().toISOString() }); if (F === yo) repintarFotos();
+    const k = 'f' + id(); await fotoGuardar(k, d); (yo.fotos ||= []).push({ id: k, tipo: 'Fruta', ts: new Date().toISOString() }); yo.revPend = { id: k, ...(igual ? { mala: 1 } : {}) }; if (S.compras.includes(yo)) guardar(); if (F === yo) repintarFotos();
     const mira = async par => { const t = await Promise.race([ia131([{ text: PROMPT131 }, ...par.map(q => ({ inline_data: { mime_type: 'image/jpeg', data: q.d.split(',')[1] } }))]), new Promise((_, no) => setTimeout(() => no(new Error('lenta')), 110000))]); const r = JSON.parse(String(t).replace(/^```json\s*|```$/g, '') || '{}'), L = (r.partes || []).slice(0, 4); if (L.length !== 4) throw new Error('lenta'); return { c: r.consejo || '', P: L.map((p, n) => ({ ...suma131(p), ox: par[n].ox, oy: par[n].oy, sx: par[n].sx, sy: par[n].sy })) }; };
     const x = await mira(Q), r = junta131(x.P, 0);
     r.consejo = x.c; r.fotoId = k; r.ts = new Date().toISOString(); if (igual) r.floja = 1; if (Z.sombra) { r.sombra = 1; r.an = Math.max(8, r.an || 0); } yo.revIA = r;
-    try { sonar(r.es_frambuesa !== false && r.buena_pct >= 60 ? 'ok' : 'error'); } catch { } if (F !== yo) { if (S.compras.includes(yo)) guardar(); toast('La revisión de la fruta quedó lista'); }
-  } catch (e) { toast(e.message === 'lenta' ? 'La IA se demoró mucho. La foto quedó guardada, prueba de nuevo en un rato.' : e instanceof SyntaxError ? 'La IA respondió mal. Prueba de nuevo.' : ['limite', 'ocupada'].includes(e.message) ? 'La IA está llena por ahora. La foto quedó guardada: guarda el vale igual y prueba más rato.' : msgError(e)); } finally { clearInterval(iv); }
+    try { sonar(r.es_frambuesa !== false && r.buena_pct >= 60 ? 'ok' : 'error'); } catch { } if (F !== yo) { if (S.compras.includes(yo)) guardar(); }
+  } catch (e) { toast(e.message === 'lenta' ? 'La IA se demoró mucho. La foto quedó guardada y se revisa sola más rato.' : e instanceof SyntaxError ? 'La IA respondió mal. Prueba de nuevo.' : ['limite', 'ocupada'].includes(e.message) ? 'La IA está llena por ahora. La foto quedó guardada y se revisa sola más rato.' : msgError(e)); } finally { clearInterval(iv); }
   if (F === yo) pintarRev();
 };
 
