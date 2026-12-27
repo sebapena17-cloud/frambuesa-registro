@@ -103,7 +103,7 @@ async function pend176() {
   if (esSec() || F || CALLA172 || !navigator.onLine || !libres131().length || Date.now() - num(localStorage.getItem('fr-mz-pend')) < 36e5) return;
   const k = orden176().find(x => x.fecha >= masDias(HOY(), -5) && ((x.mz || {}).fotos || [])[0] && (!x.mz.rev || x.mz.rev.rap) && !MZ132[x.id]); if (!k) return;
   localStorage.setItem('fr-mz-pend', String(Date.now())); const f = k.mz.fotos[0], d = await fotoLeer(f.id); if (!d || F) return;
-  const m = { fotos: [] }, file = new File([await (await fetch(d)).blob()], 'fruta.jpg', { type: 'image/jpeg' }); let q; MZ132[k.id] = 1; CALLA172 = true; SOLOBUENOS131 = !!k.mz.rev;
+  const m = { fotos: [], revPend: { id: f.id } }, file = new File([await (await fetch(d)).blob()], 'fruta.jpg', { type: 'image/jpeg' }); let q; MZ132[k.id] = 1; CALLA172 = true; SOLOBUENOS131 = !!k.mz.rev;
   try { const f0 = F; try { F = m; q = revisarFruta(file, true); } finally { F = f0; } await q; } catch (e) { console.error('v176', e); } finally { delete MZ132[k.id]; CALLA172 = false; SOLOBUENOS131 = false; }
   if (!m.revIA) return; m.revIA.fotoId = f.id; delete m.revIA.floja; k.mz.rev = m.revIA; guarda132(k); if (!F) $('#sheet.on #an176') ? hojaAn176(k.id) : $('#sheet.on') || render();
 }
