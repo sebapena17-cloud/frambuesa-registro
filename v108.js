@@ -36,15 +36,8 @@ function armar108() {
   box.innerHTML = `<div class="foto108"><h3 id="nom108"></h3></div>
   <section class="rom108"><label class="pan108" for="f_bruto"><small>Peso con cajas</small><span id="lcd108"></span><i id="cur108"></i></label><div id="cj108"></div></section>
   <div id="av108"></div>
-  <section class="vale108"><div class="h"><b>VALE <i>POR</i></b><label>N° <span id="fol108"></span></label></div>
-   <div class="l nm"><b class="mano" id="v0"></b></div>
-   <div class="l"><span class="mano">Cajas</span><b class="mano" id="v1"></b></div>
-   <div class="l"><span class="mano">Kilos brutos</span><b class="mano" id="v2"></b></div>
-   <div class="l raya"><span class="mano">Descuento</span><b class="mano" id="v3"></b></div>
-   <div class="l f"><span class="mano">Kilos netos</span><b class="mano" id="v4"></b></div>
-   <div class="l pr raya"><span class="mano">Precio</span><span id="pre108"></span></div>
-   <div class="l t"><span class="mano">Total</span><b class="mano" id="v5"></b></div>
-   <div class="d" id="v6"></div></section>
+  <section class="vale108">${papel186({ fol: '<span id="fol108"></span>', nom: '<b id="v0"></b>', cj: '<b id="v1"></b>', br: '<b id="v2"></b>', de: '<b id="v3"></b>', ne: '<b id="v4"></b>', pre: '<span id="pre108"></span>', tot: '<b id="v5"></b>' })}</section>
+  <div class="d" id="v6" hidden></div>
   <div id="pdef108"></div>
   <section class="blq108" id="b-vale"><h4>Foto del vale</h4></section>
   <section class="blq108" id="b-pes"><h4>Pesar por partes</h4></section>
@@ -100,9 +93,9 @@ function pinta108() {
   const db = $('#deboBox'); if (db && !$('#b-vac').contains(db)) ($('#b-vac h4') || $('#b-vac summary')).after(db);
   const w = (k, t) => { const e = $('#' + k); if (e.textContent !== t) { e.textContent = t; } };
   const r2 = x => Math.round(x * 100) / 100, dec = Math.max(1, ...[br, pc, neto].map(x => (String(r2(x)).split('.')[1] || '').length)), k2 = x => r2(x).toLocaleString('es-CL', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + ' Kg'; // la resta tiene que dar exacta en el papel, con las comas una bajo la otra
-    w('v0', ok ? (p.completo || p.nombre).trim().split(/\s+/).slice(0, 2).join(' ') : ''); w('v1', n ? String(n) : ''); w('v2', br ? k2(br) : ''); w('v3', n ? '− ' + k2(pc) : ''); w('v4', br && neto > 0 ? k2(neto) + (des ? ` menos ${des}%` : '') : '');
-  w('v5', br && neto > 0 && num(F.precio) ? clp(totalCompra(F)).replace('$', '$ ') : num(F.precio) ? '' : 'Por definir');
-  const d = String(F.fecha || '').split('-'); w('v6', `Día ${+d[2] || ''}   Mes ${+d[1] || ''}   Año ${(d[0] || '').slice(2)}`);
+    w('v0', ok ? nom186(p) : ''); w('v1', n ? `${n} ${n === 1 ? 'caja' : 'cajas'}` : ''); w('v2', br ? k2(br) : ''); w('v3', n ? '− ' + k2(pc) : ''); w('v4', br && neto > 0 ? k2(neto) + (des ? ` menos ${des}%` : '') : '');
+  w('v5', br && neto > 0 && num(F.precio) ? clp(totalCompra(F)) : num(F.precio) ? '' : 'Por definir');
+  const d = String(F.fecha || '').split('-'); ['d186', 'm186', 'a186'].forEach((k, i) => w(k, [+d[2] || '', +d[1] || '', (d[0] || '').slice(2)][i] + ''));
   // Avisos que importan, a la vista
   const A = [];
   if (br && n && pc >= br) A.push('Las cajas pesan más que el total. Revisa el peso o cuántas cajas son.');

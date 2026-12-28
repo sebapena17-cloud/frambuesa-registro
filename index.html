@@ -11172,15 +11172,8 @@ function armar108() {
   box.innerHTML = `<div class="foto108"><h3 id="nom108"></h3></div>
   <section class="rom108"><label class="pan108" for="f_bruto"><small>Peso con cajas</small><span id="lcd108"></span><i id="cur108"></i></label><div id="cj108"></div></section>
   <div id="av108"></div>
-  <section class="vale108"><div class="h"><b>VALE <i>POR</i></b><label>N° <span id="fol108"></span></label></div>
-   <div class="l nm"><b class="mano" id="v0"></b></div>
-   <div class="l"><span class="mano">Cajas</span><b class="mano" id="v1"></b></div>
-   <div class="l"><span class="mano">Kilos brutos</span><b class="mano" id="v2"></b></div>
-   <div class="l raya"><span class="mano">Descuento</span><b class="mano" id="v3"></b></div>
-   <div class="l f"><span class="mano">Kilos netos</span><b class="mano" id="v4"></b></div>
-   <div class="l pr raya"><span class="mano">Precio</span><span id="pre108"></span></div>
-   <div class="l t"><span class="mano">Total</span><b class="mano" id="v5"></b></div>
-   <div class="d" id="v6"></div></section>
+  <section class="vale108">${papel186({ fol: '<span id="fol108"></span>', nom: '<b id="v0"></b>', cj: '<b id="v1"></b>', br: '<b id="v2"></b>', de: '<b id="v3"></b>', ne: '<b id="v4"></b>', pre: '<span id="pre108"></span>', tot: '<b id="v5"></b>' })}</section>
+  <div class="d" id="v6" hidden></div>
   <div id="pdef108"></div>
   <section class="blq108" id="b-vale"><h4>Foto del vale</h4></section>
   <section class="blq108" id="b-pes"><h4>Pesar por partes</h4></section>
@@ -11236,9 +11229,9 @@ function pinta108() {
   const db = $('#deboBox'); if (db && !$('#b-vac').contains(db)) ($('#b-vac h4') || $('#b-vac summary')).after(db);
   const w = (k, t) => { const e = $('#' + k); if (e.textContent !== t) { e.textContent = t; } };
   const r2 = x => Math.round(x * 100) / 100, dec = Math.max(1, ...[br, pc, neto].map(x => (String(r2(x)).split('.')[1] || '').length)), k2 = x => r2(x).toLocaleString('es-CL', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + ' Kg'; // la resta tiene que dar exacta en el papel, con las comas una bajo la otra
-    w('v0', ok ? (p.completo || p.nombre).trim().split(/\s+/).slice(0, 2).join(' ') : ''); w('v1', n ? String(n) : ''); w('v2', br ? k2(br) : ''); w('v3', n ? '− ' + k2(pc) : ''); w('v4', br && neto > 0 ? k2(neto) + (des ? ` menos ${des}%` : '') : '');
-  w('v5', br && neto > 0 && num(F.precio) ? clp(totalCompra(F)).replace('$', '$ ') : num(F.precio) ? '' : 'Por definir');
-  const d = String(F.fecha || '').split('-'); w('v6', `Día ${+d[2] || ''}   Mes ${+d[1] || ''}   Año ${(d[0] || '').slice(2)}`);
+    w('v0', ok ? nom186(p) : ''); w('v1', n ? `${n} ${n === 1 ? 'caja' : 'cajas'}` : ''); w('v2', br ? k2(br) : ''); w('v3', n ? '− ' + k2(pc) : ''); w('v4', br && neto > 0 ? k2(neto) + (des ? ` menos ${des}%` : '') : '');
+  w('v5', br && neto > 0 && num(F.precio) ? clp(totalCompra(F)) : num(F.precio) ? '' : 'Por definir');
+  const d = String(F.fecha || '').split('-'); ['d186', 'm186', 'a186'].forEach((k, i) => w(k, [+d[2] || '', +d[1] || '', (d[0] || '').slice(2)][i] + ''));
   // Avisos que importan, a la vista
   const A = [];
   if (br && n && pc >= br) A.push('Las cajas pesan más que el total. Revisa el peso o cuántas cajas son.');
@@ -13852,11 +13845,12 @@ fichaProd = function (pid) {
   const precio = num(p.precio) || num(C[0] && C[0].precio), P = []; C.slice().reverse().forEach(c => { if (num(c.precio) && (!P.length || P[P.length - 1].p !== num(c.precio))) P.push({ p: num(c.precio), f: c.fecha }); });
   const ant = P.filter(x => x.p !== precio).pop(), sube = ant ? precio - ant.p : 0, pagos = gruposPagos().filter(g => g.pid === pid).slice(0, 5);
   const k = (t, v, s, f, c) => `<${f ? 'button type="button"' : 'div'} class="k142" ${f ? `onclick="${f}"` : ''}><small>${t}</small><b class="${c || ''}">${v}</b><span>${s}</span></${f ? 'button' : 'div'}>`;
-  const falta = sec ? [] : [!n && ['Poner su teléfono', `tel111('${pid}')`], !p.ubic && ['Marcar dónde vive', `editProd('${pid}')`], !p.rut && ['Poner su RUT', `editProd('${pid}')`]].filter(Boolean);
+  const falta = sec ? [] : [!n && ['Poner su teléfono', `tel111('${pid}')`], !p.ubic && ['Marcar dónde vive', `editProd('${pid}')`], falta117(p) && ['Poner su nombre y RUT', `anota186('${pid}')`]].filter(Boolean);
   const msj = n && !sec ? [['¿Tiene fruta?', `Hola ${nom142(p)}, ¿tiene frambuesa para mañana? Paso a buscarla.`], debe >= 10 && ['Avisarle del pago', `Hola ${nom142(p)}, le cuento que le tengo anotados ${clp(debe)} por la fruta. ${toca ? 'Se los pago hoy.' : `Se los pago el ${tNom(masDias(lunes(HOY()), 7))}.`}`], cj && ['Pedirle mis cajas', `Hola ${nom142(p)}, según mis registros tiene ${cj} cajas mías. ¿Me las puede tener listas para la próxima pasada? Gracias.`]].filter(Boolean) : [];
   hoja(`<div class="fi142" data-pid="${pid}"><header>${cara142(p)}<div><h3>${esc(p.nombre.trim())}</h3>${p.sector ? `<small>${esc(p.sector)}</small>` : ''}</div></header>
    <p class="es142 ${e.c}">${e.t}</p>
    ${sec ? '' : `<div class="ac142"><button type="button" class="p" onclick="recibe141('${pid}')">Recibir</button>${n ? `<a href="tel:${n}">Llamar</a>` : ''}<button type="button" onclick="dejar98('${pid}',0)">Dejar cajas</button></div>`}
+   <button type="button" class="vd186" onclick="datos186('${pid}')"><span><b>Ver sus datos</b><small>${falta117(p) ? 'Falta su nombre completo y RUT' : 'Nombre completo, RUT y contacto'}</small></span><i aria-hidden="true"></i></button>
    ${C.length ? `<section class="cd142"><small>Esta temporada</small><h2>${kg98(suma(C, kgNeto))}</h2>${barras142(C)}</section>` : ''}
    <div class="gr142">${k('Le debes', debe >= 10 ? clp(debe) : 'Nada', debe >= 10 ? (toca ? 'Ya toca pagarle' : `Se paga el ${tNom(masDias(lunes(HOY()), 7))}`) : 'Está al día', '', debe >= 10 && toca ? 'mal' : debe < 10 ? 'ok' : '')}
     ${k('Cajas tuyas', cj, suyas ? `Tú le debes ${suyas}` : cj ? 'Las tiene en su casa' : 'No tiene ninguna', sec ? '' : `hojaProd98('${pid}')`)}
@@ -15983,7 +15977,7 @@ PANT146.dato = (([n, f]) => [n, o => { const h = f(o), t = pinta162(o?.r?.tira);
 hila134 = (_h => function (j) { const h = _h.apply(this, arguments), t = j.lista && j.r153?.tira; return t ? h.replace('<p class="p101">', m => pinta162(t) + m) : h; })(hila134);
 document.head.insertAdjacentHTML('beforeend', `<style>.ti162{display:flex;align-items:flex-end;gap:5px;margin:14px 0 6px}.ti162 span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0}.ti162 i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:#4A90E2}.ti162 em{font-style:normal;font-size:12.5px;font-weight:700}.ti162 small{font-size:12.5px;opacity:.75}</style>`);
 // ---------- La app se actualiza sola al abrirla ----------
-const VER162 = '238';
+const VER162 = '239';
 const libre162 = () => !R146 && !F && !$('#sheet')?.classList.contains('on') && !$('#sala134') && !$('#chat101') && !(typeof VIAJE !== 'undefined' && VIAJE) && !NB.sucio && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
 async function nueva162() {
   const t = Date.now(); try {
@@ -17486,10 +17480,9 @@ situ166 = (_s => function (raw) { try { if (sabe171(raw)) return null; } catch (
 // ---------- El vale, también en el cuaderno: una línea por dato y la resta a la vista ----------
 valeGuiaHTML = function () {
   if (!F) return ''; const n = num(F.bandejas), br = num(F.bruto), pc = n * num(F.tara), neto = kgNeto(F), des = num(F.desc), d = String(F.fecha || '').split('-'), r2 = x => Math.round(x * 100) / 100;
-  const dec = Math.max(1, ...[br, pc, neto].map(x => (String(r2(x)).split('.')[1] || '').length)), k = x => r2(x).toLocaleString('es-CL', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + ' Kg', l = (a, b, c) => `<div class="v171 ${c || ''}"><span>${a}</span><b>${b}</b></div>`;
-  return `<div class="vguia"><small>Así llenas el vale</small><div class="h"><b>VALE POR</b><span>N° ${String(Math.round(num(F.folio)) || '').padStart(2, '0')}</span></div><div class="nm171">${esc((prod(F.prodId)?.nombre || '').trim())}</div>
-   ${l('Cajas', n || 0)}${l('Kilos brutos', k(br))}${l('Descuento', '− ' + k(pc), 'raya')}${l('Kilos netos', k(neto) + (des ? ` menos ${des}%` : ''), 'f')}${l('Precio', num(F.precio) ? clp(num(F.precio)).replace('$', '$ ') : 'Por definir', 'raya')}${l('Total', num(F.precio) ? clp(totalCompra(F)).replace('$', '$ ') : 'Por definir', 't')}
-   <div class="p"><span>Día ${d[2] || ''}  Mes ${d[1] || ''}  Año ${(d[0] || '').slice(2)}</span><span>Firma</span></div></div>`;
+  const dec = Math.max(1, ...[br, pc, neto].map(x => (String(r2(x)).split('.')[1] || '').length)), k = x => r2(x).toLocaleString('es-CL', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + ' Kg';
+  const P = prod(F.prodId), b = t => `<b>${t}</b>`;
+  return `<div class="vguia pap186"><small>Así llenas el vale</small>${papel186({ fol: String(Math.round(num(F.folio)) || '').padStart(2, '0'), nom: b(esc(nom186(P))), cj: b(`${n || 0} ${n === 1 ? 'caja' : 'cajas'}`), br: b(k(br)), de: b('− ' + k(pc)), ne: b(k(neto) + (des ? ` menos ${des}%` : '')), pre: num(F.precio) ? b(clp(num(F.precio))) : '', tot: b(num(F.precio) ? clp(totalCompra(F)) : 'Por definir'), dia: [+d[2] || '', +d[1] || '', (d[0] || '').slice(2)] })}</div>`;
 };
 document.head.insertAdjacentHTML('beforeend', `<style>
 #sheet.rec108 .vale108 span.mano{font-size:23px}#sheet.rec108 .vale108 .l b.mano{font-size:25px}#sheet.rec108 .vale108 .f b.mano{font-size:26px}#sheet.rec108 .vale108 .t b.mano{font-size:33px}#sheet.rec108 .vale108 .l{gap:8px}.vale108 .l b.mano{white-space:nowrap}.vale108 .raya{border-bottom:2.5px solid #24428F!important}#sheet.rec108 .vale108 .l{min-height:38px}#sheet.rec108 .vale108 .l.nm{min-height:36px}.vale108 .nm b.mano{font-size:25px;text-align:left;overflow:hidden;text-overflow:ellipsis}.vale108 .nm:has(#v0:empty){display:none}.vale108 .t{border-bottom:0!important}
@@ -18841,6 +18834,64 @@ V.caja = (_c => function () {
 })(V.caja);
 
 //# sourceURL=v185.js
+</script><script>
+'use strict';
+// v186: (1) el vale de la app tiene las mismas 5 líneas que el talonario Torre, con lo que va en cada una; abajo día, mes, año y firma en sus casillas.
+// (2) "Ver sus datos" en la ficha del productor: nombre completo, RUT y contacto, para copiar o corregir.
+// 1 nombre | 2 cajas y kilos brutos | 3 descuento | 4 kilos netos | 5 precio y total. La resta queda una cifra bajo la otra.
+// En el vale va el primer nombre y el primer apellido, aunque esté anotado con los cuatro
+const nom186 = p => { const w = String(p?.completo || p?.nombre || '').trim().split(/\s+/); return w.length > 3 ? `${w[0]} ${w[w.length - 2]}` : w.join(' '); };
+function papel186({ fol, nom, cj, br, de, ne, pre, tot, dia }) {
+  const D = dia || ['', '', ''], c = (t, id, v) => `<span><small>${t}</small><b id="${dia ? '' : id}">${v}</b></span>`.replace(' id=""', '');
+  return `<div class="h186"><b>VALE <i>POR</i></b><label>N° ${fol}</label></div>
+   <div class="p186"><div class="r186">${nom}</div>
+    <div class="r186"><span>${cj}</span><span class="k186"><em>Kilos brutos</em>${br}</span></div>
+    <div class="r186"><span class="k186"><em>Descuento</em>${de}</span></div>
+    <div class="r186 s186"><span class="k186"><em>Kilos netos</em>${ne}</span></div>
+    <div class="r186 t186"><span><em>Precio</em>${pre}</span><span><em>Total</em>${tot}</span></div>
+    <div class="f186">${c('DÍA', 'd186', D[0])}${c('MES', 'm186', D[1])}${c('AÑO', 'a186', D[2])}<span class="fi"><small>FIRMA</small></span></div></div>`;
+}
+
+// ---------- Los datos del productor ----------
+const cam186 = p => [['Nombre completo', p.completo || ''], ['RUT', p.rut ? rutLindo117(p.rut) : ''], ['Teléfono', p.tel || ''], ['Sector', p.sector || ''], ['Le pagas en', p.pago || ''], ['Banco', p.banco || ''], ['Tipo de cuenta', p.tipoCta || ''], ['Número de cuenta', p.nCta || ''], ['Correo', p.correo || '']];
+function datos186(pid) {
+  const p = S.productores.find(x => x.id === pid); if (!p) return; const sec = esSec();
+  const L = cam186(p).map(([t, v], i) => ({ t, v: String(v).trim(), i })).filter(x => x.v || x.i < 3);
+  hoja(`<div class="fi142 da186"><header>${cara142(p)}<div><h3>Datos de ${esc(nom142(p))}</h3></div></header>
+   <div class="li142">${L.map(x => x.i === 4 ? `<button type="button" disabled><span><small>${x.t}</small><b>${esc(x.v)}</b></span></button>` : x.v ? `<button type="button" onclick="copia186('${pid}',${x.i})"><span><small>${x.t}</small><b>${esc(x.v)}</b></span><i>Copiar</i></button>`
+    : `<button type="button" ${sec ? 'disabled' : `onclick="${x.i < 2 ? `anota186('${pid}')` : `editProd('${pid}')`}"`}><span><small>${x.t}</small><b class="mal">Falta</b></span>${sec ? '' : '<i>Anotar</i>'}</button>`).join('')}</div>
+   ${sec ? '' : `<button type="button" class="btn p" onclick="anota186('${pid}')">${falta117(p) ? 'Anotar nombre y RUT' : 'Corregir nombre y RUT'}</button>`}
+   <button type="button" class="btn" onclick="fichaProd('${pid}')">Volver</button></div>`);
+}
+function copia186(pid, i) { const p = prod(pid), [t, v] = cam186(p)[i]; copia119(String(v).trim(), t); }
+function anota186(pid) {
+  const p = prod(pid);
+  hoja(`<h3>Datos de ${esc(nom142(p))}</h3>${campos117(p)}<button type="button" class="btn p" onclick="guarda186('${pid}')">Guardar datos</button><button type="button" class="btn" onclick="datos186('${pid}')">Volver</button>`);
+}
+// Si todavía no tiene el RUT a mano, el nombre se guarda igual
+function guarda186(pid) {
+  if ($('#ru117').value.trim()) { if (toma117(pid)) { toast('Datos guardados'); datos186(pid); } return; }
+  const p = S.productores.find(x => x.id === pid), n = $('#nc117').value.trim().replace(/\s+/g, ' '); if (!p) return;
+  if (n.split(' ').length < 2) return toast('Falta el apellido'); if (p.rut) return toast('Falta el RUT');
+  p.completo = n; p._mod = new Date().toISOString(); guardar(); toast('Nombre guardado, falta el RUT'); datos186(pid);
+}
+document.head.insertAdjacentHTML('beforeend', `<style>
+#sheet.rec108 .vale108,.vguia.pap186{position:relative;padding:14px 12px 16px;margin-left:10px;margin-right:10px;background:#fff;color:#24428F;border:0;border-radius:4px;box-shadow:0 10px 24px rgba(40,20,10,.18)}.vguia.pap186{margin:10px 0 6px}.vale108:before{display:none}.pap77 .vguia.pap186{zoom:.82;margin:8px -16px 0;padding:12px 8px 14px}
+.vguia.pap186>small{margin:0 0 8px;font-size:14px;color:#4a5f9c}
+.h186{display:flex;justify-content:space-between;align-items:flex-end}.h186>b,.vguia .h186>b{padding:5px 14px 3px 12px;background:#DCE5F8;border:1.5px solid #24428F;border-bottom:0;border-radius:9px 9px 0 0;font-size:22px;line-height:1.2;margin-bottom:-2px;position:relative;z-index:1}.h186 i{font-style:normal;font-size:14px}
+.h186 label{display:flex;align-items:center;gap:6px;margin:0 2px 5px;font-size:20px;font-weight:700;color:#24428F}
+.p186{background:#DCE5F8;border:1.5px solid #24428F;border-radius:0 9px 9px 9px;overflow:hidden}
+.r186{display:flex;justify-content:space-between;align-items:flex-end;gap:4px;height:43px;padding:0 8px 3px;border-bottom:1px solid #7F97D3;white-space:nowrap}
+.r186,.r186 b,.r186 em,.f186 b{font-family:"Bradley Hand","Segoe Print","Noteworthy","Comic Sans MS",cursive;font-style:normal;font-weight:700;color:#17348C;line-height:1.15}
+#sheet.rec108 .vale108 #v1{font-size:21px;margin:0}.vale108~#r10n{margin:8px 20px 0;font-size:15px;color:var(--tx2)}.r186 b{font-size:21px;font-variant-numeric:tabular-nums}.r186 em{font-size:16.5px;margin-right:6px}.r186>span{display:flex;align-items:baseline;flex:none}.r186 .k186{margin-left:auto}.r186 .k186 b{min-width:92px;text-align:right}
+.s186 .k186{border-top:2.5px solid #17348C;padding-top:3px;margin-bottom:0}.r186.s186 b{font-size:23px}.r186.t186 b{font-size:23px}.t186{border-bottom:1.5px solid #24428F}
+.f186{display:grid;grid-template-columns:1fr 1fr 1fr 2.6fr}.f186 span{height:46px;padding:3px 7px}.f186 span+span{border-left:1.5px solid #24428F}.f186 small,.vguia .f186 small{display:block;margin:0;font-size:11px;font-weight:700;line-height:1.1;color:#24428F}.f186 b{display:block;font-size:21px}
+#sheet.rec108 .vale108 #pre108{display:flex;gap:2px;font-size:21px}#sheet.rec108 .vale108 #pre108 input{width:74px;height:34px;min-height:34px;padding:0 5px;background:#fff;font-size:21px;text-align:left}#sheet.rec108 .vale108 #fol108 input{width:58px;height:34px;min-height:34px;font-size:22px;background:#EEF2FB}
+.vd186{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:64px;margin:0 0 14px;padding:10px 18px;border:0;border-radius:20px;background:var(--card);color:var(--tx);font:inherit;text-align:left;cursor:pointer}.vd186 b{display:block;font-size:18px}.vd186 small{font-size:15px;color:var(--tx2)}.vd186 i{width:10px;height:10px;border:solid var(--tx2);border-width:2.5px 2.5px 0 0;transform:rotate(45deg);margin-right:4px}
+.da186 .li142{margin-top:18px}.da186 .li142 b{font-size:19px;white-space:normal;overflow-wrap:anywhere}.da186 .li142 i{font-style:normal;font-size:15px;font-weight:600;color:var(--tx2);flex:none}.da186 .btn.p{margin-top:18px}.da186 .btn+.btn{margin-top:10px}
+</style>`);
+
+//# sourceURL=v186.js
 </script>
 </body>
 </html>

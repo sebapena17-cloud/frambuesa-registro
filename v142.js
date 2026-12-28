@@ -24,11 +24,12 @@ fichaProd = function (pid) {
   const precio = num(p.precio) || num(C[0] && C[0].precio), P = []; C.slice().reverse().forEach(c => { if (num(c.precio) && (!P.length || P[P.length - 1].p !== num(c.precio))) P.push({ p: num(c.precio), f: c.fecha }); });
   const ant = P.filter(x => x.p !== precio).pop(), sube = ant ? precio - ant.p : 0, pagos = gruposPagos().filter(g => g.pid === pid).slice(0, 5);
   const k = (t, v, s, f, c) => `<${f ? 'button type="button"' : 'div'} class="k142" ${f ? `onclick="${f}"` : ''}><small>${t}</small><b class="${c || ''}">${v}</b><span>${s}</span></${f ? 'button' : 'div'}>`;
-  const falta = sec ? [] : [!n && ['Poner su teléfono', `tel111('${pid}')`], !p.ubic && ['Marcar dónde vive', `editProd('${pid}')`], !p.rut && ['Poner su RUT', `editProd('${pid}')`]].filter(Boolean);
+  const falta = sec ? [] : [!n && ['Poner su teléfono', `tel111('${pid}')`], !p.ubic && ['Marcar dónde vive', `editProd('${pid}')`], falta117(p) && ['Poner su nombre y RUT', `anota186('${pid}')`]].filter(Boolean);
   const msj = n && !sec ? [['¿Tiene fruta?', `Hola ${nom142(p)}, ¿tiene frambuesa para mañana? Paso a buscarla.`], debe >= 10 && ['Avisarle del pago', `Hola ${nom142(p)}, le cuento que le tengo anotados ${clp(debe)} por la fruta. ${toca ? 'Se los pago hoy.' : `Se los pago el ${tNom(masDias(lunes(HOY()), 7))}.`}`], cj && ['Pedirle mis cajas', `Hola ${nom142(p)}, según mis registros tiene ${cj} cajas mías. ¿Me las puede tener listas para la próxima pasada? Gracias.`]].filter(Boolean) : [];
   hoja(`<div class="fi142" data-pid="${pid}"><header>${cara142(p)}<div><h3>${esc(p.nombre.trim())}</h3>${p.sector ? `<small>${esc(p.sector)}</small>` : ''}</div></header>
    <p class="es142 ${e.c}">${e.t}</p>
    ${sec ? '' : `<div class="ac142"><button type="button" class="p" onclick="recibe141('${pid}')">Recibir</button>${n ? `<a href="tel:${n}">Llamar</a>` : ''}<button type="button" onclick="dejar98('${pid}',0)">Dejar cajas</button></div>`}
+   <button type="button" class="vd186" onclick="datos186('${pid}')"><span><b>Ver sus datos</b><small>${falta117(p) ? 'Falta su nombre completo y RUT' : 'Nombre completo, RUT y contacto'}</small></span><i aria-hidden="true"></i></button>
    ${C.length ? `<section class="cd142"><small>Esta temporada</small><h2>${kg98(suma(C, kgNeto))}</h2>${barras142(C)}</section>` : ''}
    <div class="gr142">${k('Le debes', debe >= 10 ? clp(debe) : 'Nada', debe >= 10 ? (toca ? 'Ya toca pagarle' : `Se paga el ${tNom(masDias(lunes(HOY()), 7))}`) : 'Está al día', '', debe >= 10 && toca ? 'mal' : debe < 10 ? 'ok' : '')}
     ${k('Cajas tuyas', cj, suyas ? `Tú le debes ${suyas}` : cj ? 'Las tiene en su casa' : 'No tiene ninguna', sec ? '' : `hojaProd98('${pid}')`)}
