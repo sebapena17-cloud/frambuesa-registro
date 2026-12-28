@@ -9,7 +9,7 @@ function pagos118() {   // lo que toca pagar ahora o, si está al día, lo que s
   return { ya, fecha: ya ? HOY() : masDias(k, 7), efe: efe.filter(x => !sobreDe(x.pid)), listos: efe.filter(x => sobreDe(x.pid)).length, tra: suma(T.filter(x => x.p.banco || x.p.nCta), x => x.m) };
 }
 function sacar118(L, st) {   // st: billetes libres que se usan primero; lo que falte se pide al banco
-  const B = {}, mio = st && { ...st }; let usa = 0;
+  const B = {}, mio = st && { ...st, 10: 0, 50: Math.floor(Math.max(0, st[50] || 0) / 2) * 2 }; let usa = 0;
   [...L].sort((a, b) => b.m - a.m).forEach(x => { let r = x.m;
     if (mio) { const d = desglose(r, mio); d.out.forEach(([v, n]) => { const t = Math.min(n, Math.max(0, mio[v] || 0)); mio[v] = (mio[v] || 0) - t; mio.mon = (mio.mon || 0) - (n - t) * v; }); usa += r - d.resto; r = d.resto; }
     desglose(r, null).out.forEach(([v, n]) => B[v] = (B[v] || 0) + n); });

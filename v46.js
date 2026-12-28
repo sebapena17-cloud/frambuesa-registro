@@ -14,7 +14,7 @@ function editCambioCaja(cid, compraId) {
   <div class="aviso" id="avCambio"></div>
   ${pie(`if(!num(F.n))return toast('Falta la cantidad');if(F.de===F.a)return toast('Elige colores distintos');upsert(CC(),F);cerrar();toast('Cambio de caja anotado')`, m ? `quitar(CC(),'${m.id}','este cambio de caja')` : '')}`);
   const av = $('#avCambio');
-  const pintar = () => { if (av) av.textContent = `Quedan ${num(F.n) || 0} ${F.de.toLowerCase()} vacías en la casa y usaste ${num(F.n) || 0} ${F.a.toLowerCase()} de las tuyas. Al despachar, anota en la venta las cajas con el color que entregas.`; };
+  const pintar = () => { if (av?.isConnected && F && F.de && F.a) av.textContent = `Quedan ${num(F.n) || 0} ${F.de.toLowerCase()} vacías en la casa y usaste ${num(F.n) || 0} ${F.a.toLowerCase()} de las tuyas. Al despachar, anota en la venta las cajas con el color que entregas.`; };
   pintar(); $('#sheetIn').addEventListener('click', () => setTimeout(pintar, 0)); $('#sheetIn').addEventListener('input', () => setTimeout(pintar, 0));
 }
 const cambiosDe = cid => CC().filter(x => x.compraId === cid);

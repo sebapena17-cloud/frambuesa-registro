@@ -95,10 +95,10 @@ function datosCuadra(f) {
   const ven = Vv.map(v => ({ v, lleve: num(v.kgEnv), planta: kgRecibidos(v), dif: kgRecibidos(v) - num(v.kgEnv), neto: totalVenta(v), iva: ivaVenta(v), ret: retVenta(v), ivaR: ivaRecibido(v), deposita: totalVenta(v) + ivaRecibido(v), cobrado: suma((v.cobros || []).filter(p => !esRetC(p)), p => num(p.monto)), falta: Math.max(0, debeVenta(v)), emisor: nombreEmisor(v.emisorId) }));
   const kgComp = suma(prods, x => x.neto), kgLleve = suma(ven, x => x.lleve), kgPlanta = suma(ven, x => x.planta);
   const compras = suma(prods, x => x.total), ventaNeta = suma(ven, x => x.neto);
-  const fl = suma(C, fleteDe) + suma(Vv, fleteDe) + suma(S.viajes.filter(f), fleteDe), G = S.gastos.filter(f), gas = suma(G, g => num(g.monto));
+  const fl = suma(C, fleteDe) + suma(Vv, fleteDe) + suma(S.viajes.filter(f), fleteDe), G = S.gastos.filter(f), Q = ganancia101(x => f({ fecha: x })), gas = Q.otros, porPeso = Math.round(ventaNeta - Q.neto), sinVender = Math.round(compras - Q.fruta);
   const ivaTata = suma(ven, x => x.ivaR), ivaCredTata = {};
   G.filter(g => g.conFactura).forEach(g => { const n = nombreEmisor(g.emisorId) || 'Sin emisor'; ivaCredTata[n] = (ivaCredTata[n] || 0) + num(g.iva); });
-  return { C, Vv, prods, ven, kgComp, kgLleve, kgPlanta, compras, ventaNeta, fl, gas, gan: ventaNeta - compras - fl - gas, ivaTata, ivaCredTata, ret: suma(ven, x => x.ret) };
+  return { C, Vv, prods, ven, kgComp, kgLleve, kgPlanta, compras, ventaNeta, fl: Math.max(0, Math.round(num(Q.comb))), gas, porPeso, sinVender, gan: Math.round(Q.tot), ivaTata, ivaCredTata, ret: suma(ven, x => x.ret) };
 }
 function talonario(C) {
   const con = C.filter(c => /^\d+$/.test(String(c.folio || '').trim())).sort((a, b) => num(a.folio) - num(b.folio));
@@ -123,7 +123,7 @@ V.m_cuadra = () => {
   ${fila(dif < 0 ? 'Se perdieron entre tu compra y la planta' : 'Te sobraron entre tu compra y la planta', kg3(Math.abs(dif)) + ' · ' + gramos(Math.abs(dif)), { b: 1, c: dif < 0 ? 'var(--bad)' : 'var(--ok)' })}</table></div>
 
   <div class="card"><b>Plata</b><table class="res">
-  ${fila('Venta a las plantas, sin IVA', clp(D.ventaNeta))}${fila('Pagado o por pagar a productores', '−' + clp(D.compras))}${fila('Fletes y combustible', '−' + clp(D.fl))}${fila('Otros gastos', '−' + clp(D.gas))}
+  ${fila('Venta a las plantas, sin IVA', clp(D.ventaNeta))}${Math.abs(D.porPeso) > 1 ? fila('Si pagan los kilos que pesó la planta', (D.porPeso > 0 ? '−' : '+') + clp(Math.abs(D.porPeso))) : ''}${fila('Pagado o por pagar a productores', '−' + clp(D.compras))}${D.sinVender > 1 ? fila('Fruta que todavía no vendes', '+' + clp(D.sinVender)) : ''}${fila('Fletes y combustible', '−' + clp(D.fl))}${fila('Otros gastos', '−' + clp(D.gas))}
   ${fila('Te queda a ti', clp(D.gan), { b: 1, c: D.gan >= 0 ? 'var(--ok)' : 'var(--bad)' })}</table></div>
 
   <div class="card"><b>IVA y tu tata</b><table class="res">
@@ -169,7 +169,7 @@ async function docSecretaria() {
   const paginas = [];
   paginas.push(`<section><h1>Cuadratura</h1><p class="sub">${esc(titulo)}${e.razon || e.fantasia ? ' · ' + esc(e.razon || e.fantasia) : ''} · hecha el ${fec(HOY())}</p>
   <h2>Kilos</h2><table>${fila('Kilos netos comprados', kg3(D.kgComp))}${fila('Kilos llevados a la planta', kg3(D.kgLleve))}${fila('Kilos que contó la planta', kg3(D.kgPlanta))}${fila('Diferencia', kg3(D.kgPlanta - D.kgComp), 1)}</table>
-  <h2>Plata</h2><table>${fila('Venta neta a plantas', clp(D.ventaNeta))}${fila('Compras a productores', '−' + clp(D.compras))}${fila('Fletes y combustible', '−' + clp(D.fl))}${fila('Otros gastos', '−' + clp(D.gas))}${fila('Resultado', clp(D.gan), 1)}</table>
+  <h2>Plata</h2><table>${fila('Venta neta a plantas', clp(D.ventaNeta))}${Math.abs(D.porPeso) > 1 ? fila('Si pagan los kilos que pesó la planta', (D.porPeso > 0 ? '−' : '+') + clp(Math.abs(D.porPeso))) : ''}${fila('Compras a productores', '−' + clp(D.compras))}${D.sinVender > 1 ? fila('Fruta todavía sin vender', '+' + clp(D.sinVender)) : ''}${fila('Fletes y combustible', '−' + clp(D.fl))}${fila('Otros gastos', '−' + clp(D.gas))}${fila('Resultado', clp(D.gan), 1)}</table>
   <h2>IVA</h2><table>${fila('IVA facturas de venta (19 %)', clp(suma(D.ven, x => x.iva)))}${fila(`Retiene la planta (${num(S.cfg.retIVA)} %)`, '−' + clp(D.ret))}${fila('IVA depositado por la planta', clp(D.ivaTata), 1)}</table></section>`);
   paginas.push(`<section><h1>Productores</h1><table class="ancha"><tr><th>Productor</th><th>Vales</th><th>Cajas</th><th>Bruto</th><th>Neto</th><th>Total</th><th>Pagado</th><th>Falta</th></tr>
   ${D.prods.map(x => `<tr><td>${esc(x.nombre)}</td><td>${x.vales.join(', ')}</td><td class="r">${x.cajas}</td><td class="r">${kg3(x.bruto)}</td><td class="r">${kg3(x.neto)}</td><td class="r">${clp(x.total)}</td><td class="r">${clp(x.pagado)}</td><td class="r">${clp(x.debe)}</td></tr>`).join('')}
@@ -275,7 +275,7 @@ function siguientePago() {
   if (!DIA) return hojaDiaPago();
   while (DIA.i < DIA.cola.length && !S.compras.some(c => c.prodId === DIA.cola[DIA.i] && debeCompra(c) > 1 && tocaPagar(c))) DIA.i++;
   if (DIA.i >= DIA.cola.length) return finRonda();
-  const pid = DIA.cola[DIA.i], p = prod(pid), L = S.compras.filter(c => c.prodId === pid && debeCompra(c) > 1 && tocaPagar(c)), m = Math.round(suma(L, debeCompra)), banco = !!(p.banco || p.nCta), n = DIA.cola.length;
+  const pid = DIA.cola[DIA.i], p = prod(pid), L = S.compras.filter(c => c.prodId === pid && debeCompra(c) > 1 && tocaPagar(c)), m = pago76(pid, suma(L, debeCompra) - Math.max(0, Math.min(-suma(creditosDe(pid), debeCompra), suma(L, debeCompra)))), banco = !!(p.banco || p.nCta), n = DIA.cola.length;
   hoja(`<div class="ron62"><div class="ron62b"><i style="width:${Math.round(DIA.i / n * 100)}%"></i></div><span class="sub">Pago ${DIA.i + 1} de ${n}</span></div>
   <h3 style="margin-top:6px">Te toca pagarle a ${esc(p.nombre)}</h3>
   <div class="card" style="text-align:center"><b style="font-size:38px">${clp(m)}</b><div class="sub">${L.length} vale${L.length > 1 ? 's' : ''}: N° ${L.map(c => c.folio || 's/n').join(', ')} · ${kg3(suma(L, kgNeto))}</div></div>

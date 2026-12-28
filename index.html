@@ -611,7 +611,7 @@ function hayAtraso() { const k = cortePago(), P = {}; S.compras.forEach(c => { i
 function tocaPagar(c) { if (!esSemanal(c)) return true; const k = cortePago(); return c.fecha < k || (!hayAtraso() && k !== HOY()); }
 // Redondeo del pago, a la vista: en efectivo en centenas; por transferencia en decenas
 const paso76 = pid => { const p = S.productores.find(x => x.id === pid) || {}; return p.banco || p.nCta ? 10 : 100; };
-const pago76 = (pid, m) => { const s = paso76(pid), t = Math.round(num(m)); return t >= 1000 ? Math.floor(t / s) * s : Math.floor(t / 10) * 10; };
+const pago76 = (pid, m) => { const s = paso76(pid), t = Math.round(num(m)); return t >= 500 ? Math.floor(t / s) * s : Math.floor(t / 10) * 10; };
 function pagosTocan() {
   const P = {};
   S.compras.filter(c => debeCompra(c) > 1 && tocaPagar(c)).forEach(c => { const x = P[c.prodId] ||= { pid: c.prodId, monto: 0, desde: c.fecha, n: 0 }; x.monto += debeCompra(c); x.n++; if (c.fecha < x.desde) x.desde = c.fecha; });
@@ -5026,7 +5026,7 @@ function editCambioCaja(cid, compraId) {
   <div class="aviso" id="avCambio"></div>
   ${pie(`if(!num(F.n))return toast('Falta la cantidad');if(F.de===F.a)return toast('Elige colores distintos');upsert(CC(),F);cerrar();toast('Cambio de caja anotado')`, m ? `quitar(CC(),'${m.id}','este cambio de caja')` : '')}`);
   const av = $('#avCambio');
-  const pintar = () => { if (av) av.textContent = `Quedan ${num(F.n) || 0} ${F.de.toLowerCase()} vacías en la casa y usaste ${num(F.n) || 0} ${F.a.toLowerCase()} de las tuyas. Al despachar, anota en la venta las cajas con el color que entregas.`; };
+  const pintar = () => { if (av?.isConnected && F && F.de && F.a) av.textContent = `Quedan ${num(F.n) || 0} ${F.de.toLowerCase()} vacías en la casa y usaste ${num(F.n) || 0} ${F.a.toLowerCase()} de las tuyas. Al despachar, anota en la venta las cajas con el color que entregas.`; };
   pintar(); $('#sheetIn').addEventListener('click', () => setTimeout(pintar, 0)); $('#sheetIn').addEventListener('input', () => setTimeout(pintar, 0));
 }
 const cambiosDe = cid => CC().filter(x => x.compraId === cid);
@@ -5499,7 +5499,7 @@ function boletaVenta(v) {
     <div class="bol-gran"><span>${v.iva ? 'Total factura' : 'Total'}</span><b>${clp(brutoVenta(v))}</b></div>
     <div class="bol-sec">La fruta</div>
     ${filaB('Cajas', cajasTxt(v, 'cajas'))}${filaB('Kilos de tu guía', kgG ? kg(kgG) : '')}${filaB('Kilos que pesó la planta', kgP ? kg(kgP) : '')}
-    ${kgG && kgP ? `<div class="bol-sub" style="margin:2px 0 4px">La planta pesó ${kg(Math.abs(kgP - kgG))} ${kgP >= kgG ? 'más' : 'menos'} que tu guía</div>` : ''}
+    ${kgG && kgP ? `<div class="bol-sub" style="margin:2px 0 4px">${Math.abs(kgP - kgG) < .05 ? 'La planta pesó lo mismo que tu guía' : `La planta pesó ${kg(Math.abs(kgP - kgG))} ${kgP > kgG ? 'más' : 'menos'} que tu guía`}</div>` : ''}
     ${num(v.analisis) ? filaB('Análisis de la fruta', num(v.analisis) + '%') : ''}${num(v.kgJugo) ? filaB('Kilos a block', kg(num(v.kgJugo))) : ''}
     ${filaB('Precio por kilo', num(v.precio) ? clp(num(v.precio)) : '')}${filaB('Neto', clp(totalVenta(v)))}${v.iva ? filaB('IVA 19%', clp(ivaVenta(v))) : ''}
     ${m.kgs && pv ? `<div class="bol-sec">Ganancia</div>${filaB('Pagaste a productores', clp(m.pKg) + '/kg')}${filaB('Te pagan', clp(pv) + '/kg')}${filaB(d >= 0 ? 'Ganas por kilo' : 'Pierdes por kilo', clp(Math.abs(d)), d >= 0 ? 'bien' : 'mal')}` : ''}
@@ -7016,10 +7016,10 @@ function datosCuadra(f) {
   const ven = Vv.map(v => ({ v, lleve: num(v.kgEnv), planta: kgRecibidos(v), dif: kgRecibidos(v) - num(v.kgEnv), neto: totalVenta(v), iva: ivaVenta(v), ret: retVenta(v), ivaR: ivaRecibido(v), deposita: totalVenta(v) + ivaRecibido(v), cobrado: suma((v.cobros || []).filter(p => !esRetC(p)), p => num(p.monto)), falta: Math.max(0, debeVenta(v)), emisor: nombreEmisor(v.emisorId) }));
   const kgComp = suma(prods, x => x.neto), kgLleve = suma(ven, x => x.lleve), kgPlanta = suma(ven, x => x.planta);
   const compras = suma(prods, x => x.total), ventaNeta = suma(ven, x => x.neto);
-  const fl = suma(C, fleteDe) + suma(Vv, fleteDe) + suma(S.viajes.filter(f), fleteDe), G = S.gastos.filter(f), gas = suma(G, g => num(g.monto));
+  const fl = suma(C, fleteDe) + suma(Vv, fleteDe) + suma(S.viajes.filter(f), fleteDe), G = S.gastos.filter(f), Q = ganancia101(x => f({ fecha: x })), gas = Q.otros, porPeso = Math.round(ventaNeta - Q.neto), sinVender = Math.round(compras - Q.fruta);
   const ivaTata = suma(ven, x => x.ivaR), ivaCredTata = {};
   G.filter(g => g.conFactura).forEach(g => { const n = nombreEmisor(g.emisorId) || 'Sin emisor'; ivaCredTata[n] = (ivaCredTata[n] || 0) + num(g.iva); });
-  return { C, Vv, prods, ven, kgComp, kgLleve, kgPlanta, compras, ventaNeta, fl, gas, gan: ventaNeta - compras - fl - gas, ivaTata, ivaCredTata, ret: suma(ven, x => x.ret) };
+  return { C, Vv, prods, ven, kgComp, kgLleve, kgPlanta, compras, ventaNeta, fl: Math.max(0, Math.round(num(Q.comb))), gas, porPeso, sinVender, gan: Math.round(Q.tot), ivaTata, ivaCredTata, ret: suma(ven, x => x.ret) };
 }
 function talonario(C) {
   const con = C.filter(c => /^\d+$/.test(String(c.folio || '').trim())).sort((a, b) => num(a.folio) - num(b.folio));
@@ -7044,7 +7044,7 @@ V.m_cuadra = () => {
   ${fila(dif < 0 ? 'Se perdieron entre tu compra y la planta' : 'Te sobraron entre tu compra y la planta', kg3(Math.abs(dif)) + ' · ' + gramos(Math.abs(dif)), { b: 1, c: dif < 0 ? 'var(--bad)' : 'var(--ok)' })}</table></div>
 
   <div class="card"><b>Plata</b><table class="res">
-  ${fila('Venta a las plantas, sin IVA', clp(D.ventaNeta))}${fila('Pagado o por pagar a productores', '−' + clp(D.compras))}${fila('Fletes y combustible', '−' + clp(D.fl))}${fila('Otros gastos', '−' + clp(D.gas))}
+  ${fila('Venta a las plantas, sin IVA', clp(D.ventaNeta))}${Math.abs(D.porPeso) > 1 ? fila('Si pagan los kilos que pesó la planta', (D.porPeso > 0 ? '−' : '+') + clp(Math.abs(D.porPeso))) : ''}${fila('Pagado o por pagar a productores', '−' + clp(D.compras))}${D.sinVender > 1 ? fila('Fruta que todavía no vendes', '+' + clp(D.sinVender)) : ''}${fila('Fletes y combustible', '−' + clp(D.fl))}${fila('Otros gastos', '−' + clp(D.gas))}
   ${fila('Te queda a ti', clp(D.gan), { b: 1, c: D.gan >= 0 ? 'var(--ok)' : 'var(--bad)' })}</table></div>
 
   <div class="card"><b>IVA y tu tata</b><table class="res">
@@ -7090,7 +7090,7 @@ async function docSecretaria() {
   const paginas = [];
   paginas.push(`<section><h1>Cuadratura</h1><p class="sub">${esc(titulo)}${e.razon || e.fantasia ? ' · ' + esc(e.razon || e.fantasia) : ''} · hecha el ${fec(HOY())}</p>
   <h2>Kilos</h2><table>${fila('Kilos netos comprados', kg3(D.kgComp))}${fila('Kilos llevados a la planta', kg3(D.kgLleve))}${fila('Kilos que contó la planta', kg3(D.kgPlanta))}${fila('Diferencia', kg3(D.kgPlanta - D.kgComp), 1)}</table>
-  <h2>Plata</h2><table>${fila('Venta neta a plantas', clp(D.ventaNeta))}${fila('Compras a productores', '−' + clp(D.compras))}${fila('Fletes y combustible', '−' + clp(D.fl))}${fila('Otros gastos', '−' + clp(D.gas))}${fila('Resultado', clp(D.gan), 1)}</table>
+  <h2>Plata</h2><table>${fila('Venta neta a plantas', clp(D.ventaNeta))}${Math.abs(D.porPeso) > 1 ? fila('Si pagan los kilos que pesó la planta', (D.porPeso > 0 ? '−' : '+') + clp(Math.abs(D.porPeso))) : ''}${fila('Compras a productores', '−' + clp(D.compras))}${D.sinVender > 1 ? fila('Fruta todavía sin vender', '+' + clp(D.sinVender)) : ''}${fila('Fletes y combustible', '−' + clp(D.fl))}${fila('Otros gastos', '−' + clp(D.gas))}${fila('Resultado', clp(D.gan), 1)}</table>
   <h2>IVA</h2><table>${fila('IVA facturas de venta (19 %)', clp(suma(D.ven, x => x.iva)))}${fila(`Retiene la planta (${num(S.cfg.retIVA)} %)`, '−' + clp(D.ret))}${fila('IVA depositado por la planta', clp(D.ivaTata), 1)}</table></section>`);
   paginas.push(`<section><h1>Productores</h1><table class="ancha"><tr><th>Productor</th><th>Vales</th><th>Cajas</th><th>Bruto</th><th>Neto</th><th>Total</th><th>Pagado</th><th>Falta</th></tr>
   ${D.prods.map(x => `<tr><td>${esc(x.nombre)}</td><td>${x.vales.join(', ')}</td><td class="r">${x.cajas}</td><td class="r">${kg3(x.bruto)}</td><td class="r">${kg3(x.neto)}</td><td class="r">${clp(x.total)}</td><td class="r">${clp(x.pagado)}</td><td class="r">${clp(x.debe)}</td></tr>`).join('')}
@@ -7196,7 +7196,7 @@ function siguientePago() {
   if (!DIA) return hojaDiaPago();
   while (DIA.i < DIA.cola.length && !S.compras.some(c => c.prodId === DIA.cola[DIA.i] && debeCompra(c) > 1 && tocaPagar(c))) DIA.i++;
   if (DIA.i >= DIA.cola.length) return finRonda();
-  const pid = DIA.cola[DIA.i], p = prod(pid), L = S.compras.filter(c => c.prodId === pid && debeCompra(c) > 1 && tocaPagar(c)), m = Math.round(suma(L, debeCompra)), banco = !!(p.banco || p.nCta), n = DIA.cola.length;
+  const pid = DIA.cola[DIA.i], p = prod(pid), L = S.compras.filter(c => c.prodId === pid && debeCompra(c) > 1 && tocaPagar(c)), m = pago76(pid, suma(L, debeCompra) - Math.max(0, Math.min(-suma(creditosDe(pid), debeCompra), suma(L, debeCompra)))), banco = !!(p.banco || p.nCta), n = DIA.cola.length;
   hoja(`<div class="ron62"><div class="ron62b"><i style="width:${Math.round(DIA.i / n * 100)}%"></i></div><span class="sub">Pago ${DIA.i + 1} de ${n}</span></div>
   <h3 style="margin-top:6px">Te toca pagarle a ${esc(p.nombre)}</h3>
   <div class="card" style="text-align:center"><b style="font-size:38px">${clp(m)}</b><div class="sub">${L.length} vale${L.length > 1 ? 's' : ''}: N° ${L.map(c => c.folio || 's/n').join(', ')} · ${kg3(suma(L, kgNeto))}</div></div>
@@ -7828,7 +7828,7 @@ armarSobre = function (pid) {
   hoja(`<h3>Sobre para ${esc(x.p.nombre)}</h3>
   <div class="card" style="text-align:center"><b style="font-size:38px">${clp(m)}</b><div class="sub">Escribe en el sobre: <b>${esc(x.p.nombre)} · ${kg3(kgS)} · ${clp(m)}</b><br>Vale${LC.length > 1 ? 's' : ''} N° ${LC.map(c => esc(c.folio || 's/n')).join(', ')}</div></div>
   ${!st ? '<div class="aviso bad">Primero cuenta tu efectivo en Caja ("Contar efectivo") para que la app sepa qué billetes tienes.</div>' : `
-  ${resto ? (() => { const tot = stockBill(), SL = sobresListos(), mon = resto < 1000;
+  ${resto ? (() => { const tot = stockBill(), SL = sobresListos(), mon = resto < 1000 && [...BILL, ...MON].reduce((t, d) => t + Math.max(0, st[d] || 0) * d, 0) + Math.max(0, st.mon || 0) >= m;
     return `<div class="aviso bad">${mon ? `Los billetes sí alcanzan. Para el monto exacto faltan <b>${clp(resto)} en monedas</b>: consigue monedas o págale esa parte por transferencia.` : `Con lo que tienes libre alcanzas <b>${clp(m - resto)}</b>. Faltan <b>${clp(resto)}</b>: cambia billetes, gira del banco o págale esa parte por transferencia.`}
     <div style="margin-top:8px;font-size:14px">En tu caja: ${billTxt(tot)}.${SL.length ? `<br>Apartados en ${SL.length} sobre${SL.length > 1 ? 's' : ''} listo${SL.length > 1 ? 's' : ''} (${SL.map(x => esc(x.nombre.split(' ')[0]) + ' ' + clp(x.monto)).join(', ')}): ${billTxt(SL.reduce((a, x) => (aplicarBill(a, x.bill, 1), a), { mon: 0 }))}.<br>Libres para este sobre: ${billTxt(st)}.` : ''}</div></div>`; })() : ''}
   <label>Mete en el sobre</label><div class="g64">${out.map(([d, n]) => `<div class="b64"><b>${n}</b><span>${d < 1000 ? (n > 1 ? 'monedas' : 'moneda') : (n > 1 ? 'billetes' : 'billete')} de ${clp(d)}</span><em>${clp(n * d)}</em></div>`).join('')}</div>
@@ -8129,7 +8129,7 @@ function entregado75() {
   s.estado = 'entregado'; s.entregado = fecha; s.fotosEntrega = (F.fotos || []).map(f => f.id);
   anotar('Pagó', `${clp(s.monto)} a ${s.nombre} (sobre en efectivo)`);
   if (typeof DIA !== 'undefined' && DIA) DIA.hechos.push({ nombre: s.nombre, monto: s.monto });
-  ENT = null; guardar(); render(); try { sonar('ok'); } catch (e) {} toast('Entregado: ' + clp(s.monto) + ' a ' + s.nombre.split(' ')[0]);
+  ENT = null; guardar(); autoRedondeo76(); render(); try { sonar('ok'); } catch (e) {} toast('Entregado: ' + clp(s.monto) + ' a ' + s.nombre.split(' ')[0]);
   if (typeof DIA !== 'undefined' && DIA) { DIA.stock = stockPago(); DIA.i++; siguientePago(); } else hojaDiaPago();
 }
 entregarSobre = sid => hojaEntrega(sid);
@@ -11891,7 +11891,7 @@ function pagos118() {   // lo que toca pagar ahora o, si está al día, lo que s
   return { ya, fecha: ya ? HOY() : masDias(k, 7), efe: efe.filter(x => !sobreDe(x.pid)), listos: efe.filter(x => sobreDe(x.pid)).length, tra: suma(T.filter(x => x.p.banco || x.p.nCta), x => x.m) };
 }
 function sacar118(L, st) {   // st: billetes libres que se usan primero; lo que falte se pide al banco
-  const B = {}, mio = st && { ...st }; let usa = 0;
+  const B = {}, mio = st && { ...st, 10: 0, 50: Math.floor(Math.max(0, st[50] || 0) / 2) * 2 }; let usa = 0;
   [...L].sort((a, b) => b.m - a.m).forEach(x => { let r = x.m;
     if (mio) { const d = desglose(r, mio); d.out.forEach(([v, n]) => { const t = Math.min(n, Math.max(0, mio[v] || 0)); mio[v] = (mio[v] || 0) - t; mio.mon = (mio.mon || 0) - (n - t) * v; }); usa += r - d.resto; r = d.resto; }
     desglose(r, null).out.forEach(([v, n]) => B[v] = (B[v] || 0) + n); });
@@ -15983,7 +15983,7 @@ PANT146.dato = (([n, f]) => [n, o => { const h = f(o), t = pinta162(o?.r?.tira);
 hila134 = (_h => function (j) { const h = _h.apply(this, arguments), t = j.lista && j.r153?.tira; return t ? h.replace('<p class="p101">', m => pinta162(t) + m) : h; })(hila134);
 document.head.insertAdjacentHTML('beforeend', `<style>.ti162{display:flex;align-items:flex-end;gap:5px;margin:14px 0 6px}.ti162 span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0}.ti162 i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:#4A90E2}.ti162 em{font-style:normal;font-size:12.5px;font-weight:700}.ti162 small{font-size:12.5px;opacity:.75}</style>`);
 // ---------- La app se actualiza sola al abrirla ----------
-const VER162 = '237';
+const VER162 = '238';
 const libre162 = () => !R146 && !F && !$('#sheet')?.classList.contains('on') && !$('#sala134') && !$('#chat101') && !(typeof VIAJE !== 'undefined' && VIAJE) && !NB.sucio && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
 async function nueva162() {
   const t = Date.now(); try {
@@ -18792,6 +18792,55 @@ V.mas = (_m => a => { const h = _m(a); return a || esSec() ? h : h.replace('<mai
 document.head.insertAdjacentHTML('beforeend', `<style>.aj184{margin:14px 0 18px;padding-left:24px;font-size:17px;line-height:1.4}.aj184 li{margin:10px 0;padding-left:4px}</style>`);
 
 //# sourceURL=v184.js
+</script><script>
+'use strict';
+// v185: los billetes siempre calzan con la caja. Antes, sacar plata para ti, un retiro, un traspaso o un gasto en efectivo bajaba la caja y no los billetes,
+// y los sobres se armaban con billetes que ya no estaban. También: "volver a sobre" recupera los billetes de verdad.
+const suma185 = b => DEN65.reduce((t, d) => t + num(b[d]) * d, 0), vale185 = l => suma185(l.bill || {}) + Math.max(0, num(l.bill?.monedas) - coinVal(l.bill || {}));
+const tot185 = st => suma185(st) + num(st.mon), neg185 = b => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, -num(v)]));
+const bill185 = out => { const b = {}; let m = 0; out.forEach(([d, n]) => { b[d] = n; if (d < 1000) m += n * d; }); if (m) b.monedas = m; return b; };
+function foto185() {   // cómo está la caja: diferencia con los billetes, y todo lo que ha salido en efectivo
+  const st = stockBill(); if (!st) return null; const c = S.cfg.cuadres.find(x => x.caja === 'efectivo' && x.bill); let out = 0;
+  S.compras.forEach(x => (x.pagos || []).forEach(p => { if (p.medio !== 'transferencia') out += num(p.monto); })); S.gastos.forEach(g => { if (g.medio === 'efectivo') out += num(g.monto); });
+  S.movs.forEach(m => { if (m.tipo === 'deposito' || m.tipo === 'retiro' && m.medio !== 'transferencia') out += num(m.monto); else if (m.tipo === 'ajuste' && m.medio !== 'transferencia' && num(m.monto) < 0) out -= num(m.monto); });
+  return { k: (c.ts || c.fecha) + '|' + c.real, d: Math.round(saldos().efectivo - tot185(st)), out: Math.round(out) };
+}
+let B185 = null, T185 = 0; const parte185 = () => { try { B185 = esSec() ? null : foto185(); } catch (e) { console.error('v185', e); } };
+function calza185() {
+  if (esSec()) return; const n = foto185(), a = B185; B185 = n; if (!n || !a || n.k !== a.k) return; const x = n.d - a.d, o = n.out - a.out; if (Math.abs(x) < 10 || Math.abs(x + o) > 1) return;   // solo si lo que cambió es una salida
+  if (x < 0) {   // salió plata y nadie dijo con qué billetes: se usan los que hay
+    const r = desglose(-x, stockPago()); if (r.resto) return; S.cfg.billLog.push({ ts: ahora65(), fecha: HOY(), bill: bill185(r.out), nota: 'Salió de la caja', auto: 1 });
+  } else {   // se borró o se bajó una salida: vuelven sus billetes
+    const t0 = tsCuadre(S.cfg.cuadres.find(c => c.caja === 'efectivo' && c.bill)), i = S.cfg.billLog.map((l, i) => [l, i]).filter(([l]) => l.ts > t0 && !l.cambio && /^(Pago en efectivo|Salió de la caja|Sobre entregado)/.test(l.nota || '') && Math.abs(vale185(l) - x) < 1).map(q => q[1]).pop();
+    if (i !== undefined) S.cfg.billLog.splice(i, 1); else if (x <= 5000) S.cfg.billLog.push({ ts: ahora65(), fecha: HOY(), bill: neg185(bill185(desglose(x, null).out)), nota: 'Volvió a la caja', auto: 1 }); else return;
+  }
+  B185 = foto185(); guardar(); if (vista === 'caja' && !F) render();
+}
+guardar = (_g => function () { const r = _g.apply(this, arguments); clearTimeout(T185); T185 = setTimeout(() => { try { calza185(); } catch (e) { console.error('v185', e); } }, 350); return r; })(guardar);
+parte185();
+
+// Pagado que todavía no se entrega: vuelve el mismo sobre, con los mismos billetes
+volverASobre = function (k) {
+  const g = gruposPagoEfe().find(x => x.k === k); if (!g) return; const nombre = prod(g.pid).nombre, m = Math.round(g.monto), L = S.cfg.billLog;
+  if (!confirm(`¿Deshacer el pago de ${clp(m)} a ${nombre} del ${fec(g.fecha)}? La plata vuelve a la caja y queda como sobre listo. Queda registrado.`)) return;
+  const c0 = S.cfg.cuadres.find(c => c.caja === 'efectivo' && c.bill), t0 = c0 ? tsCuadre(c0) : '', del = l => l.fecha === g.fecha && !l.cambio && num(suma185(l.bill)) > 0 && (l.nota === 'Sobre entregado a ' + nombre || l.nota === 'Pago en efectivo');
+  let us = L.filter(l => del(l) && Math.abs(vale185(l) - m) < 1).slice(-1); if (!us.length) { const q = L.filter(l => del(l) && l.nota === 'Sobre entregado a ' + nombre); if (Math.abs(suma(q, vale185) - m) < 1) us = q; }
+  const bill = {}; us.forEach(l => Object.entries(l.bill).forEach(([d, n]) => bill[d] = num(bill[d]) + num(n))); if (!us.length) Object.assign(bill, bill185(desglose(m, null).out));
+  if (us.length && us.every(l => l.ts > t0)) us.forEach(l => L.splice(L.indexOf(l), 1)); else L.push({ ts: ahora65(), fecha: HOY(), bill: neg185(bill), nota: 'Vuelve al sobre de ' + nombre });   // se pagó antes del último conteo: esos billetes no estaban contados
+  const ya = new Date().toISOString(); g.items.forEach(([c, p]) => { c.pagos = c.pagos.filter(x => x !== p); c.descPlanta = (c.descPlanta || []).filter(d => !(d.fecha === g.fecha && d.redondeo && /^Redondeo del pago/.test(d.nota || ''))); c._mod = ya; });
+  const s = S.cfg.sobres.find(s => s.pid === g.pid && s.estado === 'entregado' && s.entregado === g.fecha && Math.abs(num(s.monto) - m) < 1);
+  if (s) { s.estado = 'listo'; delete s.entregado; s.bill = bill; s.deshizoPago = g.fecha; } else S.cfg.sobres.push({ id: id(), pid: g.pid, nombre, monto: m, kg: suma([...g.cs], kgNeto), vales: [...g.cs].map(c => c.folio || 's/n'), bill, fecha: HOY(), ts: ahora65(), estado: 'listo', fotos: [], deshizoPago: g.fecha });
+  anotar('Pago vuelto a sobre', `${nombre}: ${clp(m)} del ${fec(g.fecha)}`); guardar(); render(); try { sonar('ok'); } catch { } toast('Listo: quedó como sobre por entregar'); hojaSobres();
+};
+
+// Si igual no calzan, se dice en Caja, al lado de los billetes
+V.caja = (_c => function () {
+  const h = _c.apply(this, arguments); if (esSec()) return h; const f = foto185(); if (!f || Math.abs(f.d) < 10) return h; const t = document.createElement('template'); t.innerHTML = h;
+  let b = t.content.querySelector('[onclick="cambiarBill()"]'); if (!b) return h; while (b.parentElement && !b.parentElement.matches('.c75,main')) b = b.parentElement;
+  b.insertAdjacentHTML('beforebegin', `<div class="aviso">La caja dice ${clp(saldos().efectivo)} y tus billetes suman ${clp(tot185(stockBill()))}. Cuéntalos y quedan iguales.</div>`); return t.innerHTML;
+})(V.caja);
+
+//# sourceURL=v185.js
 </script>
 </body>
 </html>

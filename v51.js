@@ -37,7 +37,7 @@ function boletaVenta(v) {
     <div class="bol-gran"><span>${v.iva ? 'Total factura' : 'Total'}</span><b>${clp(brutoVenta(v))}</b></div>
     <div class="bol-sec">La fruta</div>
     ${filaB('Cajas', cajasTxt(v, 'cajas'))}${filaB('Kilos de tu guía', kgG ? kg(kgG) : '')}${filaB('Kilos que pesó la planta', kgP ? kg(kgP) : '')}
-    ${kgG && kgP ? `<div class="bol-sub" style="margin:2px 0 4px">La planta pesó ${kg(Math.abs(kgP - kgG))} ${kgP >= kgG ? 'más' : 'menos'} que tu guía</div>` : ''}
+    ${kgG && kgP ? `<div class="bol-sub" style="margin:2px 0 4px">${Math.abs(kgP - kgG) < .05 ? 'La planta pesó lo mismo que tu guía' : `La planta pesó ${kg(Math.abs(kgP - kgG))} ${kgP > kgG ? 'más' : 'menos'} que tu guía`}</div>` : ''}
     ${num(v.analisis) ? filaB('Análisis de la fruta', num(v.analisis) + '%') : ''}${num(v.kgJugo) ? filaB('Kilos a block', kg(num(v.kgJugo))) : ''}
     ${filaB('Precio por kilo', num(v.precio) ? clp(num(v.precio)) : '')}${filaB('Neto', clp(totalVenta(v)))}${v.iva ? filaB('IVA 19%', clp(ivaVenta(v))) : ''}
     ${m.kgs && pv ? `<div class="bol-sec">Ganancia</div>${filaB('Pagaste a productores', clp(m.pKg) + '/kg')}${filaB('Te pagan', clp(pv) + '/kg')}${filaB(d >= 0 ? 'Ganas por kilo' : 'Pierdes por kilo', clp(Math.abs(d)), d >= 0 ? 'bien' : 'mal')}` : ''}

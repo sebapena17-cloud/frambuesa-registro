@@ -50,7 +50,7 @@ function entregado75() {
   s.estado = 'entregado'; s.entregado = fecha; s.fotosEntrega = (F.fotos || []).map(f => f.id);
   anotar('Pagó', `${clp(s.monto)} a ${s.nombre} (sobre en efectivo)`);
   if (typeof DIA !== 'undefined' && DIA) DIA.hechos.push({ nombre: s.nombre, monto: s.monto });
-  ENT = null; guardar(); render(); try { sonar('ok'); } catch (e) {} toast('Entregado: ' + clp(s.monto) + ' a ' + s.nombre.split(' ')[0]);
+  ENT = null; guardar(); autoRedondeo76(); render(); try { sonar('ok'); } catch (e) {} toast('Entregado: ' + clp(s.monto) + ' a ' + s.nombre.split(' ')[0]);
   if (typeof DIA !== 'undefined' && DIA) { DIA.stock = stockPago(); DIA.i++; siguientePago(); } else hojaDiaPago();
 }
 entregarSobre = sid => hojaEntrega(sid);

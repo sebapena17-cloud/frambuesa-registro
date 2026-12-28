@@ -533,7 +533,7 @@ function hayAtraso() { const k = cortePago(), P = {}; S.compras.forEach(c => { i
 function tocaPagar(c) { if (!esSemanal(c)) return true; const k = cortePago(); return c.fecha < k || (!hayAtraso() && k !== HOY()); }
 // Redondeo del pago, a la vista: en efectivo en centenas; por transferencia en decenas
 const paso76 = pid => { const p = S.productores.find(x => x.id === pid) || {}; return p.banco || p.nCta ? 10 : 100; };
-const pago76 = (pid, m) => { const s = paso76(pid), t = Math.round(num(m)); return t >= 1000 ? Math.floor(t / s) * s : Math.floor(t / 10) * 10; };
+const pago76 = (pid, m) => { const s = paso76(pid), t = Math.round(num(m)); return t >= 500 ? Math.floor(t / s) * s : Math.floor(t / 10) * 10; };
 function pagosTocan() {
   const P = {};
   S.compras.filter(c => debeCompra(c) > 1 && tocaPagar(c)).forEach(c => { const x = P[c.prodId] ||= { pid: c.prodId, monto: 0, desde: c.fecha, n: 0 }; x.monto += debeCompra(c); x.n++; if (c.fecha < x.desde) x.desde = c.fecha; });
