@@ -5,7 +5,9 @@
 // El teléfono deja las hojas en cola/<foto>.json de la carpeta privada; la función frambuesa-ia las mira y deja cola/<foto>-r.json. Primero puede contestar la IA rápida, y la fina corrige después.
 function cola183() { try { return JSON.parse(localStorage.getItem('fr-cola') || '{}'); } catch { return {}; } }
 function marca183(id, x) { const C = cola183(); if (x) C[id] = x; else delete C[id]; localStorage.setItem('fr-cola', JSON.stringify(C)); }
-const NUBEFOTO183 = false;   // se prende cuando la nube esté probada de punta a punta
+const NUBEFOTO183 = true;   // probada el 27-12: con la app cerrada contestó en 31 segundos
+// Si la nube no contesta en 20 minutos, el teléfono la mira por su cuenta
+const floja183 = c => !!(c && !c.ts && Date.now() - c.t > 12e5);
 function puede183() { return !!(NUBEFOTO183 && NB.sb && NB.rol === 'dueno' && navigator.onLine && !esSec()); }
 const ESP183 = new Set(), pausa183 = ms => new Promise(r => setTimeout(r, ms)), plazo183 = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('lenta')), ms))]);
 const llama183 = b => fetch(IA_NUBE, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: IA_ANON, Authorization: 'Bearer ' + IA_ANON }, body: JSON.stringify(b) }).then(r => r.ok);
@@ -33,7 +35,7 @@ async function directa183(_m, h) {
   try { return await p; } catch (e) { if (a || e.message === 'sin_senal' || !navigator.onLine) throw e; try { return await rapida183(h); } catch (x) { console.error('v183', x); await pausa183(5000); return rapida183(h); } }
 }
 mira182 = (_m => async function (h, id, yo, m) {
-  if (!id || !puede183()) return directa183(_m, h); const ya = cola183()[id]; if (ya && !ya.ts) { const x = await baja183(id).catch(() => null); if (!x) throw new Error('nube'); const r = lee183(id, x, m); visto183(id, x); return { r, c: r.consejo, lit: x.lit }; }
+  if (!id || !puede183()) return directa183(_m, h); const ya = cola183()[id]; if (ya && !ya.ts) { const x = await baja183(id).catch(() => null); if (!x) { if (floja183(ya)) return directa183(_m, h); throw new Error('nube'); } const r = lee183(id, x, m); visto183(id, x); return { r, c: r.consejo, lit: x.lit }; }
   const nom = yo && yo.prodId ? nom142(prod(yo.prodId)) : 'La caja de la planta'; ESP183.add(id);
   try {
     try { await sube183(id, h, nom, m); } catch (e) { console.error('v183', e); ESP183.delete(id); return directa183(_m, h); }
@@ -62,7 +64,7 @@ async function recoge183() {
     if (hubo && !F && !$('#sheet.on')) { const y = scrollY; render(); scrollTo(0, y); }
   } finally { REC183 = 0; }
 }
-repasa172 = (_r => async function (c) { const p = c?.revPend; if (p && puede183() && cola183()[p.id]) return recoge183(); return _r.apply(this, arguments); })(repasa172);
+repasa172 = (_r => async function (c) { const p = c?.revPend; if (p && puede183() && cola183()[p.id]) { await recoge183(); if (!c.revPend || !floja183(cola183()[p.id])) return; } return _r.apply(this, arguments); })(repasa172);
 setTimeout(recoge183, 5000); setTimeout(recoge183, 14000); setInterval(() => { if (document.visibilityState === 'visible') recoge183(); }, 20000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(recoge183, 700); }); addEventListener('online', () => setTimeout(recoge183, 1500));
 
