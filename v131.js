@@ -102,7 +102,7 @@ revisarFruta = async function (file, igual) {
     const x = hj ? await mira182(hj, pid || k, yo, { ...(m ? { solo: 1 } : {}), ...(igual ? { floja: 1 } : {}), ...(Z.sombra ? { sombra: 1 } : {}) }) : await mira(Q), r = hj ? x.r : junta131(x.P, 0); if (hj && !x.rap) borraHojas182(ya ? pid : k);
     r.consejo = x.c; r.fotoId = k; if (m) r.solo = 1; r.ts = new Date().toISOString(); if (igual) r.floja = 1; if (x.lit) { r.lit = 1; r.an = Math.max(10, r.an || 0); } if (x.rap) { r.rap = 1; r.an = 20; } if (Z.sombra) { r.sombra = 1; r.an = Math.max(9, r.an || 0); } yo.revIA = r;
     try { sonar(r.es_frambuesa !== false && r.buena_pct >= 60 ? 'ok' : 'error'); } catch { } if (F !== yo) { if (S.compras.includes(yo)) guardar(); }
-  } catch (e) { toast(e.message === 'nube' ? 'La foto se sigue mirando en la nube. Te aviso cuando esté.' : e.message === 'lenta' ? 'La IA se demoró mucho. La foto quedó guardada y se revisa sola más rato.' : e instanceof SyntaxError ? 'La IA respondió mal. Prueba de nuevo.' : ['limite', 'ocupada'].includes(e.message) ? 'La IA está llena por ahora. La foto quedó guardada y se revisa sola más rato.' : msgError(e)); } finally { clearInterval(iv); }
+  } catch (e) { toast(e.message === 'nube' ? 'La foto se sigue mirando en la nube.' + (T112.push ? ' Te aviso cuando esté.' : '') : e.message === 'lenta' ? 'La IA se demoró mucho. La foto quedó guardada y se revisa sola más rato.' : e instanceof SyntaxError ? 'La IA respondió mal. Prueba de nuevo.' : ['limite', 'ocupada'].includes(e.message) ? 'La IA está llena por ahora. La foto quedó guardada y se revisa sola más rato.' : msgError(e)); } finally { clearInterval(iv); }
   if (F === yo) pintarRev();
 };
 

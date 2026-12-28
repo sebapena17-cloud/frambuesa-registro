@@ -107,7 +107,7 @@ const MENU99 = [
   ['Plata', [[/hojaDiaPago/, 'sobre'], [/mas\/finanzas/, 'banco'], [/mas\/ganancia/, 'alza'], [/mas\/plata/, 'porc'], [/mas\/cuadra/, 'lista'], [/hojaSueldo/, 'persona'], [/hojaCapital/, 'caja']]],
   ['Fruta y cajas', [[/mas\/semanas/, 'semana'], [/mas\/envases/, 'cubo'], [/mas\/reporte/, 'semana'], [/mas\/pesocajas/, 'peso'], [/hojaDiario/, 'diario']]],
   ['Viajes y plantas', [[/mas\/cargas/, 'vender'], [/mas\/flete/, 'boleta'], [/hojaVeh/, 'auto'], [/compradores/, 'fabrica']]],
-  ['Ajustes', [[/mas\/empresa/, 'fabrica'], [/mas\/config/, 'ajuste'], [/hojaTema/, 'luna'], [/hojaPermisos/, 'campana'], [/mas\/respaldo/, 'nube'], [/mas\/historial/, 'reloj']]]
+  ['Ajustes', [[/mas\/empresa/, 'fabrica'], [/mas\/config/, 'ajuste'], [/hojaTema/, 'luna'], [/hojaAvisos184/, 'campana'], [/hojaPermisos/, 'campana'], [/mas\/respaldo/, 'nube'], [/mas\/historial/, 'reloj']]]
 ];
 const ic99 = k => svgI(ICONO[k] ? k : 'lista');
 function menu99(main) {
