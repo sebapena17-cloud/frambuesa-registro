@@ -1,0 +1,41 @@
+{
+ "fecha": "2026-12-29",
+ "titular": "El dólar sube por segundo día y pasa los $1.025",
+ "bajada": "A las 14:17 estaba en $1.025. Afuera sigue faltando frambuesa, y para esta temporada se esperan precios de congelada parecidos a los de la pasada.",
+ "importante": [
+  "El dólar subió por segundo día: a las 14:17 estaba en $1.025. El observado de hoy es $1.019,27.",
+  "La temporada pasada la congelada IQF se pagó entre US$5.500 y US$6.000 la tonelada, y para esta se esperan precios parecidos, quizás con un pequeño ajuste.",
+  "Hay alerta de calor en Ñuble para mañana y el jueves. Para saber si se cosecha, mira Clima en la app."
+ ],
+ "recomendacion": {
+  "accion": "Mantener",
+  "texto": "El dólar lleva dos días subiendo y afuera falta fruta, así que no hay motivo claro para aceptar una baja de la planta. Pero no encontré precios de planta de esta semana, así que tampoco alcanza para pagarle más al productor. Pregunta a Vitafoods cuánto paga por convencional y por orgánica, y compara con otra planta."
+ },
+ "numeros": [
+  {"nombre": "Dólar observado (29-12)", "valor": "$1.019,27", "fuente": "Banco Central vía DivisaChile"},
+  {"nombre": "Dólar de mercado (29-12, 14:17)", "valor": "$1.025,19", "fuente": "ValorDolar"},
+  {"nombre": "Congelada IQF, temporada pasada", "valor": "US$5.500 a 6.000 la tonelada", "fuente": "El Mercurio vía GDA"},
+  {"nombre": "Congelada de Ucrania a Europa, junio a septiembre", "valor": "€4,38/kg", "fuente": "EastFruit"},
+  {"nombre": "Congelada de México en Texas (19-11)", "valor": "US$5,95/kg aprox.", "fuente": "UkrAgroConsult"},
+  {"nombre": "Diésel desde el jueves 24", "valor": "baja $32,9 por litro", "fuente": "ENAP vía Duplos"},
+  {"nombre": "Fresca a público en Santiago (21 al 24-12)", "valor": "$5.929/kg", "fuente": "ODEPA"}
+ ],
+ "noticias": [
+  {"seccion": "Chile y Ñuble", "titulo": "Esperan precios parecidos a los de la temporada pasada", "resumen": "La IQF se pagó entre US$5.500 y US$6.000 la tonelada. Es fruta ya congelada, no lo que paga la planta por la fresca.", "fuente": "El Mercurio vía GDA", "fecha": "26-10-2026", "url": "https://gda.com/detalle-de-la-noticia/?article=6214484"},
+  {"seccion": "Chile y Ñuble", "titulo": "La frambuesa congelada chilena se exportó 23% más cara", "resumen": "De enero a agosto, contra 2025, también subieron los kilos: 33%.", "fuente": "Portal Frutícola", "fecha": "06-10-2026", "url": "https://www.portalfruticola.com/noticias/2026/10/06/chile-frutas-procesadas/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Hoy abren los concursos de INDAP por $900 millones en Ñuble", "resumen": "Son para mejorar suelos: $300 millones por provincia, hasta el 10 de febrero.", "fuente": "Radio Contacto", "fecha": "22-12-2026", "url": "https://radiocontacto.cl/2026/12/22/900-millones-para-agricultores-de-nuble-conoce-como-postular/"},
+  {"seccion": "Chile y Ñuble", "titulo": "El próximo cambio de ENAP sería el 14 de enero", "resumen": "El diésel bajó $32,9 por litro el jueves 24. Este jueves 31 no toca ajuste normal.", "fuente": "Duplos", "fecha": "24-12-2026", "url": "https://duplos.cl/dato-util/bencinas-ano-nuevo-cuando-proximo-ajuste-enap-enero-2027/297518/2026/12/24/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Chile paga un recargo más alto que México para entrar a EE.UU.", "resumen": "Es 12,5% contra 10%. La nota no nombra la frambuesa, así que no se sabe si le toca.", "fuente": "Portal Agro Chile", "fecha": "18-12-2026", "url": "https://www.portalagrochile.cl/2026/12/18/esta-perdiendo-chile-competitividad-frente-a-colombia-y-otros-paises-latinoamericanos-en-el-mercado-estadounidense-por-los-nuevos-recargos-arancelarios/"},
+  {"seccion": "Mundo", "titulo": "Polonia cosechó 24% menos y compra más frambuesa a Ucrania", "resumen": "Importó 22.500 toneladas de enero a septiembre, 45% más que el año pasado.", "fuente": "FreshPlaza", "fecha": "16-12-2026", "url": "https://www.freshplaza.com/article/9902894/ukraine-s-berry-exports-set-to-grow-in-2026-as-raspberry-prices-drive-revenue/"},
+  {"seccion": "Mundo", "titulo": "La congelada de Ucrania se vende 18% más cara en Europa", "resumen": "Promedió €4,38 el kilo entre junio y septiembre.", "fuente": "EastFruit", "fecha": "04-12-2026", "url": "https://east-fruit.com/en/news/ukrainian-frozen-raspberry-exports-to-the-eu-rise-26-prices-increase-18/"},
+  {"seccion": "Mundo", "titulo": "Serbia quedó muy cara para vender en Norteamérica", "resumen": "La congelada mexicana estaba cerca de US$5,95 el kilo en Texas el 19 de noviembre.", "fuente": "UkrAgroConsult", "fecha": "08-12-2026", "url": "https://ukragroconsult.com/en/news/global-frozen-berry-and-fruit-markets-show-divergent-price-trends/"},
+  {"seccion": "Dólar", "titulo": "El peso chileno cae por segundo día seguido", "resumen": "El dólar se movió en la mañana entre $1.016 y $1.022.", "fuente": "FXStreet", "fecha": "29-12-2026", "url": "https://www.fxstreet.es/news/precio-del-dolar-en-chile-hoy-el-peso-chileno-extiende-su-caida-por-segunda-jornada-consecutiva-202612291502"},
+  {"seccion": "Dólar", "titulo": "El dólar partió tranquilo, cerca de $1.017", "resumen": "En la mañana esperaban que se moviera entre $1.012 y $1.021, pero en la tarde pasó ese techo.", "fuente": "XTB", "fecha": "29-12-2026", "url": "https://www.xtb.com/cl/analisis-y-noticias/analisis-de-mercado/dolar-hoy-en-chile-se-estabiliza-cerca-de-1-017-por-recuperacion-del-euro-y-cobre-firme"},
+  {"seccion": "Campo", "titulo": "Ñuble espera hasta 35 °C el jueves y sigue la alerta por incendios", "resumen": "Son 33 a 35 °C en Chillán, el valle y la precordillera.", "fuente": "San Carlos Online", "fecha": "29-12-2026", "url": "https://www.sancarlosonline.cl/2026/12/nuble-espera-hasta-35-grados-y-mantiene.html"},
+  {"seccion": "Campo", "titulo": "Pronóstico de Chillán", "resumen": "Hoy, 27 °C; mañana, 29 °C con viento sur de hasta 48 km/h; el jueves, 34 °C; el viernes, 35 °C. Para saber si se cosecha, mira Clima en la app.", "fuente": "Meteored", "fecha": "29-12-2026", "url": "https://www.meteored.cl/tiempo-en_Chillan-America+Sur-Chile-Biobio--1-18264.html"},
+  {"seccion": "Campo", "titulo": "Llegan moscas estériles para combatir la mosca de alas manchadas", "resumen": "Vienen de Mendoza y primero las van a evaluar, antes de soltarlas en el campo. La plaga ataca también a la frambuesa.", "fuente": "San Carlos Online", "fecha": "15-12-2026", "url": "https://www.sancarlosonline.cl/2026/12/mosca-de-alas-manchadas-recibe-envio.html"},
+  {"seccion": "Mercado fresco", "titulo": "Sube 28% la fruta revisada en Cabrero para EE.UU.", "resumen": "Es la primera quincena de diciembre contra la temporada anterior. Casi todo es arándano.", "fuente": "Portal Agro Chile", "fecha": "29-12-2026", "url": "https://www.portalagrochile.cl/2026/12/29/arandanos-lideran-las-inspecciones-de-fruta-fresca-con-destino-a-estados-unidos-en-cabrero/"},
+  {"seccion": "Mercado fresco", "titulo": "La frambuesa fresca está a $5.929 el kilo en Santiago", "resumen": "Es precio a público en ferias y comercio de barrio, del 21 al 24 de diciembre.", "fuente": "ODEPA", "fecha": "28-12-2026", "url": "https://www.odepa.gob.cl/precios/mejores-alimentos-de-temporada"}
+ ],
+ "nota": "Hay pocas noticias nuevas por las fiestas, así que varias son de contexto y llevan su fecha real. No encontré precio de planta ni de productor en Ñuble, ni noticias nuevas de Vitafoods, Olmué, Agrofrío u Hortifrut, ni de frambuesa de Perú o China."
+}
