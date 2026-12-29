@@ -128,6 +128,7 @@ resumen = (function (orig) {
 function periodoF(p) {
   const h = HOY();
   if (p === 'semana') { const i = lunes(h), fin = masDias(i, 6); return [x => x.fecha >= i && x.fecha <= fin, `Semana del ${fec(i)} al ${fec(fin)}`]; }
+  if (p === 'pasada') { const i = masDias(lunes(h), -7), fin = masDias(i, 6); return [x => x.fecha >= i && x.fecha <= fin, `Semana del ${fec(i)} al ${fec(fin)}`]; }
   if (p === 'mes') { const m = sub.gmes || h.slice(0, 7); return [x => delMes(x, m), 'Mes ' + m.split('-').reverse().join('-')]; }
   return [enTemporada, 'Temporada desde el ' + fec(S.cfg.temporadaDesde)];
 }

@@ -65,7 +65,7 @@ function seccion99(tit, val, nodos, abierta) {
   nodos[0].before(d); d.lastElementChild.append(...nodos); return d;
 }
 const PLATA99 = /^[−+\-]?\s?[−+\-]?\$[\d.]+$/;
-const TOTAL99 = [/^Ganas por kilo/, /^Total/, /^Te queda/, /^IVA a pagar/, /^IVA que te deposita/, /^Ganancia/, /^Te sobraron|^Se perdieron|^Te falt/];
+const TOTAL99 = [/^Ganas por kilo/, /^Total/, /^Te queda/, /^IVA a pagar/, /^IVA que te deposita/, /^Ganancia/, /^Te sobraron|^Se perdieron|^Te falt|^La planta contó/];
 function valorDe99(el, tit = '') {   // el número que resume la sección: su total, o cuántos registros tiene
   const F = el.flatMap(e => [...e.querySelectorAll('table tr')]).filter(r => r.cells.length === 2).map(r => [r.cells[0].textContent.trim(), r.cells[1].textContent.trim()]);
   for (const re of TOTAL99) { const L = F.filter(x => re.test(x[0])); if (L.length) return esc(L[L.length - 1][1].split(' · ')[0]); }

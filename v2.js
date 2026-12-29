@@ -21,7 +21,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 const FDB = new Promise((ok, mal) => { const r = indexedDB.open('frambuesa-fotos', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); });
 const fdbTx = (modo, fn) => FDB.then(db => new Promise((ok, mal) => { const t = db.transaction('f', modo), s = t.objectStore('f'), r = fn(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => mal(t.error); }));
 const fotoGuardar = (k, v) => fdbTx('readwrite', s => s.put(v, k));
-const fotoLeer = k => fdbTx('readonly', s => s.get(k));
+const fotoLeer = async k => (await fdbTx('readonly', s => s.get(k))) || (typeof traeFoto187 === 'function' ? traeFoto187(k) : undefined);
 const fotoBorrar = k => fdbTx('readwrite', s => s.delete(k));
 const fotoTodas = () => FDB.then(db => new Promise(ok => { const o = {}, c = db.transaction('f').objectStore('f').openCursor(); c.onsuccess = () => { const x = c.result; if (x) { if (!String(x.key).startsWith('hojas-')) o[x.key] = x.value; x.continue(); } else ok(o); }; }));
 

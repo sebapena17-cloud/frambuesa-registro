@@ -16,9 +16,9 @@ async function nbCliente() {
 }
 async function nbIniciar() {
   try {
-    const sb = await nbCliente(); const { data } = await sb.auth.getSession(); const u = data && data.session && data.session.user;
+    const sb = await nbCliente(); const { data, error: eS } = await sb.auth.getSession(); if (!(data && data.session) && (eS || !navigator.onLine) && localStorage.getItem('fr-auth')) throw eS || new Error('sin internet'); const u = data && data.session && data.session.user;
     if (!u) { pintaNube(); return; }
-    NB.email = u.email; const r = await sb.rpc('fr_rol'); NB.rol = r.data || null;
+    NB.email = u.email; const r = await sb.rpc('fr_rol'); if (r.error) throw r.error; NB.rol = r.data || null;
     if (NB.rol === 'secretaria') return entrarSecretaria();
     if (NB.rol === 'dueno') return entrarDueno();
     NB.error = 'Este correo no tiene acceso a Mi Frambuesa.'; pintaNube();
@@ -196,4 +196,4 @@ const _caja88 = V.caja;
 V.caja = (...a) => _caja88(...a).replace('<main>', '<main>' + tarjetaNube());
 const _mas88 = V.mas;
 V.mas = a => a ? _mas88(a) : _mas88(a).replace('<main>', '<main>' + tarjetaNube());
-setTimeout(nbIniciar, 600);
+setTimeout(() => nbIniciar(), 600);   // por nombre, para que pase por lo que agregan v104, v105 y v187

@@ -96,9 +96,11 @@ function datosCuadra(f) {
   const kgComp = suma(prods, x => x.neto), kgLleve = suma(ven, x => x.lleve), kgPlanta = suma(ven, x => x.planta);
   const compras = suma(prods, x => x.total), ventaNeta = suma(ven, x => x.neto);
   const fl = suma(C, fleteDe) + suma(Vv, fleteDe) + suma(S.viajes.filter(f), fleteDe), G = S.gastos.filter(f), Q = ganancia101(x => f({ fecha: x })), gas = Q.otros, porPeso = Math.round(ventaNeta - Q.neto), sinVender = Math.round(compras - Q.fruta);
+  // Lo que todavía no se vende no está perdido: va aparte
+  const kgSin = Math.round(suma(C, c => { const q = kgNeto(c) - suma(S.ventas, v => num((v.lotes || {})[c.id])); return q > .3 ? q : 0; }) * 1000) / 1000;
   const ivaTata = suma(ven, x => x.ivaR), ivaCredTata = {};
   G.filter(g => g.conFactura).forEach(g => { const n = nombreEmisor(g.emisorId) || 'Sin emisor'; ivaCredTata[n] = (ivaCredTata[n] || 0) + num(g.iva); });
-  return { C, Vv, prods, ven, kgComp, kgLleve, kgPlanta, compras, ventaNeta, fl: Math.max(0, Math.round(num(Q.comb))), gas, porPeso, sinVender, gan: Math.round(Q.tot), ivaTata, ivaCredTata, ret: suma(ven, x => x.ret) };
+  return { C, Vv, prods, ven, kgSin, kgComp, kgLleve, kgPlanta, compras, ventaNeta, fl: Math.max(0, Math.round(num(Q.comb))), gas, porPeso, sinVender, gan: Math.round(Q.tot), ivaTata, ivaCredTata, ret: suma(ven, x => x.ret) };
 }
 function talonario(C) {
   const con = C.filter(c => /^\d+$/.test(String(c.folio || '').trim())).sort((a, b) => num(a.folio) - num(b.folio));
@@ -111,16 +113,16 @@ V.m_cuadra = () => {
   const p = sub.cq || 'semana', [f, titulo] = periodoF(p), D = datosCuadra(f), T = talonario(D.C);
   const td = (x, b) => `<td style="text-align:right">${b ? '<b>' + x + '</b>' : x}</td>`;
   const fila = (t, v, o = {}) => `<tr><td>${o.b ? '<b>' + t + '</b>' : t}</td><td style="text-align:right${o.c ? ';color:' + o.c : ''}">${o.b ? '<b>' : ''}${v}${o.b ? '</b>' : ''}</td></tr>`;
-  const dif = D.kgPlanta - D.kgComp;
+  const dif = D.kgPlanta - D.kgLleve;
   return head('Cuadratura', 'Todo exacto, al gramo y al peso, para mostrarlo.') + `<main>${volver}
-  ${tabs('cq', [['semana', 'Semana'], ['mes', 'Mes'], ['temp', 'Temporada']])}
+  ${tabs('cq', [['semana', 'Semana'], ['pasada', 'Semana pasada'], ['mes', 'Mes'], ['temp', 'Temporada']])}
   ${p === 'mes' ? `<input type="month" value="${sub.gmes || HOY().slice(0, 7)}" onchange="sub.gmes=this.value;render()">` : ''}
   <p class="sub">${titulo}</p>
   <div class="row"><div><button class="btn p" onclick="docSecretaria()">Documento para la secretaria</button></div><div><button class="btn" onclick="hojaDiaPago()">Día de pago</button></div></div>
 
   <div class="card"><b>Kilos</b><table class="res">
-  ${fila('Kilos netos que compraste', kg3(D.kgComp))}${fila('Kilos que llevaste a la planta', kg3(D.kgLleve))}${fila('Kilos que contó la planta', kg3(D.kgPlanta))}
-  ${fila(dif < 0 ? 'Se perdieron entre tu compra y la planta' : 'Te sobraron entre tu compra y la planta', kg3(Math.abs(dif)) + ' · ' + gramos(Math.abs(dif)), { b: 1, c: dif < 0 ? 'var(--bad)' : 'var(--ok)' })}</table></div>
+  ${fila('Kilos netos que compraste', kg3(D.kgComp))}${D.kgSin ? fila('Todavía sin vender', kg3(D.kgSin)) : ''}${fila('Kilos que llevaste a la planta', kg3(D.kgLleve))}${fila('Kilos que contó la planta', kg3(D.kgPlanta))}
+  ${D.ven.length ? fila(dif < 0 ? 'La planta contó de menos' : 'La planta contó de más', kg3(Math.abs(dif)), { b: 1, c: dif < 0 ? 'var(--bad)' : 'var(--ok)' }) : ''}</table></div>
 
   <div class="card"><b>Plata</b><table class="res">
   ${fila('Venta a las plantas, sin IVA', clp(D.ventaNeta))}${Math.abs(D.porPeso) > 1 ? fila('Si pagan los kilos que pesó la planta', (D.porPeso > 0 ? '−' : '+') + clp(Math.abs(D.porPeso))) : ''}${fila('Pagado o por pagar a productores', '−' + clp(D.compras))}${D.sinVender > 1 ? fila('Fruta que todavía no vendes', '+' + clp(D.sinVender)) : ''}${fila('Fletes y combustible', '−' + clp(D.fl))}${fila('Otros gastos', '−' + clp(D.gas))}
@@ -168,7 +170,7 @@ async function docSecretaria() {
   const fotos = async L => { let h = ''; for (const x of (L || []).slice(0, 6)) { const d = await fotoChica(x.id); if (d) h += `<figure><img src="${d}"><figcaption>${esc(x.tipo || 'Foto')}</figcaption></figure>`; } return h ? `<div class="fotos">${h}</div>` : '<p class="sub">Sin fotos.</p>'; };
   const paginas = [];
   paginas.push(`<section><h1>Cuadratura</h1><p class="sub">${esc(titulo)}${e.razon || e.fantasia ? ' · ' + esc(e.razon || e.fantasia) : ''} · hecha el ${fec(HOY())}</p>
-  <h2>Kilos</h2><table>${fila('Kilos netos comprados', kg3(D.kgComp))}${fila('Kilos llevados a la planta', kg3(D.kgLleve))}${fila('Kilos que contó la planta', kg3(D.kgPlanta))}${fila('Diferencia', kg3(D.kgPlanta - D.kgComp), 1)}</table>
+  <h2>Kilos</h2><table>${fila('Kilos netos comprados', kg3(D.kgComp))}${D.kgSin ? fila('Todavía sin vender', kg3(D.kgSin)) : ''}${fila('Kilos llevados a la planta', kg3(D.kgLleve))}${fila('Kilos que contó la planta', kg3(D.kgPlanta))}${fila('Diferencia entre lo llevado y lo que contó la planta', kg3(D.kgPlanta - D.kgLleve), 1)}</table>
   <h2>Plata</h2><table>${fila('Venta neta a plantas', clp(D.ventaNeta))}${Math.abs(D.porPeso) > 1 ? fila('Si pagan los kilos que pesó la planta', (D.porPeso > 0 ? '−' : '+') + clp(Math.abs(D.porPeso))) : ''}${fila('Compras a productores', '−' + clp(D.compras))}${D.sinVender > 1 ? fila('Fruta todavía sin vender', '+' + clp(D.sinVender)) : ''}${fila('Fletes y combustible', '−' + clp(D.fl))}${fila('Otros gastos', '−' + clp(D.gas))}${fila('Resultado', clp(D.gan), 1)}</table>
   <h2>IVA</h2><table>${fila('IVA facturas de venta (19 %)', clp(suma(D.ven, x => x.iva)))}${fila(`Retiene la planta (${num(S.cfg.retIVA)} %)`, '−' + clp(D.ret))}${fila('IVA depositado por la planta', clp(D.ivaTata), 1)}</table></section>`);
   paginas.push(`<section><h1>Productores</h1><table class="ancha"><tr><th>Productor</th><th>Vales</th><th>Cajas</th><th>Bruto</th><th>Neto</th><th>Total</th><th>Pagado</th><th>Falta</th></tr>
