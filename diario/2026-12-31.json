@@ -1,0 +1,39 @@
+{
+ "fecha": "2026-12-31",
+ "titular": "El dólar termina el año sobre los $1.000 por primera vez",
+ "bajada": "Cerró ayer en $1.028. El diésel queda igual esta semana, y la frambuesa de una cooperativa de La Araucanía llega a Japón con Olmué.",
+ "importante": [
+  "El dólar cerró ayer en $1.028. Es la primera vez que termina un año sobre los $1.000.",
+  "El diésel no cambia esta semana. La parafina sube $25,4 por litro.",
+  "Frutícola Olmué tiene un acuerdo con una cooperativa de La Araucanía, y esa frambuesa llega a Japón."
+ ],
+ "recomendacion": {
+  "accion": "Mantener",
+  "texto": "El dólar cerró el año firme y el diésel no se mueve, así que no hay motivo claro para aceptar una baja de la planta. Tampoco encontré precios de planta de esta semana, así que no alcanza para pagarle más al productor. Pregunta a Vitafoods cuánto paga por convencional y por orgánica, y compara con otra planta, por ejemplo Olmué."
+ },
+ "numeros": [
+  {"nombre": "Dólar al cierre (30-12)", "valor": "$1.028", "fuente": "La Tercera"},
+  {"nombre": "Dólar observado (30-12)", "valor": "$1.021,95", "fuente": "Banco Central vía DivisaChile"},
+  {"nombre": "Diésel desde el jueves 31", "valor": "sin cambio", "fuente": "ENAP vía El Desconcierto"},
+  {"nombre": "Parafina desde el jueves 31", "valor": "sube $25,4 por litro", "fuente": "ENAP vía El Desconcierto"},
+  {"nombre": "Congelada de Ucrania a Europa, junio a septiembre", "valor": "€4,38/kg", "fuente": "EastFruit"},
+  {"nombre": "Fresca a público en Santiago (21 al 24-12)", "valor": "$5.929/kg", "fuente": "ODEPA"}
+ ],
+ "noticias": [
+  {"seccion": "Chile y Ñuble", "titulo": "La frambuesa de una cooperativa de Freire llega a Japón con Olmué", "resumen": "Son 35 socios, sobre todo con frambuesa Meeker, y esperan unas 570 toneladas esta temporada.", "fuente": "Portal Agro Chile", "fecha": "30-12-2026", "url": "https://www.portalagrochile.cl/2026/12/30/de-freire-a-japon-indap-fortalece-el-desarrollo-productivo-de-cooperativa-de-berries/"},
+  {"seccion": "Chile y Ñuble", "titulo": "El diésel queda igual desde hoy y la parafina sube $25,4 por litro", "resumen": "Las bencinas tampoco cambian.", "fuente": "El Desconcierto", "fecha": "30-12-2026", "url": "https://eldesconcierto.cl/actualidad/valor-los-combustibles-el-jueves-31-diciembre-bencinas-se-mantienen-ano-nuevo-y-parafina-sube-25-n5465357"},
+  {"seccion": "Chile y Ñuble", "titulo": "El próximo informe de ENAP sale el miércoles 6 de enero", "resumen": "Ahí se sabrá si cambia el diésel.", "fuente": "Duplos", "fecha": "30-12-2026", "url": "https://duplos.cl/dato-util/bencinas-diesel-parafina-precios-enap-31-diciembre-2026-ano-nuevo-2027/300026/2026/12/30/"},
+  {"seccion": "Chile y Ñuble", "titulo": "Abren sumario a una empresa de arándanos en Pinto", "resumen": "Fiscalizaron a 73 trabajadores extranjeros en plena cosecha y hallaron faltas laborales, de seguridad y de salud.", "fuente": "San Carlos Online", "fecha": "31-12-2026", "url": "https://www.sancarlosonline.cl/2026/12/abren-sumario-empresa-tras-fiscalizar.html"},
+  {"seccion": "Chile y Ñuble", "titulo": "INDAP Ñuble busca dónde vender frambuesa orgánica", "resumen": "Una gira visitó la planta de berries SOCRADEX para ver opciones. No dan precios.", "fuente": "Portal Agro Chile", "fecha": "06-11-2026", "url": "https://www.portalagrochile.cl/2026/11/06/indap-nuble-abre-las-puertas-del-mundo-a-la-agricultura-familiar-campesina-y-nuevas-oportunidades-de-exportacion-marcan-historica-semana-comercial/"},
+  {"seccion": "Mundo", "titulo": "Chile gana espacio porque Europa produce menos frambuesa", "resumen": "Polonia, Serbia y Ucrania tienen menos fruta, según el presidente de la IRO, Antonio Domínguez.", "fuente": "Diario Frutícola", "fecha": "24-10-2026", "url": "https://www.diariopuertomontt.cl/noticia/diario-fruticola/2026/10/antonio-dominguez-chile-comienza-a-ganar-protagonismo-en-la-frambuesa-mundial-ante-la-menor-oferta-europea"},
+  {"seccion": "Mundo", "titulo": "La congelada de Ucrania se vende 18% más cara en Europa", "resumen": "Promedió €4,38 el kilo entre junio y septiembre.", "fuente": "EastFruit", "fecha": "04-12-2026", "url": "https://east-fruit.com/en/news/ukrainian-frozen-raspberry-exports-to-the-eu-rise-26-prices-increase-18/"},
+  {"seccion": "Dólar", "titulo": "El dólar cerró en $1.028 y subió $128,85 en el año", "resumen": "Es su mayor subida anual desde 2021. El mercado vuelve a abrir el lunes 4 de enero.", "fuente": "La Tercera", "fecha": "30-12-2026", "url": "https://www.latercera.com/pulso/noticia/el-valor-del-dolar-en-chile-el-30-de-diciembre-de-2026/"},
+  {"seccion": "Campo", "titulo": "Ñuble está en Alerta Amarilla por calor intenso", "resumen": "Esperan 34 °C o más.", "fuente": "Radio Contacto", "fecha": "30-12-2026", "url": "https://radiocontacto.cl/2026/12/30/nuble-en-alerta-amarilla-por-calor-intenso-en-la-antesala-de-ano-nuevo/"},
+  {"seccion": "Campo", "titulo": "Pronóstico de Chillán", "resumen": "Hoy, 34 °C; mañana, 36 °C; el sábado, 33 °C con viento de hasta 48 km/h. Para saber si se cosecha, mira Clima en la app.", "fuente": "Meteored", "fecha": "31-12-2026", "url": "https://www.meteored.cl/tiempo-en_Chillan-America+Sur-Chile-Biobio--1-18264.html"},
+  {"seccion": "Campo", "titulo": "Campaña contra la mosca de la fruta en Curicó", "resumen": "Hay un área de 7,2 km con restricción para mover fruta, por al menos 3 meses. La nota no nombra la frambuesa: si compras por esa zona, pregunta al SAG.", "fuente": "Portal Agro Chile", "fecha": "30-12-2026", "url": "https://www.portalagrochile.cl/2026/12/30/sag-inicio-campana-de-erradicacion-de-mosca-de-la-fruta-en-curico/"},
+  {"seccion": "Campo", "titulo": "El Niño llegará a su punto más fuerte en enero", "resumen": "Podría durar al menos hasta el otoño. Chillán tuvo 11 días de ola de calor en primavera.", "fuente": "Portal Agro Chile", "fecha": "29-12-2026", "url": "https://www.portalagrochile.cl/2026/12/29/el-nino-alcanzara-su-maxima-intensidad-en-enero-de-2027-y-plantea-nuevos-desafios-para-la-agricultura-chilena/"},
+  {"seccion": "Mercado fresco", "titulo": "La frambuesa fresca sigue estable en Detroit, EE.UU.", "resumen": "La de California se vende entre US$32,50 y US$38 el envase, y la mexicana a US$27,50. No dicen cuánto pesa el envase.", "fuente": "IndexBox con datos del USDA", "fecha": "30-12-2026", "url": "https://www.indexbox.io/blog/detroit-terminal-fruit-market-prices-december-30-2026/"},
+  {"seccion": "Mercado fresco", "titulo": "La frambuesa fresca bajó 4% y está a $5.929 el kilo en Santiago y el Maule", "resumen": "Es precio a público en ferias y comercio de barrio, del 21 al 24 de diciembre.", "fuente": "ODEPA", "fecha": "28-12-2026", "url": "https://www.odepa.gob.cl/precios/mejores-alimentos-de-temporada"}
+ ],
+ "nota": "No encontré precio de planta ni de productor en Ñuble, ni noticias nuevas de Vitafoods, Agrofrío u Hortifrut, ni de frambuesa de Serbia, Perú o China. Hay pocas noticias por las fiestas, así que algunas son de contexto y llevan su fecha real."
+}
